@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Push_Parameters; do not edit.
--- Source SHA256: 4da2287a3529d13fb5579fb4fd0bcadf40124ecfe726deb9b2a0fb26e0ef6697
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Push_Parameters)
 import X86.Runtime
 import X86.Helpers.In_64Bit_Mode
@@ -32,6 +31,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Push_Parameters
     (new_ss : Segment) (curr_rsp : Bits 64) (new_cs : Segment) (parameter_count : Bits 5) (stack_access_size : Int) :

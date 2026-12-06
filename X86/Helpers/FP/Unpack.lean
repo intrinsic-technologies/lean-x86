@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::Unpack; do not edit.
--- Source SHA256: 950896d1c86a6a1da59ff4df2d364e424a4ac18e5e0435bfa072da7a6d777108
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3AUnpack)
 import X86.Runtime
 import X86.Helpers.UFloatCompare

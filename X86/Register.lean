@@ -1,4 +1,4 @@
--- Generated from X86.State by the register generator; do not edit.
+-- Generated; do not edit.
 import X86.State
 import Init.Data.Order.Ord
 
@@ -472,7 +472,6 @@ def Register.read (r : Register) {σ : Type} (s : X86.State σ) : r.Value :=
   | .msr .vmxCr4Fixed1 => IA32_VMX_CR4_FIXED1
   | .msr .vmxEptVpidCap => IA32_VMX_EPT_VPID_CAP
 
-/-- Capture architectural field values without retaining the source machine state. -/
 @[macro_inline] def Register.capture {σ : Type} (s : X86.State σ) : (r : Register) → r.Value :=
   Register.captureValues
     s.GPR

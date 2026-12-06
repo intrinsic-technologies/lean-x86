@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction; do not edit.
--- Source SHA256: 012261a6fffbb1c3d510f2e17989102a082179260f64f563b51d05fc68cbec1b
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
 import X86.Helpers.Report_General_Protection_Exception
 import X86.Helpers.Std.Bits.Is_Zero

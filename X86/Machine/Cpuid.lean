@@ -17,6 +17,32 @@ def queryAtState {σ : Type} (query : Query) (state : X86.State σ)
     (leaf subleaf : Nat) : Except String Registers :=
   query state.XCR0 (state.CR4.getLsbD 18) leaf subleaf
 
+/-! ## Leaves, named after their descriptions in SDM Vol. 2A, CPUID, Table 3-8 -/
+
+/-- The first basic leaf, which reports `maxBasic` and the vendor string. -/
+def vendorLeaf : Nat := 0
+/-- Version information and feature information. -/
+def featureInformationLeaf : Nat := 1
+/-- TLB, cache and prefetch descriptors. -/
+def cacheDescriptorLeaf : Nat := 2
+/-- Structured extended feature flags, one subleaf per feature word. -/
+def structuredFeatureLeaf : Nat := 7
+/-- Processor extended state enumeration, one subleaf per state component. -/
+def extendedStateLeaf : Nat := 0xd
+/-- Intel Processor Trace enumeration. -/
+def processorTraceLeaf : Nat := 0x14
+/-- The first extended leaf, which reports `maxExtended`. Extended leaves are numbered from it. -/
+def extendedBaseLeaf : Nat := 0x80000000
+/-- Extended processor signature and feature bits, which extend `featureInformationLeaf`'s. -/
+def extendedFeatureInformationLeaf : Nat := 0x80000001
+/-- Linear and physical address sizes. -/
+def addressSizeLeaf : Nat := 0x80000008
+
+/-- What an Intel processor answers for a leaf within `maxBasic` or `maxExtended` that it does not
+support: "0 is returned in all the registers" (SDM Vol. 2A, CPUID). The SDM gives the same zeros for
+an invalid subleaf of leaf 7. -/
+def unsupportedLeafAnswer : Registers := (0, 0, 0, 0)
+
 structure Entry where
   leaf : Nat
   subleaf : Nat
@@ -57,6 +83,17 @@ structure Config where
   entries : Array Entry
   xsave : Option Xsave := none
   supervisorEnabled : BitVec 64 := 0
+  /-- The answer to an ordinary query `entries` does not list: a leaf within `maxBasic` or
+  `maxExtended` that the processor does not support, or a subleaf past a leaf's last valid one.
+  `none` makes such a query an error, so that the caller supplies every result, even known zeros.
+  One fixed answer fits a processor whose unlisted queries all answer alike: on Intel processors a
+  leaf that is not supported answers `unsupportedLeafAnswer`, but a supported leaf 0xB or 0x1F
+  echoes an invalid subleaf in ECX, which no fixed answer does. -/
+  unlistedAnswer : Option Registers := none
+  /-- The leaves whose output does not depend on ECX. CPUID ignores the subleaf for them, so each
+  one's entry is at subleaf 0 and answers every subleaf. Leaves 0, 0x80000000 and 0xd, which
+  `toQuery` answers without the table, are not allowed. -/
+  subleafIndependentLeaves : List Nat := []
   deriving Repr, Inhabited
 
 private def selected (mask : BitVec 64) (index : Nat) : Bool := mask.getLsbD index
@@ -66,20 +103,28 @@ private def mask (layout : Xsave) (supervisor : Bool) : BitVec 64 :=
     if component.supervisor == supervisor then bits ||| (1 <<< component.index) else bits)
     (if supervisor then 0 else 3)
 
+/-- The leaves `Config.toQuery` answers from `maxBasic`, `maxExtended` and `xsave`, before it reads
+`entries` or `subleafIndependentLeaves`, so that neither may name them. -/
+private def reservedLeaf (leaf : Nat) : Bool :=
+  leaf == vendorLeaf || leaf == extendedBaseLeaf || leaf == extendedStateLeaf
+
 /-- Reject inconsistent layouts instead of truncating sizes or choosing duplicate entries. -/
 def Config.validate (config : Config) : Except String Unit := do
-  unless config.maxBasic < 0x80000000 &&
-      0x80000000 ≤ config.maxExtended && config.maxExtended < 2^32 do
+  unless config.maxBasic < extendedBaseLeaf &&
+      extendedBaseLeaf ≤ config.maxExtended && config.maxExtended < 2^32 do
     throw "invalid CPUID leaf limits"
+  if config.subleafIndependentLeaves.any reservedLeaf then
+    throw "CPUID leaf 0, 0x80000000 or 0xd listed as subleaf-independent: toQuery answers it itself"
   for i in [:config.entries.size] do
     let entry := config.entries[i]!
-    unless entry.leaf < 2^32 && entry.subleaf < 2^32 &&
-        entry.leaf != 0 && entry.leaf != 0x80000000 && entry.leaf != 0xd do
+    unless entry.leaf < 2^32 && entry.subleaf < 2^32 && !reservedLeaf entry.leaf do
       throw "CPUID entry uses a reserved configuration key"
+    unless entry.subleaf == 0 || !config.subleafIndependentLeaves.contains entry.leaf do
+      throw "CPUID entry at a subleaf its leaf ignores"
     if config.entries[:i].any (fun old => old.leaf == entry.leaf && old.subleaf == entry.subleaf) then
       throw "duplicate CPUID entry"
   if let some layout := config.xsave then
-    unless config.maxBasic ≥ 0xd && layout.features.toNat < 32 do
+    unless config.maxBasic ≥ extendedStateLeaf && layout.features.toNat < 32 do
       throw "invalid CPUID XSAVE feature configuration"
     unless !layout.features.getLsbD 3 || layout.features.getLsbD 1 do
       throw "XSAVES requires compacted XSAVE support"
@@ -146,27 +191,32 @@ private def extendedState (config : Config) (xcr0 : BitVec 64) (subleaf : Nat) :
 
 /--
 Answer an Intel CPUID query using explicit processor inputs.
-Unsupported leaf numbers return the highest basic leaf.
-An absent ordinary query is an error; the caller must supply even known zero results.
+A leaf above `maxBasic` among the basic leaves, or above `maxExtended`, returns the highest basic
+leaf, at the same subleaf.
+An absent ordinary query answers `unlistedAnswer`, and without it is an error: the caller must then
+supply even known zero results. Leaf 1's `OSXSAVE` bit, ECX bit 27, reflects `CR4.OSXSAVE` when
+the answer reports `XSAVE` (ECX bit 26), whether an entry or `unlistedAnswer` gives it.
 
 `@[inline]` lets the compiler evaluate `config.validate` once for a literal `config`, instead of
 on every query.
 -/
 @[inline] def Config.toQuery (config : Config) : Query := fun xcr0 osxsave leaf subleaf => do
   config.validate
-  let leaf := if (leaf < 0x80000000 && leaf > config.maxBasic) || leaf > config.maxExtended
+  let leaf := if (leaf < extendedBaseLeaf && leaf > config.maxBasic) ||
+      leaf > config.maxExtended
     then config.maxBasic else leaf
-  if leaf == 0 then return (BitVec.ofNat 32 config.maxBasic, config.vendor)
-  if leaf == 0x80000000 then return (BitVec.ofNat 32 config.maxExtended, 0, 0, 0)
-  if leaf == 0xd then return ← extendedState config xcr0 subleaf
-  match config.entries.find? (fun entry => entry.leaf == leaf && entry.subleaf == subleaf) with
-  | some entry =>
-    if leaf == 1 then
-      let (eax, ebx, ecx, edx) := entry.value
-      let ecx := (ecx &&& ~~~((1 : BitVec 32) <<< 27)) |||
-        (if osxsave && ecx.getLsbD 26 then 1 <<< 27 else 0)
-      return (eax, ebx, ecx, edx)
-    return entry.value
-  | none => throw s!"CPUID query not configured: leaf={leaf}, subleaf={subleaf}"
+  if leaf == vendorLeaf then return (BitVec.ofNat 32 config.maxBasic, config.vendor)
+  if leaf == extendedBaseLeaf then return (BitVec.ofNat 32 config.maxExtended, 0, 0, 0)
+  if leaf == extendedStateLeaf then return ← extendedState config xcr0 subleaf
+  let subleaf := if config.subleafIndependentLeaves.contains leaf then 0 else subleaf
+  let entry := config.entries.find? (fun entry => entry.leaf == leaf && entry.subleaf == subleaf)
+  let some value := (entry.map (·.value)).or config.unlistedAnswer
+    | throw s!"CPUID query not configured: leaf={leaf}, subleaf={subleaf}"
+  if leaf == featureInformationLeaf then
+    let (eax, ebx, ecx, edx) := value
+    let ecx := (ecx &&& ~~~((1 : BitVec 32) <<< 27)) |||
+      (if osxsave && ecx.getLsbD 26 then 1 <<< 27 else 0)
+    return (eax, ebx, ecx, edx)
+  return value
 
 end X86.Machine.Cpuid

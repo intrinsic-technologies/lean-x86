@@ -1,5 +1,4 @@
--- Generated from data/instruction/CMC.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: a09d5a96ad4d810a9e17c1cb8d431cee2263b8e578f84a73a2d919ff2b9171ce
+-- Generated from data/instruction/CMC.xml; do not edit.
 -- Description: data/sdm/CMC.docbook
 -- Complements the CF flag in the EFLAGS register.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=CMC)
@@ -22,7 +21,6 @@ variable {σ : Type}
 def Instructions.Operations.CMC  : Runtime.SpecM Exception (State σ) Unit := do
   RFLAGS.setCF (~~~ (← RFLAGS.CF))
 
--- CMC: F5
 def Instructions.CMC
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

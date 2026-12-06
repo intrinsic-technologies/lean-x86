@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 614132ab9e15b90f2c995a243e0a330fe4800c2371dd8f47b71edcca3722014b
+-- Generated from data/instruction/BSF.xml, with a local correction; do not edit.
 -- Bit Scan Forward
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=BSF)
 import X86.Runtime
@@ -38,6 +37,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.BSF
@@ -49,28 +49,27 @@ def Instructions.Operations.BSF
     if (← Std.Bits.Is_Zero (size := operand_size) src) then
       let result : Bits operand_size ← UNSPECIFIED (size := operand_size)
       let write_result : Bool := false
-      RFLAGS.setZF 1
+      RFLAGS.setZF 0b1
       pure (result, write_result)
     else
-      let result : Bits operand_size ← Runtime.CheckedSlice.read (← Std.Bits.Count_Trailing_Zero_Bits (size := operand_size) src) 0 operand_size
+      let result : Bits operand_size := Runtime.BitSlice.get (← Std.Bits.Count_Trailing_Zero_Bits (size := operand_size) src) 0 operand_size
       let write_result : Bool := true
-      RFLAGS.setZF 0
+      RFLAGS.setZF 0b0
       pure (result, write_result)
 
-  RFLAGS.setOF 0
-  RFLAGS.setSF 0
-  RFLAGS.setAF 0
-  RFLAGS.setPF (if (← Std.Bits.Is_Parity_Odd (size := operand_size) src) then 0 else 1)
-  RFLAGS.setCF 0
+  RFLAGS.setOF 0b0
+  RFLAGS.setSF 0b0
+  RFLAGS.setAF 0b0
+  RFLAGS.setPF (if (← Std.Bits.Is_Parity_Odd (size := operand_size) src) then 0b0 else 0b1)
+  RFLAGS.setCF 0b0
   return (result, write_result)
 
--- BSF_GPRv_GPRv_0: 0F BC /r
 def Instructions.BSF_GPRv_GPRv_0
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -80,9 +79,8 @@ def Instructions.BSF_GPRv_GPRv_0
   let (result, write_result) ← Instructions.Operations.BSF operand_size src
 
   if write_result then
-    Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+    Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- BSF_GPRv_MEMv_0: 0F BC /r
 def Instructions.BSF_GPRv_MEMv_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -102,6 +100,6 @@ def Instructions.BSF_GPRv_MEMv_0
   let (result, write_result) ← Instructions.Operations.BSF operand_size src
 
   if write_result then
-    Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+    Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
 end X86

@@ -1,10 +1,8 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms; do not edit.
+-- Generated; do not edit.
 import Std
 
 namespace X86.Syntax
 
--- Intel source forms and XED encoding identities differ: several source forms
--- can map to one XED identity. Keep both identifiers and their mapping.
 set_option maxHeartbeats 400000 in
 inductive Form where
   | ADC_AL_IMMb

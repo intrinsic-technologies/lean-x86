@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: IA32_SSP; do not edit.
--- Source SHA256: bec37ad6464d00a10cf19f026d4f45206fedb12fb967995849ddddec1d43b55a
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=IA32_SSP)
 import X86.Runtime
 import X86.State

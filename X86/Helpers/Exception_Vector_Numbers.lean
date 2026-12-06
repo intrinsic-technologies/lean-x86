@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Exception Vector Numbers; do not edit.
--- Source SHA256: 735f9f5523dc342884d67dad20b5e406eaa07619e972b98b70d7062d7c33768a
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Exception%20Vector%20Numbers)
 import X86.Runtime
 

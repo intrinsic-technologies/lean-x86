@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Contributory; do not edit.
--- Source SHA256: 4789e58b862a266ed8d603dbf474e4482b4e19eddaa8372d6f35f2a25ee92438
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Contributory)
 import X86.Runtime
 import X86.Helpers.Exception_Vector_Numbers

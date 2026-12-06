@@ -307,7 +307,7 @@ def initialState {σ : Type} (segments : InitialSegments) (bits : Nat → Bool) 
 
 /-- CPUID.80000001H:EDX[26] advertises 1-GiB pages. -/
 def page1GBFeature : X86.CPUID_Feature :=
-  { leaf := 0x80000001, subleaf := 0, register := 3, bit := 26 }
+  { leaf := .ofNat _ Cpuid.extendedFeatureInformationLeaf, subleaf := 0, register := 3, bit := 26 }
 
 /--
 Build an initial state at the privilege that `segments` selects and the table layout for the

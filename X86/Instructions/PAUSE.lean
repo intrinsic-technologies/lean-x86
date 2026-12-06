@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 62c3aae4ac22ce59ea4c3243b72a1ade26e3bdeccd5d05e30dd4f0395edfb638
+-- Generated; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=PAUSE)
 import X86.Runtime
 import X86.Helpers.Instruction_Context

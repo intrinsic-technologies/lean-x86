@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Invalidate_Inaccessible_Data_Segments; do not edit.
--- Source SHA256: 0ef15ae1aa4329996c6f4cadc812b0b5375fd6072a68f4650518e9115699858c
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Invalidate_Inaccessible_Data_Segments)
 import X86.Runtime
 import X86.Helpers.Get_Segment_Base
@@ -18,6 +17,9 @@ open X86.Helpers
 namespace X86.Helpers
 
 variable {σ : Type}
+
+variable
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Invalidate_Inaccessible_Data_Segments
     (new_cpl : Bits 2) :

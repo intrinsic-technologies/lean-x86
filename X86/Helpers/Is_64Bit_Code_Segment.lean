@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_64Bit_Code_Segment; do not edit.
--- Source SHA256: 499a16cdb152c91acb49d307c17964bfd9e5f16449ccdb7a60cf1a1f96061ea1
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_64Bit_Code_Segment)
 import X86.Runtime
 import X86.Helpers.Is_Code_Segment
@@ -18,7 +17,14 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
-def Is_64Bit_Code_Segment (segment : Segment) : Runtime.SpecM Exception (State σ) (Bool) := do
-  return (← get).IA32_EFER.LMA == 1 and (← Is_Code_Segment segment) and (← Segment_Descriptor.L.partial segment.descriptor) == 1 and (← Segment_Descriptor.D.partial segment.descriptor) == 0
+def Is_64Bit_Code_Segment.source
+    (segment : Segment) :
+    Runtime.SpecM Exception (State σ) (Bool) := do
+  return (← get).IA32_EFER.LMA == 0b1 and (← Is_Code_Segment segment) and (← Segment_Descriptor.L.partial segment.descriptor) == 0b1 and (← Segment_Descriptor.D.partial segment.descriptor) == 0b0
+
+def Is_64Bit_Code_Segment [X86.Accelerate (Is_64Bit_Code_Segment.source (σ := σ))]
+    (segment : Segment) :
+    Runtime.SpecM Exception (State σ) (Bool) := do
+  accelerated Is_64Bit_Code_Segment.source segment
 
 end X86.Helpers

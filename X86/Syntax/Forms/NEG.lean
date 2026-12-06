@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/NEG.xml; do not edit.
+-- Generated from data/instruction/NEG.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,17 +6,11 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.NEG where
-  -- NEG_GPR8: REG0=GPR8_B():rw
   | NEG_GPR8 (reg0 : Registers.GPR8)
-  -- NEG_GPRv: REG0=GPRv_B():rw
   | NEG_GPRv (reg0 : Registers.GPRv)
-  -- NEG_LOCK_MEMb: MEM0:rw:b
   | NEG_LOCK_MEMb (mem0 : MemoryOperand)
-  -- NEG_LOCK_MEMv: MEM0:rw:v
   | NEG_LOCK_MEMv (mem0 : MemoryOperand)
-  -- NEG_MEMb: MEM0:rw:b
   | NEG_MEMb (mem0 : MemoryOperand)
-  -- NEG_MEMv: MEM0:rw:v
   | NEG_MEMv (mem0 : MemoryOperand)
   deriving Repr, BEq, Inhabited
 

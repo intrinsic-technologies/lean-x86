@@ -1,5 +1,4 @@
--- Generated from data/instruction/PUSHF-PUSHFD-PUSHFQ.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 24289909e073d7a20a6a668036d3123e617cfdfca94cb4573145e074cff1fc5f
+-- Generated from data/instruction/PUSHF-PUSHFD-PUSHFQ.xml; do not edit.
 -- Description: data/sdm/PUSHF-PUSHFD-PUSHFQ.docbook
 -- Decrements the stack pointer by 4 (if the current operand-size attribute is 32) and pushes the
 -- entire contents of the EFLAGS register onto the stack, or decrements the stack pointer by 2 (if
@@ -33,6 +32,7 @@ variable
   [X86.Helpers.Physical_Mem_Write.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.PUSHF
     (operand_size : Int) :
@@ -40,20 +40,19 @@ def Instructions.Operations.PUSHF
   Runtime.assert (operand_size == 16 || operand_size == 32 || operand_size == 64)
 
   let mut saved_RFLAGS : RFLAGS_Type := (← get).RFLAGS
-  saved_RFLAGS := RFLAGS_Type.setRF saved_RFLAGS (0 : Runtime.Bit)
-  saved_RFLAGS := RFLAGS_Type.setVM saved_RFLAGS (0 : Runtime.Bit)
+  saved_RFLAGS := RFLAGS_Type.setRF saved_RFLAGS (0b0 : Runtime.Bit)
+  saved_RFLAGS := RFLAGS_Type.setVM saved_RFLAGS (0b0 : Runtime.Bit)
 
-  if ((← Current_Mode) == Execution_Mode.Virtual_8086_Mode and (← RFLAGS.IOPL) != 3) then
-    if ((← CR4.VME) == 0 or operand_size == 32) then
+  if ((← Current_Mode) == Execution_Mode.Virtual_8086_Mode and (← RFLAGS.IOPL) != 0b11) then
+    if ((← CR4.VME) == 0b0 or operand_size == 32) then
       liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
     saved_RFLAGS := RFLAGS_Type.setIF saved_RFLAGS (← RFLAGS.VIF)
-    saved_RFLAGS := RFLAGS_Type.setIOPL saved_RFLAGS (3 : Bits 2)
+    saved_RFLAGS := RFLAGS_Type.setIOPL saved_RFLAGS (0b11 : Bits 2)
 
-  let new_rsp : Bits 64 ← Push_Stack (← get).SS (← RSP) (← get).CS operand_size operand_size (← saved_RFLAGS[0 +: operand_size]) false
+  let new_rsp : Bits 64 ← Push_Stack (← get).SS (← RSP) (← get).CS operand_size operand_size saved_RFLAGS[0 +: operand_size] false
   RSP_write new_rsp
 
--- PUSHFD_0: 9C
 def Instructions.PUSHFD_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -69,7 +68,6 @@ def Instructions.PUSHFD_0
 
   Instructions.Operations.PUSHF operand_size
 
--- PUSHFD_1: 9C
 def Instructions.PUSHFD_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -82,8 +80,6 @@ def Instructions.PUSHFD_1
 
   Instructions.Operations.PUSHF operand_size
 
--- PUSHFQ_0: 9C
--- CPUID group: LONGMODE
 def Instructions.PUSHFQ_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -92,7 +88,7 @@ def Instructions.PUSHFQ_0
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -102,8 +98,6 @@ def Instructions.PUSHFQ_0
 
   Instructions.Operations.PUSHF operand_size
 
--- PUSHFQ_1: 9C
--- CPUID group: LONGMODE
 def Instructions.PUSHFQ_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -112,14 +106,13 @@ def Instructions.PUSHFQ_1
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })
 
   Instructions.Operations.PUSHF operand_size
 
--- PUSHF_0: 9C
 def Instructions.PUSHF_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -135,7 +128,6 @@ def Instructions.PUSHF_0
 
   Instructions.Operations.PUSHF operand_size
 
--- PUSHF_1: 9C
 def Instructions.PUSHF_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -148,7 +140,6 @@ def Instructions.PUSHF_1
 
   Instructions.Operations.PUSHF operand_size
 
--- PUSHF_2: 9C
 def Instructions.PUSHF_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -157,7 +148,7 @@ def Instructions.PUSHF_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })

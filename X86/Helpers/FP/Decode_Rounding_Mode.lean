@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::Decode_Rounding_Mode; do not edit.
--- Source SHA256: b524b0277fd1f70002e360219ce1fc1baa47db5b633993804a1a10eb9644e343
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3ADecode_Rounding_Mode)
 import X86.Runtime
 import X86.Helpers.Rounding_Mode

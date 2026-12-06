@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: d069288096a967bcc646d2eaa9fac61b278b683ea3cf3e303ad61ec6c96cf7b5
+-- Generated from data/instruction/STMXCSR.xml, with a local correction; do not edit.
 -- Stores the contents of the MXCSR control and status register to the destination operand.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=STMXCSR)
 import X86.Runtime
@@ -36,6 +35,7 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.STMXCSR  : Runtime.SpecM Exception (State σ) (Bits 32) := do
@@ -43,8 +43,6 @@ def Instructions.Operations.STMXCSR  : Runtime.SpecM Exception (State σ) (Bits 
   result := MXCSR_Type.setRESERVED result (← Std.Bits.Zero 16)
   return result
 
--- STMXCSR_MEMd: NP 0F AE /3
--- CPUID group: SSEMXCSR
 def Instructions.STMXCSR_MEMd
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -63,13 +61,13 @@ def Instructions.STMXCSR_MEMd
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := next_ip0 })
@@ -78,8 +76,6 @@ def Instructions.STMXCSR_MEMd
 
   Logical_Mem_Write (size := 32) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- VSTMXCSR_MEMd: VEX.L0.NP.0F.WIG AE /3
--- CPUID group: AVX
 def Instructions.VSTMXCSR_MEMd
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -89,7 +85,7 @@ def Instructions.VSTMXCSR_MEMd
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (context.vex_LL == 0 and context.vex_pp == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (context.vex_LL == 0b00 and context.vex_pp == 0b00 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -98,13 +94,13 @@ def Instructions.VSTMXCSR_MEMd
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := next_ip0 })

@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: f2a222a1a068875277727edadc1efba233a143a03b57940b72eebafbcad28850
+-- Generated from data/instruction/FICOM-FICOMP.xml, with a local correction; do not edit.
 -- Compares the value in ST(0) with an integer source operand and sets the condition code flags C0,
 -- C2, and C3 in the FPU status word according to the results (see table below).
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=FICOM%2FFICOMP)
@@ -47,41 +46,41 @@ variable
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
--- FICOM_ST0_MEMmem16int: DE /2
 def Instructions.FICOM_ST0_MEMmem16int
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
-    Runtime.PartialSpecM Exception (State σ) Unit := do
+    Runtime.SpecM Exception (State σ) Unit := do
   let address_size : Int := context.address_size
 
-  let src2_index : Bits 3 := 0
+  let src2_index : Bits 3 := 0b000
   let is_ordered : Bool := true
 
   let disp8n : Int := 1
-  let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Runtime.liftTotal (Effective_Address address_size context mod rm disp8n ip)
+  let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (not (← Runtime.liftTotal (FP87.Is_Enabled))) then
+  if (not (← FP87.Is_Enabled)) then
     liftM (Report_Not_Available_Exception)
 
-  Runtime.liftTotal (FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions)
+  FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
 
   let saved_status : FP87_Status_Type := (← get).FP87_Status
   try
-    let src1 : F80_Type ← Runtime.liftTotal (ST 0)
-    let _src2 : Bits 16 ← Runtime.liftTotal (Logical_Mem_Read segment effective_address 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
+    let src1 : F80_Type ← ST 0
+    let _src2 : Bits 16 ← Logical_Mem_Read segment effective_address 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
     let src2 : F80_Type ← FP87.Convert_From_Integer (size := 16) _src2
     modify ({ · with Next_IP := next_ip0 })
 
-    let write_result : Bool ← Runtime.liftTotal (Instructions.Operations.FCOM src1 src2 src2_index is_ordered)
+    let write_result : Bool ← Instructions.Operations.FCOM src1 src2 src2_index is_ordered
 
     if write_result then
       pure ()
-    Runtime.liftTotal (FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address)
+    FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
   catch exception =>
     match exception with
     | .raised (.Exception_Info fault) =>
@@ -90,39 +89,38 @@ def Instructions.FICOM_ST0_MEMmem16int
       throw (.raised (↑fault : Exception))
     | _ => throw exception
 
--- FICOMP_ST0_MEMmem16int: DE /3
 def Instructions.FICOMP_ST0_MEMmem16int
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
-    Runtime.PartialSpecM Exception (State σ) Unit := do
+    Runtime.SpecM Exception (State σ) Unit := do
   let address_size : Int := context.address_size
 
-  let src2_index : Bits 3 := 0
+  let src2_index : Bits 3 := 0b000
   let is_ordered : Bool := true
 
   let disp8n : Int := 1
-  let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Runtime.liftTotal (Effective_Address address_size context mod rm disp8n ip)
+  let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (not (← Runtime.liftTotal (FP87.Is_Enabled))) then
+  if (not (← FP87.Is_Enabled)) then
     liftM (Report_Not_Available_Exception)
 
-  Runtime.liftTotal (FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions)
+  FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
 
   let saved_status : FP87_Status_Type := (← get).FP87_Status
   try
-    let src1 : F80_Type ← Runtime.liftTotal (ST 0)
-    let _src2 : Bits 16 ← Runtime.liftTotal (Logical_Mem_Read segment effective_address 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
+    let src1 : F80_Type ← ST 0
+    let _src2 : Bits 16 ← Logical_Mem_Read segment effective_address 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
     let src2 : F80_Type ← FP87.Convert_From_Integer (size := 16) _src2
     modify ({ · with Next_IP := next_ip0 })
 
-    let write_result : Bool ← Runtime.liftTotal (Instructions.Operations.FCOM src1 src2 src2_index is_ordered)
+    let write_result : Bool ← Instructions.Operations.FCOM src1 src2 src2_index is_ordered
 
     if write_result then
-      Runtime.liftTotal (FP87.Pop)
-    Runtime.liftTotal (FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address)
+      FP87.Pop
+    FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
   catch exception =>
     match exception with
     | .raised (.Exception_Info fault) =>
@@ -131,39 +129,38 @@ def Instructions.FICOMP_ST0_MEMmem16int
       throw (.raised (↑fault : Exception))
     | _ => throw exception
 
--- FICOM_ST0_MEMmem32int: DA /2
 def Instructions.FICOM_ST0_MEMmem32int
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
-    Runtime.PartialSpecM Exception (State σ) Unit := do
+    Runtime.SpecM Exception (State σ) Unit := do
   let address_size : Int := context.address_size
 
-  let src2_index : Bits 3 := 0
+  let src2_index : Bits 3 := 0b000
   let is_ordered : Bool := true
 
   let disp8n : Int := 1
-  let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Runtime.liftTotal (Effective_Address address_size context mod rm disp8n ip)
+  let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (not (← Runtime.liftTotal (FP87.Is_Enabled))) then
+  if (not (← FP87.Is_Enabled)) then
     liftM (Report_Not_Available_Exception)
 
-  Runtime.liftTotal (FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions)
+  FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
 
   let saved_status : FP87_Status_Type := (← get).FP87_Status
   try
-    let src1 : F80_Type ← Runtime.liftTotal (ST 0)
-    let _src2 : Bits 32 ← Runtime.liftTotal (Logical_Mem_Read segment effective_address 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
+    let src1 : F80_Type ← ST 0
+    let _src2 : Bits 32 ← Logical_Mem_Read segment effective_address 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
     let src2 : F80_Type ← FP87.Convert_From_Integer (size := 32) _src2
     modify ({ · with Next_IP := next_ip0 })
 
-    let write_result : Bool ← Runtime.liftTotal (Instructions.Operations.FCOM src1 src2 src2_index is_ordered)
+    let write_result : Bool ← Instructions.Operations.FCOM src1 src2 src2_index is_ordered
 
     if write_result then
       pure ()
-    Runtime.liftTotal (FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address)
+    FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
   catch exception =>
     match exception with
     | .raised (.Exception_Info fault) =>
@@ -172,39 +169,38 @@ def Instructions.FICOM_ST0_MEMmem32int
       throw (.raised (↑fault : Exception))
     | _ => throw exception
 
--- FICOMP_ST0_MEMmem32int: DA /3
 def Instructions.FICOMP_ST0_MEMmem32int
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
-    Runtime.PartialSpecM Exception (State σ) Unit := do
+    Runtime.SpecM Exception (State σ) Unit := do
   let address_size : Int := context.address_size
 
-  let src2_index : Bits 3 := 0
+  let src2_index : Bits 3 := 0b000
   let is_ordered : Bool := true
 
   let disp8n : Int := 1
-  let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Runtime.liftTotal (Effective_Address address_size context mod rm disp8n ip)
+  let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (not (← Runtime.liftTotal (FP87.Is_Enabled))) then
+  if (not (← FP87.Is_Enabled)) then
     liftM (Report_Not_Available_Exception)
 
-  Runtime.liftTotal (FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions)
+  FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
 
   let saved_status : FP87_Status_Type := (← get).FP87_Status
   try
-    let src1 : F80_Type ← Runtime.liftTotal (ST 0)
-    let _src2 : Bits 32 ← Runtime.liftTotal (Logical_Mem_Read segment effective_address 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
+    let src1 : F80_Type ← ST 0
+    let _src2 : Bits 32 ← Logical_Mem_Read segment effective_address 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
     let src2 : F80_Type ← FP87.Convert_From_Integer (size := 32) _src2
     modify ({ · with Next_IP := next_ip0 })
 
-    let write_result : Bool ← Runtime.liftTotal (Instructions.Operations.FCOM src1 src2 src2_index is_ordered)
+    let write_result : Bool ← Instructions.Operations.FCOM src1 src2 src2_index is_ordered
 
     if write_result then
-      Runtime.liftTotal (FP87.Pop)
-    Runtime.liftTotal (FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address)
+      FP87.Pop
+    FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
   catch exception =>
     match exception with
     | .raised (.Exception_Info fault) =>

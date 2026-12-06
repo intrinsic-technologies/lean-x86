@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Get_Stack_Index; do not edit.
--- Source SHA256: d9d31b7bafc5914f6bf09efa3e9abeb6a9e710c7b595e888f00d8600e32d7c61
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3AGet_Stack_Index)
 import X86.Runtime
 import X86.Helpers.FP87_Status_Type

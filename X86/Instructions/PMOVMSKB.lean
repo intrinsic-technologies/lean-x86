@@ -1,5 +1,4 @@
--- Generated from data/instruction/PMOVMSKB.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 5c98072ca83e8a0deafac8af1ef3c8046f746900ed27d8bd08d934566fe2fe64
+-- Generated from data/instruction/PMOVMSKB.xml; do not edit.
 -- Description: data/sdm/PMOVMSKB.docbook
 -- Creates a mask made up of the most significant bit of each byte of the source operand (second
 -- operand) and stores the result in the low byte or word of the destination operand (first
@@ -35,6 +34,7 @@ variable {σ : Type}
 
 variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.MOVMSK
     (element_size register_size result_size : Int) (src : Bits register_size) :
@@ -44,15 +44,14 @@ def Instructions.Operations.MOVMSK
 
   let elements : Int ← Std.Integer.Positive_Divide register_size element_size
 
+  Runtime.assert (0 ≤ elements)
   let mut r : Runtime.InitializedBits elements := Runtime.InitializedBits.empty elements
   for i in intRange (0 : Int) (elements - 1) do
-    Runtime.assert (decide (i < elements))
-    r := (← Runtime.InitializedBits.writeSlice r i 1 (← src[i * element_size + (element_size - 1) +: 1]))
+    Runtime.assert (i < elements)
+    r := Runtime.InitializedBits.writeSlice r i 1 (← require src[i * element_size + (element_size - 1) +: 1])
   let result : Bits result_size ← Std.Bits.Zero_Extend (source_size := elements) (← Runtime.InitializedBits.read r) result_size
   return result
 
--- PMOVMSKB_GPR32_MMXq: NP 0F D7 /r
--- CPUID group: SSE
 def Instructions.PMOVMSKB_GPR32_MMXq
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -60,9 +59,7 @@ def Instructions.PMOVMSKB_GPR32_MMXq
   let result_size : Int := 32
   let element_size : Int := 8
 
-  let src : Bits register_size ← do
-    Runtime.assert (decide (register_size ≤ 64))
-    pure (← Runtime.CheckedSlice.read (← Read_MMX rm) 0 register_size)
+  let src : Bits register_size := Runtime.BitSlice.get (← Read_MMX rm) 0 register_size
 
   if (not (context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
@@ -76,24 +73,22 @@ def Instructions.PMOVMSKB_GPR32_MMXq
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
 
-  FP87_Status.setTOP 0
+  FP87_Status.setTOP 0b000
   modify ({ · with Next_IP := ip })
 
   let result : Bits result_size ← Instructions.Operations.MOVMSK element_size register_size result_size src
 
-  Write_GPR (size := result_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := result_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
   FP87_Tag_Word.assign (← Std.Bits.Zero 16)
 
--- PMOVMSKB_GPR32_XMMdq: 66 0F D7 /r
--- CPUID group: SSE2
 def Instructions.PMOVMSKB_GPR32_XMMdq
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -112,23 +107,21 @@ def Instructions.PMOVMSKB_GPR32_XMMdq
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits result_size ← Instructions.Operations.MOVMSK element_size register_size result_size src
 
-  Write_GPR (size := result_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := result_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VPMOVMSKB_GPR32d_XMMdq: VEX.L0.66.0F.WIG D7 /r
--- CPUID group: AVX
 def Instructions.VPMOVMSKB_GPR32d_XMMdq
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -138,7 +131,7 @@ def Instructions.VPMOVMSKB_GPR32d_XMMdq
 
   let src : Bits register_size ← Read_XMM (← Calculate_RM mod rm context) register_size
 
-  if (not (context.vex_pp == 1 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (context.vex_pp == 0b01 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -147,23 +140,21 @@ def Instructions.VPMOVMSKB_GPR32d_XMMdq
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits result_size ← Instructions.Operations.MOVMSK element_size register_size result_size src
 
-  Write_GPR (size := result_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := result_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VPMOVMSKB_GPR32d_YMMqq: VEX.L1.66.0F.WIG D7 /r
--- CPUID group: AVX2
 def Instructions.VPMOVMSKB_GPR32d_YMMqq
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -173,7 +164,7 @@ def Instructions.VPMOVMSKB_GPR32d_YMMqq
 
   let src : Bits 256 ← Read_YMM (← Calculate_RM mod rm context)
 
-  if (not (context.vex_pp == 1 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (context.vex_pp == 0b01 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -182,19 +173,19 @@ def Instructions.VPMOVMSKB_GPR32d_YMMqq
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits result_size ← Instructions.Operations.MOVMSK element_size register_size result_size src
 
-  Write_GPR (size := result_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := result_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
 end X86

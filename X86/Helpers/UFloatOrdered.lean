@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: 3966d2283453d41cb6be408760d2e0e45b8e401d70060060a23ec95b51f56e94
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.UFloatCompare
 import X86.State
@@ -13,8 +12,6 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- Floating-point ordering predicates share the local comparison helper.
--- Intel retains DAZ, NaN exception rules and MIN/MAX's second-source selection.
 def UFloatOrdered {E : Int} {N : Int}
     (x y : UFloat E N) :
     Except (Runtime.Error Empty) (Bool) := do
@@ -71,7 +68,6 @@ def UFloatGreaterEqual {E : Int} {N : Int}
 
   return (← UFloatGreaterThan (E := E) (N := N) x y) or (← UFloatEqual (E := E) (N := N) x y)
 
--- The supplied FP::Min_Max body handles NaNs before these calls.
 def UFloatMin {E : Int} {N : Int}
     (x y : UFloat E N) :
     Except (Runtime.Error Empty) (UFloat E N) := do

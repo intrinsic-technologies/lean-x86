@@ -1,5 +1,4 @@
--- Generated from data/instruction/MASKMOVQ.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 988cb9d48d4bca6e1808751fd7fda30a210b12879fcfb66ac8741170b6e66005
+-- Generated from data/instruction/MASKMOVQ.xml; do not edit.
 -- Description: data/sdm/MASKMOVQ.docbook
 -- Stores selected bytes from the source operand (first operand) into a 64-bit memory location.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=MASKMOVQ)
@@ -39,6 +38,7 @@ variable
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.MASKMOVQ
     (address_size : Int) (context : Instruction_Context) (src1 src2 : Bits 64) :
@@ -50,34 +50,28 @@ def Instructions.Operations.MASKMOVQ
   let elements : Int ← Std.Integer.Positive_Divide register_size element_size
 
   let effective_segment : Segment ← Get_Effective_Segment context (← get).DS
-  let effective_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); pure (← Runtime.CheckedSlice.read (← RDI) 0 address_size))) 64
+  let effective_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := address_size) (Runtime.BitSlice.get (← RDI) 0 address_size) 64
 
-  -- check the writability of the full 8 bytes before performing any of the writes
   Check_Logical_Address_Is_Writable effective_segment effective_address 64 Memory_Alignment_Type.Normal_Alignment
 
   for i in intRange (0 : Int) (elements - 1) do
     let data_byte : Bits element_size ← do
-      Runtime.assert (decide (i * element_size ≤ 64 - element_size))
-      pure (← src1[i *: element_size])
+      Runtime.assert (i * element_size ≤ 64 - element_size)
+      pure src1[i *: element_size]
     let mask_byte : Bits element_size ← do
-      Runtime.assert (decide (i * element_size ≤ 64 - element_size))
-      pure (← src2[i *: element_size])
-    let mask : Runtime.Bit ← do
-      Runtime.assert (decide (element_size - 1 < element_size))
-      Runtime.assert (decide (0 ≤ element_size - 1))
-      pure (← mask_byte[element_size - 1 +: 1])
-    if (mask == 1) then
+      Runtime.assert (i * element_size ≤ 64 - element_size)
+      pure src2[i *: element_size]
+    let mask : Runtime.Bit := mask_byte[element_size - 1 +: 1]
+    if (mask == 0b1) then
       Logical_Mem_Write (size := element_size) effective_segment (← Std.Bits.Add_int (n := 64) effective_address i) data_byte Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown true
 
--- MASKMOVQ_MMXq_MMXq: NP 0F F7 /r
--- CPUID group: PENTIUMMMX
 def Instructions.MASKMOVQ_MMXq_MMXq
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let address_size : Int := context.address_size
 
-  let src1 : Bits 64 ← Runtime.CheckedSlice.read (← Read_MMX reg) 0 64
-  let src2 : Bits 64 ← Runtime.CheckedSlice.read (← Read_MMX rm) 0 64
+  let src1 : Bits 64 := Runtime.BitSlice.get (← Read_MMX reg) 0 64
+  let src2 : Bits 64 := Runtime.BitSlice.get (← Read_MMX rm) 0 64
 
   if (not (context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
@@ -91,15 +85,15 @@ def Instructions.MASKMOVQ_MMXq_MMXq
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
 
-  FP87_Status.setTOP 0
+  FP87_Status.setTOP 0b000
   FP87_Tag_Word.assign (← Std.Bits.Zero 16)
   modify ({ · with Next_IP := ip })
 

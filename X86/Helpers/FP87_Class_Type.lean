@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87_Class_Type; do not edit.
--- Source SHA256: f68223fe7f09805994a7990b8c691b8d3587199bf79a12bc822694aa3dd10bb2
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87_Class_Type)
 import X86.Runtime
 

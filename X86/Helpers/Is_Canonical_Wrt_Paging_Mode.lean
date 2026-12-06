@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Canonical_Wrt_Paging_Mode; do not edit.
--- Source SHA256: 4e5c51d89cdd3d094eb9ea0ddcaf82d15858a6488bdf63c5d2824ea4b38a8dfd
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Canonical_Wrt_Paging_Mode)
 import X86.Runtime
 import X86.Cpuid
@@ -27,7 +26,7 @@ variable
 def Is_Canonical_Wrt_Paging_Mode
     (address : Bits 64) (size : Int) (ignore_LAM : Bool := false) :
     Runtime.SpecM Exception (State σ) (Bool) := do
-  Runtime.assert ((← CR0.PG) == 1 and (← CR4.PAE) == 1 and (← get).IA32_EFER.LME == 1)
+  Runtime.assert ((← CR0.PG) == 0b1 and (← CR4.PAE) == 0b1 and (← get).IA32_EFER.LME == 0b1)
 
   let temp_address : Bits 64 ← do
     if (← CPUID_LAM) and not ignore_LAM then
@@ -46,7 +45,7 @@ def Is_Canonical_Wrt_Paging_Mode
     else
       pure address_last
 
-  if ((← CR4.LA57) == 0) then
+  if ((← CR4.LA57) == 0b0) then
     return (← Is_Canonical_Wrt_Position temp_address 48) and (← Is_Canonical_Wrt_Position temp_address_last 48)
   else
     return (← Is_Canonical_Wrt_Position temp_address 57) and (← Is_Canonical_Wrt_Position temp_address_last 57)

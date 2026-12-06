@@ -1,5 +1,4 @@
--- Generated from data/instruction/CVTTPD2PI.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: fb26fe5ca391cf827b38b58fbe42f7790e4a0d33756b6af20314232bf3f7b710
+-- Generated from data/instruction/CVTTPD2PI.xml; do not edit.
 -- Description: data/sdm/CVTTPD2PI.docbook
 -- Converts two packed double precision floating-point values in the source operand (second
 -- operand) to two packed signed doubleword integers in the destination operand (first operand).
@@ -43,13 +42,12 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
--- CVTTPD2PI_MMXq_MEMpd: 66 0F 2C /r
--- CPUID group: SSE2
 def Instructions.CVTTPD2PI_MMXq_MEMpd
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
-    Runtime.PartialSpecM Exception (State σ) Unit := do
+    Runtime.SpecM Exception (State σ) Unit := do
   let address_size : Int := context.address_size
 
   let register_size : Int := 128
@@ -58,7 +56,7 @@ def Instructions.CVTTPD2PI_MMXq_MEMpd
   let result_element_size : Int := 32
 
   let disp8n : Int := 1
-  let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Runtime.liftTotal (Effective_Address address_size context mod rm disp8n ip)
+  let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -67,37 +65,35 @@ def Instructions.CVTTPD2PI_MMXq_MEMpd
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSFXSR)) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.EM)) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
-  Runtime.liftTotal (FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions)
+  FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
 
-  let src : Bits register_size ← Runtime.liftTotal (Logical_Mem_Read segment effective_address register_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Explicitly_Aligned false)
-  Runtime.liftTotal (FP87_Status.setTOP 0)
-  Runtime.liftTotal (FP87_Tag_Word.assign (← Std.Bits.Zero 16))
+  let src : Bits register_size ← Logical_Mem_Read segment effective_address register_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Explicitly_Aligned false
+  FP87_Status.setTOP 0b000
+  FP87_Tag_Word.assign (← Std.Bits.Zero 16)
   modify ({ · with Next_IP := next_ip0 })
 
   let result : Bits result_size ← Instructions.Operations.CVTTPg2i element_size register_size result_element_size result_size src
 
-  Runtime.liftTotal (Write_MMX reg result)
+  Write_MMX reg result
 
--- CVTTPD2PI_MMXq_XMMpd: 66 0F 2C /r
--- CPUID group: SSE2
 def Instructions.CVTTPD2PI_MMXq_XMMpd
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
-    Runtime.PartialSpecM Exception (State σ) Unit := do
+    Runtime.SpecM Exception (State σ) Unit := do
   let register_size : Int := 128
   let result_size : Int := 64
   let element_size : Int := 64
   let result_element_size : Int := 32
 
-  let src : Bits register_size ← Runtime.liftTotal (Read_XMM (← Calculate_RM mod rm context) register_size)
+  let src : Bits register_size ← Read_XMM (← Calculate_RM mod rm context) register_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -105,23 +101,23 @@ def Instructions.CVTTPD2PI_MMXq_XMMpd
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSFXSR)) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.EM)) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
-  Runtime.liftTotal (FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions)
+  FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
 
-  Runtime.liftTotal (FP87_Status.setTOP 0)
-  Runtime.liftTotal (FP87_Tag_Word.assign (← Std.Bits.Zero 16))
+  FP87_Status.setTOP 0b000
+  FP87_Tag_Word.assign (← Std.Bits.Zero 16)
   modify ({ · with Next_IP := ip })
 
   let result : Bits result_size ← Instructions.Operations.CVTTPg2i element_size register_size result_element_size result_size src
 
-  Runtime.liftTotal (Write_MMX reg result)
+  Write_MMX reg result
 
 end X86

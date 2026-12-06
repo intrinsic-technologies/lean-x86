@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Thread_Status_Type; do not edit.
--- Source SHA256: d3b49dbd2dd3954e7512ecd70801f815383a442fe76f45e15cdcf24fb5ae7f2b
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Thread_Status_Type)
 import X86.Runtime
 

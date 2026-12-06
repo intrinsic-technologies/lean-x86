@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Memory_Fence; do not edit.
--- Source SHA256: a6d6ba117b36ecebb74e9b189a035075d55ea626c06695adafb81906a6e53287
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Memory_Fence)
 import X86.Runtime
 import X86.State
@@ -11,12 +10,10 @@ open scoped X86.Runtime.Syntax
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Memory_Fence.Binding (σ : Type) where
   call  :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Memory_Fence.Binding
 
 variable {σ : Type}

@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/ENTER.xml; do not edit.
+-- Generated from data/instruction/ENTER.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,7 +6,6 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.ENTER where
-  -- ENTER_IMMw_IMMb: IMM0:r:w IMM1:r:b REG0=XED_REG_STACKPUSH:rw:spw:SUPP REG1=OrBP():rw:SUPP
   | ENTER_IMMw_IMMb (imm0 : Immediate) (imm1 : Immediate)
   deriving Repr, BEq, Inhabited
 

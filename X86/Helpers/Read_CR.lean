@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Read_CR; do not edit.
--- Source SHA256: ac0f2af5d4d115cca112ca56ecdf177248fdb15850448543ccee4107d1ed4f67
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Read_CR)
 import X86.Runtime
 import X86.Helpers.Report_Invalid_Opcode

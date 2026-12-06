@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 61d933ed1f86303542c7f15eb328b8536cce659c6c9adb31944baf3ff6039e24
+-- Generated; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=LTR)
 import X86.Runtime
 import X86.Helpers.Current_Mode
@@ -59,12 +58,11 @@ variable
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Max_Linear_Address]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
--- Local LTR specification: validate and load an available TSS descriptor.
 -- In 64-bit mode the upper descriptor's type field must be zero
 -- (SDM Vol. 2A, LTR, Protected Mode Exceptions; Vol. 3A, 8.2.3).
--- Form checks enforce the instruction's privilege and mode requirements.
 def Instructions.Operations.LTR (src : Bits 16) : Runtime.SpecM Exception (State σ) Unit := do
   let mut new_tr : Segment := ({
     selector := src,
@@ -98,12 +96,11 @@ def Instructions.Operations.LTR (src : Bits 16) : Runtime.SpecM Exception (State
   if (not available) then
     liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector new_tr.selector))
 
-  if ((← Segment_Descriptor.P.partial new_tr.descriptor) == 0) then
+  if ((← Segment_Descriptor.P.partial new_tr.descriptor) == 0b0) then
     liftM (Report_Segment_Not_Present (← Get_Error_Code_From_Selector new_tr.selector))
 
-  -- todo: Locked read-modify-write operation on the entire descriptor when setting busy flag
   let _ ← Load_Segment_Descriptor new_tr.selector (← get).TR false
-  new_tr := { new_tr with descriptor := (← Segment_Descriptor.setR.partial new_tr.descriptor (1 : Runtime.Bit)) }
+  new_tr := { new_tr with descriptor := (← Segment_Descriptor.setR.partial new_tr.descriptor (0b1 : Runtime.Bit)) }
   Store_Segment_Descriptor new_tr false
 
   modify ({ · with TR := new_tr })
@@ -116,7 +113,7 @@ def Check_LTR (context : Instruction_Context) : Runtime.SpecM Exception (State �
     pure ((__check451 == Execution_Mode.Real_Address_Mode) || (__check451 == Execution_Mode.Virtual_8086_Mode)))) then
     liftM (Report_Invalid_Opcode)
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_LDTR_TR
   if ((← get).CPL != 0) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
@@ -124,7 +121,7 @@ def Check_LTR (context : Instruction_Context) : Runtime.SpecM Exception (State �
 def Instructions.LTR_GPR16
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let src : Bits 16 ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
+  let src : Bits 16 ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
   Check_LTR context
   modify ({ · with Next_IP := ip })
   Instructions.Operations.LTR src

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Memory_Alignment_Type; do not edit.
--- Source SHA256: 9c21966f4db934c07ca568cf76bd99471c06a22abaebc7441304dd2d284245e6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Memory_Alignment_Type)
 import X86.Runtime
 

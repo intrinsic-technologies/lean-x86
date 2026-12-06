@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_Data_Read_Breakpoint; do not edit.
--- Source SHA256: fe3e80cd435f07053ce025402767fdac4da899f421a4d5ac3e578f880c9b95c7
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_Data_Read_Breakpoint)
 import X86.Runtime
 import X86.Helpers.BP
@@ -28,7 +27,9 @@ def Check_Data_Read_Breakpoint
     if (bp_enabled and bp_cond == BP_DataReadOrWrite) then
       if (← Is_Breakpoint_Address_Match bp_address bp_length linear_address num_bytes) then
         modify ({ · with Debug_Breakpoint_Trap_Detected := true })
-        Runtime.assert (decide (i < 4))
-        Debug_Breakpoints_Matched.setSlice i 1 (1 : Runtime.Bit)
+        Runtime.assert (i < 4)
+        let original := (← get).Debug_Breakpoints_Matched
+        let updated := assignSlice original i 1 (0b1 : Runtime.Bit)
+        modify ({ · with Debug_Breakpoints_Matched := updated })
 
 end X86.Helpers

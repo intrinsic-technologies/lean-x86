@@ -43,6 +43,25 @@ opaque opaqueFn : Nat → Nat
 
 partial def partialFn (n : Nat) : Nat := if n = 0 then 0 else partialFn (n - 1)
 
+/-- Lean implements the constructor index of a type with several constructors by the runtime
+tag (`Choice.ctorIdx._impl`). That toolchain implementation is not reported. -/
+inductive Choice where
+  | left
+  | right
+
+-- A hand-written constructor index with the toolchain's implementation, which the definition
+-- does not match.
+set_option genCtorIdx false in
+inductive Swapped where
+  | left
+  | right
+
+unsafe def Swapped.ctorIdx._impl (x : Swapped) : Nat := getObjTagNat x
+
+@[implemented_by Swapped.ctorIdx._impl] def Swapped.ctorIdx : Swapped → Nat
+  | .left => 1
+  | .right => 0
+
 /-- `deriving BEq` makes a `partial` instance for a nested inductive type. -/
 inductive Tree where
   | node (children : List Tree)

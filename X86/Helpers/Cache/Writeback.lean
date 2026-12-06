@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Cache::Writeback; do not edit.
--- Source SHA256: 597640478170cb3cf620bdfb3074447cc89e9568feaa67989a3ec658e04de1b6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Cache%3A%3AWriteback)
 import X86.Runtime
 import X86.State
@@ -11,12 +10,10 @@ open scoped X86.Runtime.Syntax
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Cache.Writeback.Binding (σ : Type) where
   call (invalidate : Bool) :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Cache.Writeback.Binding
 
 variable {σ : Type}

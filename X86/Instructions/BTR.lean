@@ -1,5 +1,4 @@
--- Generated from data/instruction/BTR.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: b0b58cc9344a2bcd880b038aa339e33a86033c6a4dfc93f1676ad44866864d85
+-- Generated from data/instruction/BTR.xml; do not edit.
 -- Description: data/sdm/BTR.docbook
 -- Selects the bit in a bit string (specified with the first operand, called the bit base) at the
 -- bit-position designated by the bit offset operand (second operand), stores the value of the bit
@@ -46,6 +45,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.BTR
@@ -54,11 +54,11 @@ def Instructions.Operations.BTR
   Runtime.assert (operand_size == 16 || operand_size == 32 || operand_size == 64)
 
   let bit_offset : Int ← Std.Integer.Positive_Remainder (Unsigned src2) operand_size
-  RFLAGS.setCF (← src1[bit_offset +: 1])
+  RFLAGS.setCF (← require src1[bit_offset +: 1])
   let mut result : Bits operand_size := src1
-  Runtime.assert (decide (bit_offset < operand_size))
-  Runtime.assert (decide (0 ≤ bit_offset))
-  result := (← setSliceChecked result bit_offset 1 0)
+  Runtime.assert (bit_offset < operand_size)
+  Runtime.assert (0 ≤ bit_offset)
+  result := (assignSlice result bit_offset 1 0b0)
 
   RFLAGS.setOF (← UNSPECIFIED (size := 1))
   RFLAGS.setSF (← UNSPECIFIED (size := 1))
@@ -66,13 +66,12 @@ def Instructions.Operations.BTR
   RFLAGS.setPF (← UNSPECIFIED (size := 1))
   return result
 
--- BTR_GPRv_IMMb: 0F BA /6 ib
 def Instructions.BTR_GPRv_IMMb
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
   let src2 : Bits operand_size ← Std.Bits.Sign_Extend (source_size := 8) (← Mem_Fetch ip 8) operand_size
 
   if context.lock_prefix_present then
@@ -82,9 +81,8 @@ def Instructions.BTR_GPRv_IMMb
 
   let result : Bits operand_size ← Instructions.Operations.BTR operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- BTR_MEMv_IMMb: 0F BA /6 ib
 def Instructions.BTR_MEMv_IMMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -103,14 +101,13 @@ def Instructions.BTR_MEMv_IMMb
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- BTR_GPRv_GPRv: 0F B3 /r
 def Instructions.BTR_GPRv_GPRv
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
-  let src2 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src2 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -119,9 +116,8 @@ def Instructions.BTR_GPRv_GPRv
 
   let result : Bits operand_size ← Instructions.Operations.BTR operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- BTR_MEMv_GPRv: 0F B3 /r
 def Instructions.BTR_MEMv_GPRv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -130,7 +126,7 @@ def Instructions.BTR_MEMv_GPRv
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) operand_size
+  let src2 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) operand_size
   let bit_offset : Bits 64 ← Calculate_Bit_Offset (operand_size := operand_size) src2
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative (ea_offset + bit_offset) next_ip0
 
@@ -141,7 +137,6 @@ def Instructions.BTR_MEMv_GPRv
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- BTR_LOCK_MEMv_GPRv: LOCK 0F B3 /r
 def Instructions.BTR_LOCK_MEMv_GPRv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -150,7 +145,7 @@ def Instructions.BTR_LOCK_MEMv_GPRv
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) operand_size
+  let src2 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) operand_size
   let bit_offset : Bits 64 ← Calculate_Bit_Offset (operand_size := operand_size) src2
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative (ea_offset + bit_offset) next_ip0
 
@@ -161,7 +156,6 @@ def Instructions.BTR_LOCK_MEMv_GPRv
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment true false Memory_Type.Memory_Type_Unknown false
 
--- BTR_LOCK_MEMv_IMMb: LOCK 0F BA /6 ib
 def Instructions.BTR_LOCK_MEMv_IMMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

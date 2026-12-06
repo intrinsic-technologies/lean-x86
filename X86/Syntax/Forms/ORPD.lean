@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/ORPD.xml; do not edit.
+-- Generated from data/instruction/ORPD.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,9 +6,7 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.ORPD where
-  -- ORPD_XMMxuq_MEMxuq: REG0=XMM_R():rw:xuq MEM0:r:xuq
   | ORPD_XMMxuq_MEMxuq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- ORPD_XMMxuq_XMMxuq: REG0=XMM_R():rw:xuq REG1=XMM_B():r:xuq
   | ORPD_XMMxuq_XMMxuq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
   deriving Repr, BEq, Inhabited
 

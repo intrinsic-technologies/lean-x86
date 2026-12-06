@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Address_Translation; do not edit.
--- Source SHA256: 8402488d344e1612a8aa2026b417d0841270450b26e7f5ecf8ad9b7f793f54a9
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Address_Translation)
 import X86.Runtime
 import X86.Helpers.Segment

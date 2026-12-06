@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_Task_Descriptor_Writeability; do not edit.
--- Source SHA256: 209d9f642e71f5137ae75384b9dfbe4d4fcba7c585c1e39235127ffc112c8398
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_Task_Descriptor_Writeability)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -24,6 +23,7 @@ variable {σ : Type}
 variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Check_Task_Descriptor_Writeability
     (task : Segment) :

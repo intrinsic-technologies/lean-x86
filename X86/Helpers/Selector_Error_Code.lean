@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Selector_Error_Code; do not edit.
--- Source SHA256: 57917263226eb4fb2563f04f004b11056be271db1a5987022995a9110487d368
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Selector_Error_Code)
 import X86.Runtime
 

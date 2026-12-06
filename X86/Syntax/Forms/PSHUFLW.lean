@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/PSHUFLW.xml; do not edit.
+-- Generated from data/instruction/PSHUFLW.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,9 +6,7 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.PSHUFLW where
-  -- PSHUFLW_XMMdq_MEMdq_IMMb: REG0=XMM_R():w:dq:u16 MEM0:r:dq:u16 IMM0:r:b
   | PSHUFLW_XMMdq_MEMdq_IMMb (reg0 : Registers.XMM) (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- PSHUFLW_XMMdq_XMMdq_IMMb: REG0=XMM_R():w:dq:u16 REG1=XMM_B():r:dq:u16 IMM0:r:b
   | PSHUFLW_XMMdq_XMMdq_IMMb (reg0 : Registers.XMM) (reg1 : Registers.XMM) (imm0 : Immediate)
   deriving Repr, BEq, Inhabited
 

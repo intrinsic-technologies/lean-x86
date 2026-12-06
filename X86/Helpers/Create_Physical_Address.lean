@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Create_Physical_Address; do not edit.
--- Source SHA256: 2ebfd86aad321a1ddecf29c55d9ad8f31ded6a7024957b115701235ce956b4c7
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Create_Physical_Address)
 import X86.Runtime
 import X86.Helpers.Address_Translation

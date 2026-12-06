@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: CET::Check_Expected_Target; do not edit.
--- Source SHA256: 37313a71e0997c5d68588cd927c09be8affa4b0d703fe3af86f5fff31e40a184
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=CET%3A%3ACheck_Expected_Target)
 import X86.Runtime
 import X86.Helpers.CET.Is_Valid_Shadow_Stack_Address
@@ -25,6 +24,7 @@ variable {σ : Type}
 
 variable
   [X86.Get_CPUID_Value.Binding σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def CET.Check_Expected_Target
     (new_cs : Segment) (new_rip expected_cs expected_lip new_ssp : Bits 64) :
@@ -34,7 +34,7 @@ def CET.Check_Expected_Target
   if (not (← CET.Is_Valid_Shadow_Stack_Address new_ssp new_cs)) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
-  if ((← expected_cs[0 +: 16]) != new_cs.selector or expected_lip != new_lip or not (← Is_Aligned (n := 64) new_ssp 4)) then
+  if (expected_cs[0 +: 16] != new_cs.selector or expected_lip != new_lip or not (← Is_Aligned (n := 64) new_ssp 4)) then
     Report_Control_Protection_Exception CP_Error_Code.FAR_RET_or_IRET
 
 end X86.Helpers

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Branch_Near; do not edit.
--- Source SHA256: 9db338d68d8e8c246fb5cb15c4877dd0f1fd5e1cbfe3b32a14a838cf7aef8103
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Branch_Near)
 import X86.Runtime
 import X86.State

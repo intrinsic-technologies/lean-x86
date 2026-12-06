@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Write_ZMM; do not edit.
--- Source SHA256: b5f8715584704d9bc52ecb337a0a449af0c02b1f7be04f0f0ce4d4367ac52042
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Write_ZMM)
 import X86.Runtime
 import X86.Helpers.In_64Bit_Mode
@@ -16,15 +15,17 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+
 def Write_ZMM (rrrrr : Bits 5) (value : Bits 512) : Runtime.SpecM Exception (State σ) Unit := do
-  -- upper regs not accessible outside of 64-bit mode
   let index : Bits 5 ← do
     if (← In_64Bit_Mode) then
       pure rrrrr
     else
-      concatBits (leftSize := 2) (rightSize := 3) (0 : Bits 2) (← rrrrr[2:0])
-  Runtime.assert (decide (Unsigned index < 32))
-  Runtime.assert (decide (0 ≤ Unsigned index))
+      pure (concatBits (leftSize := 2) (rightSize := 3) (0b00 : Bits 2) rrrrr[2:0])
+  Runtime.assert (Unsigned index < 32)
+  Runtime.assert (0 ≤ Unsigned index)
   ZMM.set (Unsigned index) value
 
 end X86.Helpers

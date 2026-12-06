@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: VMX Basic Exit Reasons; do not edit.
--- Source SHA256: f034e8daf1975bf00468bce233b1f3496dfecf6c7d54e3bdb7ac2a5c2f3d3cf0
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=VMX%20Basic%20Exit%20Reasons)
 import X86.Runtime
 

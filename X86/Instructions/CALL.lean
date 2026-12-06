@@ -1,5 +1,4 @@
--- Generated from data/instruction/CALL.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: c668837241e52aa45b611f5d4b41a7afcc68169f20b8bbb44c5e91f3a787cfbe
+-- Generated from data/instruction/CALL.xml; do not edit.
 -- Description: data/sdm/CALL.docbook
 -- Saves procedure linking information on the stack and branches to the called procedure specified
 -- using the target operand.
@@ -94,6 +93,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.CALL_FAR
@@ -107,11 +107,11 @@ def Instructions.Operations.CALL_FAR
   if ((mode == Execution_Mode.Real_Address_Mode) || (mode == Execution_Mode.Virtual_8086_Mode)) then
     if (operand_size == 32) then
       new_rsp := (← Push_Stack (← get).SS new_rsp (← get).CS 32 32 (← Std.Bits.Zero_Extend (source_size := 16) (← get).CS.selector 32) false)
-      new_rsp := (← Push_Stack (← get).SS new_rsp (← get).CS 32 32 (← Runtime.CheckedSlice.read (← get).Next_IP 0 32) false)
+      new_rsp := (← Push_Stack (← get).SS new_rsp (← get).CS 32 32 (Runtime.BitSlice.get (← get).Next_IP 0 32) false)
     else
       if (operand_size == 16) then
         new_rsp := (← Push_Stack (← get).SS new_rsp (← get).CS 16 16 (← get).CS.selector false)
-        new_rsp := (← Push_Stack (← get).SS new_rsp (← get).CS 16 16 (← Runtime.CheckedSlice.read (← get).Next_IP 0 16) false)
+        new_rsp := (← Push_Stack (← get).SS new_rsp (← get).CS 16 16 (Runtime.BitSlice.get (← get).Next_IP 0 16) false)
       else
         Std.Unreachable
 
@@ -138,7 +138,7 @@ def Instructions.Operations.CALL_FAR
 
       match seg_type with
       | Segment_Type.System16Bit_Call_Gate | Segment_Type.System_Call_Gate => do
-        if ((← CR4.FRED) == 1 or decide (Unsigned (← Segment_Descriptor.DPL.partial calling_procedure.descriptor) < (← get).CPL) or decide (Unsigned (← Segment_Descriptor.DPL.partial calling_procedure.descriptor) < Unsigned (Segment_Selector.RPL calling_procedure.selector))) then
+        if ((← CR4.FRED) == 0b1 or decide (Unsigned (← Segment_Descriptor.DPL.partial calling_procedure.descriptor) < (← get).CPL) or decide (Unsigned (← Segment_Descriptor.DPL.partial calling_procedure.descriptor) < Unsigned (Segment_Selector.RPL calling_procedure.selector))) then
           liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector calling_procedure.selector))
 
         let (new_cs_1, new_rip_1) ← Get_Target_From_Gate calling_procedure Vectored_Event_Type.Hardware_Exception
@@ -159,7 +159,7 @@ def Instructions.Operations.CALL_FAR
 
       Code_Segment_Checks new_cs
 
-      if ((← Segment_Descriptor.A.partial new_cs.descriptor) == 0) then
+      if ((← Segment_Descriptor.A.partial new_cs.descriptor) == 0b0) then
         new_cs := (← Set_Segment_Access_Bit new_cs false)
 
       let mut new_ss : Segment := (← get).SS
@@ -170,15 +170,15 @@ def Instructions.Operations.CALL_FAR
         new_rsp := new_rsp_1
         privilege_level_change := true
       else
-        new_cs := { new_cs with selector := Segment_Selector.setRPL new_cs.selector (← Runtime.CheckedSlice.read (← get).CPL 0 2) }
+        new_cs := { new_cs with selector := Segment_Selector.setRPL new_cs.selector (Runtime.BitSlice.get (← get).CPL 0 2) }
 
       match stack_access_size with
       | 16 => do
         new_rsp := (← Push_Stack new_ss new_rsp new_cs 16 16 (← get).CS.selector false)
-        new_rsp := (← Push_Stack new_ss new_rsp new_cs 16 16 (← Runtime.CheckedSlice.read (← get).Next_IP 0 16) false)
+        new_rsp := (← Push_Stack new_ss new_rsp new_cs 16 16 (Runtime.BitSlice.get (← get).Next_IP 0 16) false)
       | 32 => do
         new_rsp := (← Push_Stack new_ss new_rsp new_cs 32 32 (← Std.Bits.Zero_Extend (source_size := 16) (← get).CS.selector 32) false)
-        new_rsp := (← Push_Stack new_ss new_rsp new_cs 32 32 (← Runtime.CheckedSlice.read (← get).Next_IP 0 32) false)
+        new_rsp := (← Push_Stack new_ss new_rsp new_cs 32 32 (Runtime.BitSlice.get (← get).Next_IP 0 32) false)
       | 64 => do
         new_rsp := (← Push_Stack new_ss new_rsp new_cs 64 64 (← Std.Bits.Zero_Extend (source_size := 16) (← get).CS.selector 64) false)
         new_rsp := (← Push_Stack new_ss new_rsp new_cs 64 64 (← get).Next_IP false)
@@ -188,7 +188,7 @@ def Instructions.Operations.CALL_FAR
 
       if privilege_level_change then
         if ((← CET.Is_Shadow_Stack_Enabled (← get).CPL) and (← get).CPL == 3) then
-          IA32_PL3_SSP.assign (← (do if (← get).IA32_EFER.LMA == 1 then pure (← Set_Canonical_Wrt_Paging_Mode (← get).SSP) else pure (← get).SSP))
+          IA32_PL3_SSP.assign (← (do if (← get).IA32_EFER.LMA == 0b1 then pure (← Set_Canonical_Wrt_Paging_Mode (← get).SSP) else pure (← get).SSP))
 
         if (← CET.Is_Shadow_Stack_Enabled (Unsigned (← Segment_Descriptor.DPL.partial new_cs.descriptor))) then
           let new_ssp : SSP_Type ← IA32_SSP (← Segment_Descriptor.DPL.partial new_cs.descriptor)
@@ -196,19 +196,17 @@ def Instructions.Operations.CALL_FAR
           if (not (← CET.Is_Valid_Shadow_Stack_Address new_ssp new_cs) or not (← Is_Aligned (n := 64) new_ssp 8)) then
             liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
-          -- Token and CS:LIP:oldSSP pushed on shadow stack
-          -- must be contained in a naturally aligned 32-byte region
           let new_ssp_after_push : Bits 64 ← Std.Bits.Subtract_int (n := 64) new_ssp 24
-          if ((← new_ssp[63:5]) != (← new_ssp_after_push[63:5])) then
+          if (new_ssp[63:5] != new_ssp_after_push[63:5]) then
             liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
           if (not (← CET.Shadow_Stack_Set_Token_Busy_Bit new_ssp)) then
             liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
-          SSP.assign (← (do if (← Segment_Descriptor.DPL.partial (← get).SS.descriptor) != 3 then pure (← CET.Shadow_Stack_Switch new_ssp (← Std.Bits.Zero_Extend (source_size := 16) (← get).CS.selector 64) (← get).Next_IP new_cs) else pure new_ssp))
+          SSP.assign (← (do if (← Segment_Descriptor.DPL.partial (← get).SS.descriptor) != 0b11 then pure (← CET.Shadow_Stack_Switch new_ssp (← Std.Bits.Zero_Extend (source_size := 16) (← get).CS.selector 64) (← get).Next_IP new_cs) else pure new_ssp))
       else
         if (← CET.Is_Shadow_Stack_Enabled (← get).CPL) then
-          if (not (← Is_64Bit_Code_Segment new_cs) and not (← Std.Bits.Is_Zero (size := 32) (← sliceInclusive (← get).SSP 63 32))) then
+          if (not (← Is_64Bit_Code_Segment new_cs) and not (← Std.Bits.Is_Zero (size := 32) (Runtime.sliceInclusive (← get).SSP 63 32))) then
             liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
           SSP.assign (← CET.Shadow_Stack_Switch (← get).SSP (← Std.Bits.Zero_Extend (source_size := 16) (← get).CS.selector 64) (← get).Next_IP new_cs)
@@ -235,20 +233,19 @@ def Instructions.Operations.CALL_NEAR
   if (not update_shadow_stack) then
     Check_New_RIP (← get).CS new_rip
 
-  let new_rsp : Bits 64 ← Push_Stack (← get).SS (← RSP) (← get).CS operand_size operand_size (← (do Runtime.assert (decide (operand_size ≤ 64)); pure (← Runtime.CheckedSlice.read (← get).Next_IP 0 operand_size))) false
+  let new_rsp : Bits 64 ← Push_Stack (← get).SS (← RSP) (← get).CS operand_size operand_size (Runtime.BitSlice.get (← get).Next_IP 0 operand_size) false
 
   if update_shadow_stack then
     Check_New_RIP (← get).CS new_rip
-    SSP.assign (← CET.Shadow_Stack_Push (size_in_bits := (Std.Integer.Max operand_size 32)) (← get).SSP (← (do Runtime.assert (decide (Std.Integer.Max operand_size 32 ≤ 64)); Runtime.assert (decide (0 ≤ Std.Integer.Max operand_size 32)); pure (← Runtime.CheckedSlice.read (← get).Next_IP 0 (Std.Integer.Max operand_size 32)))))
+    SSP.assign (← CET.Shadow_Stack_Push (size_in_bits := (Std.Integer.Max operand_size 32)) (← get).SSP (← (do Runtime.assert (Std.Integer.Max operand_size 32 ≤ 64); Runtime.assert (0 ≤ Std.Integer.Max operand_size 32); pure (Runtime.BitSlice.get (← get).Next_IP 0 (Std.Integer.Max operand_size 32)))))
 
   RSP_write new_rsp
   Branch_Near new_rip
 
   if (is_indirect and (← Is_End_Branch_Enabled_And_Not_Suppressed (← get).CPL)) then
-    if ((← IA32_CET (← get).CPL).NO_TRACK_EN == 0 or not is_no_track) then
+    if ((← IA32_CET (← get).CPL).NO_TRACK_EN == 0b0 or not is_no_track) then
       CET.Set_Tracker_Status (← get).CPL
 
--- CALL_FAR_PTRp_IMMw: 9A ct iw
 def Instructions.CALL_FAR_PTRp_IMMw
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -270,7 +267,6 @@ def Instructions.CALL_FAR_PTRp_IMMw
 
   Instructions.Operations.CALL_FAR operand_size offset segment_selector
 
--- CALL_NEAR_RELBRd: E8 cd
 def Instructions.CALL_NEAR_RELBRd
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -291,7 +287,6 @@ def Instructions.CALL_NEAR_RELBRd
 
   Instructions.Operations.CALL_NEAR operand_size context src is_relative is_indirect is_no_track
 
--- CALL_NEAR_RELBRz: E8 ct
 def Instructions.CALL_NEAR_RELBRz
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -313,7 +308,6 @@ def Instructions.CALL_NEAR_RELBRz
 
   Instructions.Operations.CALL_NEAR operand_size context src is_relative is_indirect is_no_track
 
--- CALL_NEAR_GPRv: FF /2
 def Instructions.CALL_NEAR_GPRv
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -323,7 +317,7 @@ def Instructions.CALL_NEAR_GPRv
   let is_indirect : Bool := true
   let is_no_track : Bool := context.no_track_prefix
 
-  let src : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -332,7 +326,6 @@ def Instructions.CALL_NEAR_GPRv
 
   Instructions.Operations.CALL_NEAR operand_size context src is_relative is_indirect is_no_track
 
--- CALL_NEAR_MEMv: FF /2
 def Instructions.CALL_NEAR_MEMv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -355,7 +348,6 @@ def Instructions.CALL_NEAR_MEMv
 
   Instructions.Operations.CALL_NEAR operand_size context src is_relative is_indirect is_no_track
 
--- CALL_FAR_MEMp2: FF /3
 def Instructions.CALL_FAR_MEMp2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

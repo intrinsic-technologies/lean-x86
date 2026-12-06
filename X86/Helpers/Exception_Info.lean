@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Exception_Info; do not edit.
--- Source SHA256: 4668481dc941873c2020d84358866ec280746539556f4d54309bb9821fbe46db
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Exception_Info)
 import X86.Runtime
 

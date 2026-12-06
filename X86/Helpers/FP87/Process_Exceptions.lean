@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Process_Exceptions; do not edit.
--- Source SHA256: c2dddcc9c7b01cd8178a0ad5037660b053c426017e9d3d4893d5f55541b22e3c
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3AProcess_Exceptions)
 import X86.Runtime
 import X86.Helpers.FP.Prioritize_Exceptions
@@ -26,7 +25,7 @@ def FP87.Process_Exceptions
   FP87_Status.setException_Flags ((BitVec.cast (by omega) (← FP87_Status.Exception_Flags) : Bits 6) or (← FP.Prioritize_Exceptions exceptions (← FP87_Control.Exception_Masks)))
 
   if (← FP87.Is_Unmasked_Exception exceptions (← FP87_Control.Exception_Masks)) then
-    FP87_Status.setES 1
-    FP87_Status.setB 1
+    FP87_Status.setES 0b1
+    FP87_Status.setB 0b1
 
 end X86.Helpers

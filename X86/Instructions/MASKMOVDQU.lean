@@ -1,5 +1,4 @@
--- Generated from data/instruction/MASKMOVDQU.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 4498e35ab9978c56b83b4d8c1bcff598d2d5c2c3b9623064ec9b8b77528ab72b
+-- Generated from data/instruction/MASKMOVDQU.xml; do not edit.
 -- Description: data/sdm/MASKMOVDQU.docbook
 -- Stores selected bytes from the source operand (first operand) into an 128-bit memory location.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=MASKMOVDQU)
@@ -40,6 +39,7 @@ variable
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.MASKMOVDQU
     (address_size : Int) (context : Instruction_Context) (src1 src2 : Bits 128) :
@@ -51,35 +51,28 @@ def Instructions.Operations.MASKMOVDQU
   let elements : Int ← Std.Integer.Positive_Divide register_size element_size
 
   let effective_segment : Segment ← Get_Effective_Segment context (← get).DS
-  let effective_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); pure (← Runtime.CheckedSlice.read (← RDI) 0 address_size))) 64
+  let effective_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := address_size) (Runtime.BitSlice.get (← RDI) 0 address_size) 64
 
-  -- check the writability and alignment of the low 8 bytes followed by the high 8 bytes
-  -- before performing any of the writes
   Check_Logical_Address_Is_Writable effective_segment effective_address 64 Memory_Alignment_Type.Normal_Alignment
   Check_Logical_Address_Is_Writable effective_segment (← Std.Bits.Add_int (n := 64) effective_address 8) 64 Memory_Alignment_Type.Normal_Alignment
 
   for i in intRange (0 : Int) (elements - 1) do
     let data_byte : Bits element_size ← do
-      Runtime.assert (decide (i * element_size ≤ 128 - element_size))
-      pure (← src1[i *: element_size])
+      Runtime.assert (i * element_size ≤ 128 - element_size)
+      pure src1[i *: element_size]
     let mask_byte : Bits element_size ← do
-      Runtime.assert (decide (i * element_size ≤ 128 - element_size))
-      pure (← src2[i *: element_size])
-    let mask : Runtime.Bit ← do
-      Runtime.assert (decide (element_size - 1 < element_size))
-      Runtime.assert (decide (0 ≤ element_size - 1))
-      pure (← mask_byte[element_size - 1 +: 1])
-    if (mask == 1) then
+      Runtime.assert (i * element_size ≤ 128 - element_size)
+      pure src2[i *: element_size]
+    let mask : Runtime.Bit := mask_byte[element_size - 1 +: 1]
+    if (mask == 0b1) then
       Logical_Mem_Write (size := element_size) effective_segment (← Std.Bits.Add_int (n := 64) effective_address i) data_byte Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown true
 
--- MASKMOVDQU_XMMxub_XMMxub: 66 0F F7 /r
--- CPUID group: SSE2
 def Instructions.MASKMOVDQU_XMMxub_XMMxub
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let address_size : Int := context.address_size
 
-  let src1 : Bits 128 ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) 128
+  let src1 : Bits 128 ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) 128
   let src2 : Bits 128 ← Read_XMM (← Calculate_RM mod rm context) 128
 
   if (not (context.rep_prefix == 0)) then
@@ -91,30 +84,28 @@ def Instructions.MASKMOVDQU_XMMxub_XMMxub
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   Instructions.Operations.MASKMOVDQU address_size context src1 src2
 
--- VMASKMOVDQU_XMMxub_XMMxub: VEX.L0.66.0F.WIG F7 /r
--- CPUID group: AVX
 def Instructions.VMASKMOVDQU_XMMxub_XMMxub
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let address_size : Int := context.address_size
 
-  let src1 : Bits 128 ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) 128
+  let src1 : Bits 128 ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) 128
   let src2 : Bits 128 ← Read_XMM (← Calculate_RM mod rm context) 128
 
-  if (not (context.vex_pp == 1 and context.vex_LL == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (context.vex_pp == 0b01 and context.vex_LL == 0b00 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -123,13 +114,13 @@ def Instructions.VMASKMOVDQU_XMMxub_XMMxub
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })

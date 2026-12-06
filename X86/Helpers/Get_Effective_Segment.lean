@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Get_Effective_Segment; do not edit.
--- Source SHA256: 1d094cb480396394ef963dd4e47102aecde778725d29aa0857743c018ea746db
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Get_Effective_Segment)
 import X86.Runtime
 import X86.Helpers.Instruction_Context

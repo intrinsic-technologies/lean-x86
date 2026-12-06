@@ -97,12 +97,12 @@ def expandWhile : Lean.Macro
   | _ => Lean.Macro.throwUnsupported
 @[scoped macro Lean.Parser.Term.doRepeat]
 def expandRepeat : Lean.Macro
-  | `(doElem| repeat $body) => `(doElem| for _ in PartialLoop.mk do $body)
+  | `(doElem| repeat $body:doSeq) => `(doElem| for _ in PartialLoop.mk do $body)
   | _ => Lean.Macro.throwUnsupported
 
 @[scoped macro Lean.Parser.Term.doRepeatUntil]
 def expandRepeatUntil : Lean.Macro
-  | `(doElem| repeat $body until $condition) =>
+  | `(doElem| repeat $body:doSeq until $condition) =>
       `(doElem| for _ in PartialLoop.mk do
           do $body:doSeq
           if $condition then break)

@@ -1,5 +1,4 @@
--- Generated from data/instruction/LFENCE.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 11fdd722170aee10662cff7774d2267fc8cc2b1362776dbee06ffb2e1066403e
+-- Generated from data/instruction/LFENCE.xml; do not edit.
 -- Description: data/sdm/LFENCE.docbook
 -- Performs a serializing operation on all load-from-memory instructions that were issued prior the
 -- LFENCE instruction.
@@ -27,8 +26,6 @@ variable
 def Instructions.Operations.LFENCE  : Runtime.SpecM Exception (State σ) Unit := do
   Memory_Load_Fence
 
--- LFENCE: NP 0F AE /5
--- CPUID group: SSE2
 def Instructions.LFENCE
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

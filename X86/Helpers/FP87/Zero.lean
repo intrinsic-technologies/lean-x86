@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Zero; do not edit.
--- Source SHA256: 31b213597963bc7f8ca8b8278f5d559fe23ee23c09ddeb7d03e06d2cc3a5454a
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3AZero)
 import X86.Runtime
 import X86.Helpers.F80_Type

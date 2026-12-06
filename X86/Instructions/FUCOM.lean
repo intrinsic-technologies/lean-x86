@@ -1,5 +1,4 @@
--- Generated from data/instruction/FUCOM-FUCOMP-FUCOMPP.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 6a97b810925b2bac749944590a56203c1ace0e05ee03cfb4a5b1d972aded7766
+-- Generated from data/instruction/FUCOM-FUCOMP-FUCOMPP.xml; do not edit.
 -- Description: data/sdm/FUCOM-FUCOMP-FUCOMPP.docbook
 -- Performs an unordered comparison of the contents of register ST(0) and ST(i) and sets condition
 -- code flags C0, C2, and C3 in the FPU status word according to the results (see the table below).
@@ -34,12 +33,12 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
--- FUCOMPP: DA E9
 def Instructions.FUCOMPP
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let src2_index : Bits 3 ← rm[2:0]
+  let src2_index : Bits 3 := rm[2:0]
   let is_ordered : Bool := false
 
   if context.lock_prefix_present then
@@ -59,13 +58,12 @@ def Instructions.FUCOMPP
   if write_result then
     FP87.Pop
     FP87.Pop
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
--- FUCOM_ST0_X87: DD E0+i
 def Instructions.FUCOM_ST0_X87
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let src2_index : Bits 3 ← rm[2:0]
+  let src2_index : Bits 3 := rm[2:0]
   let is_ordered : Bool := false
 
   if context.lock_prefix_present then
@@ -84,13 +82,12 @@ def Instructions.FUCOM_ST0_X87
 
   if write_result then
     pure ()
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
--- FUCOMP_ST0_X87: DD E8+i
 def Instructions.FUCOMP_ST0_X87
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let src2_index : Bits 3 ← rm[2:0]
+  let src2_index : Bits 3 := rm[2:0]
   let is_ordered : Bool := false
 
   if context.lock_prefix_present then
@@ -109,6 +106,6 @@ def Instructions.FUCOMP_ST0_X87
 
   if write_result then
     FP87.Pop
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
 end X86

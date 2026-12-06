@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/LOOP-LOOPcc.xml; do not edit.
+-- Generated from data/instruction/LOOP-LOOPcc.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,11 +6,8 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.LOOP where
-  -- LOOPE_RELBRb: RELBR:r:b:i8 REG0=ArCX():rw:SUPP REG1=rIP():rw:SUPP
   | LOOPE_RELBRb (relbr : RelativeOperand)
-  -- LOOPNE_RELBRb: RELBR:r:b:i8 REG0=ArCX():rw:SUPP REG1=rIP():rw:SUPP
   | LOOPNE_RELBRb (relbr : RelativeOperand)
-  -- LOOP_RELBRb: RELBR:r:b:i8 REG0=ArCX():rw:SUPP REG1=rIP():rw:SUPP
   | LOOP_RELBRb (relbr : RelativeOperand)
   deriving Repr, BEq, Inhabited
 

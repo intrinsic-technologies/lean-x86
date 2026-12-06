@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Translate; do not edit.
--- Source SHA256: d69684f4335405ec15ea8fe39b8f51146b49fddfc935a14cd2e8b030c5e760db
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Translate)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -55,15 +54,15 @@ def Translate
     (linear : Address_Translation) (access_type : Memory_Access_Type) :
     Runtime.SpecM Exception (State σ) (Translation) := do
   let mut translation : Translation ← do
-    if (← CR4.PAE) == 0 then
+    if (← CR4.PAE) == 0b0 then
       let translation : Translation ← Translate_With_32Bit_Paging linear access_type
       pure translation
     else
-      if (← get).IA32_EFER.LME == 0 then
+      if (← get).IA32_EFER.LME == 0b0 then
         let translation : Translation ← Translate_With_PAE_Paging linear access_type
         pure translation
       else
-        if (← CR4.LA57) == 0 then
+        if (← CR4.LA57) == 0b0 then
           let translation : Translation ← Translate_With_4Level_Paging linear access_type false
           pure translation
         else

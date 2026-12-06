@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Subtract; do not edit.
--- Source SHA256: 1b6b4c99251a410f750f4494444c1ff9656239c900767f78917544ebc8874985
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3ASubtract)
 import X86.Runtime
 import X86.Helpers.Emulate_FADD
@@ -48,23 +47,22 @@ def FP87.Subtract
 
   match (x_class, y_class) with
   | (FP87_Class_Type.FP87_Class_Unsupported, _) | (_, FP87_Class_Type.FP87_Class_Unsupported) => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.QNaN_Indefinite)
 
-  -- Not-a-Number (NaN)
   | (FP87_Class_Type.FP87_Class_QNaN, FP87_Class_Type.FP87_Class_QNaN) => do
     result := Runtime.InitializedBits.ofValue (← FP87.Get_NAN_Result x y)
 
   | (FP87_Class_Type.FP87_Class_QNaN, FP87_Class_Type.FP87_Class_SNaN) => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue x
 
   | (FP87_Class_Type.FP87_Class_SNaN, FP87_Class_Type.FP87_Class_QNaN) => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue y
 
   | (FP87_Class_Type.FP87_Class_SNaN, FP87_Class_Type.FP87_Class_SNaN) => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.Get_NAN_Result x y)
     result := Runtime.InitializedBits.ofValue (← FP87.Quietize_NaN (← Runtime.InitializedBits.read result))
 
@@ -74,24 +72,23 @@ def FP87.Subtract
     result := Runtime.InitializedBits.ofValue y
 
   | (FP87_Class_Type.FP87_Class_SNaN, _) => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.Quietize_NaN x)
   | (_, FP87_Class_Type.FP87_Class_SNaN) => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.Quietize_NaN y)
 
-  -- Infinity
   | (FP87_Class_Type.FP87_Class_Infinity, FP87_Class_Type.FP87_Class_Infinity) => do
     if (F80_Type.Sign x == F80_Type.Sign y) then
-      exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+      exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
       result := Runtime.InitializedBits.ofValue (← FP87.QNaN_Indefinite)
     else
       result := Runtime.InitializedBits.ofValue x
   | (FP87_Class_Type.FP87_Class_Infinity, FP87_Class_Type.FP87_Class_Denormal) => do
-    exceptions := FP_Exception_Flags_Type.setDE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setDE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue x
   | (FP87_Class_Type.FP87_Class_Denormal, FP87_Class_Type.FP87_Class_Infinity) => do
-    exceptions := FP_Exception_Flags_Type.setDE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setDE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue y
     result := (← F80_Type.setSign.partial result (~~~ (F80_Type.Sign y)))
   | (FP87_Class_Type.FP87_Class_Infinity, FP87_Class_Type.FP87_Class_Zero) | (FP87_Class_Type.FP87_Class_Infinity, FP87_Class_Type.FP87_Class_Normal) => do
@@ -100,24 +97,21 @@ def FP87.Subtract
     result := Runtime.InitializedBits.ofValue y
     result := (← F80_Type.setSign.partial result (~~~ (F80_Type.Sign y)))
 
-  -- Denormal
   | (FP87_Class_Type.FP87_Class_Zero, FP87_Class_Type.FP87_Class_Denormal) | (FP87_Class_Type.FP87_Class_Normal, FP87_Class_Type.FP87_Class_Denormal) | (FP87_Class_Type.FP87_Class_Denormal, _) => do
-    if ((← FP87_Control.DM) == 1) then
+    if ((← FP87_Control.DM) == 0b1) then
       let (result_1, rounded_up_1, exceptions_1) ← Emulate_FSUB x y
       result := Runtime.InitializedBits.ofValue result_1
       rounded_up := rounded_up_1
       exceptions := exceptions_1
     else
       result := Runtime.InitializedBits.ofValue (← UNSPECIFIED (size := 80))
-    exceptions := FP_Exception_Flags_Type.setDE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setDE exceptions (0b1 : Runtime.Bit)
 
-  -- Zero
   | (FP87_Class_Type.FP87_Class_Zero, FP87_Class_Type.FP87_Class_Zero) => do
     result := Runtime.InitializedBits.ofValue x
     if (F80_Type.Sign x == F80_Type.Sign y) then
       result := (← F80_Type.setSign.partial result (← Bit ((← FP87.Get_Rounding_Mode) == Rounding_Mode.Rounding_Mode_RTN)))
 
-  -- Normal
   | (FP87_Class_Type.FP87_Class_Normal, FP87_Class_Type.FP87_Class_Zero) | (FP87_Class_Type.FP87_Class_Zero, FP87_Class_Type.FP87_Class_Normal) | (FP87_Class_Type.FP87_Class_Normal, FP87_Class_Type.FP87_Class_Normal) => do
     let (result_2, rounded_up_2, exceptions_2) ← Emulate_FSUB x y
     result := Runtime.InitializedBits.ofValue result_2

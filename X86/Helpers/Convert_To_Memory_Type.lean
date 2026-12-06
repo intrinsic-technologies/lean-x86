@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Convert_To_Memory_Type; do not edit.
--- Source SHA256: debb7e128959f028582e9f4a317c291b2322ac6f561abe063a2a47808a6d959a
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Convert_To_Memory_Type)
 import X86.Runtime
 import X86.Helpers.Memory_Type

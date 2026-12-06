@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Sin; do not edit.
--- Source SHA256: 8d26796d92d9cf58418fb46b0a15c155b2545653e8f1a342dfdd6f39cff5d901
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3ASin)
 import X86.Runtime
 import X86.Helpers.Emulate_F2XM1
@@ -36,15 +35,15 @@ def FP87.Sin
 
   match (← FP87.Classify x) with
   | FP87_Class_Type.FP87_Class_Unsupported => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.QNaN_Indefinite)
   | FP87_Class_Type.FP87_Class_QNaN | FP87_Class_Type.FP87_Class_Zero => do
     result := Runtime.InitializedBits.ofValue x
   | FP87_Class_Type.FP87_Class_SNaN => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.Quietize_NaN x)
   | FP87_Class_Type.FP87_Class_Infinity => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.QNaN_Indefinite)
   | FP87_Class_Type.FP87_Class_Denormal => do
     let (result_2, rounded_up_2, out_of_range_2, exceptions_2) ← Emulate_FSIN x
@@ -52,7 +51,7 @@ def FP87.Sin
     rounded_up := rounded_up_2
     out_of_range := out_of_range_2
     exceptions := exceptions_2
-    exceptions := FP_Exception_Flags_Type.setDE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setDE exceptions (0b1 : Runtime.Bit)
   | _ => do
     let (result_1, rounded_up_1, out_of_range_1, exceptions_1) ← Emulate_FSIN x
     result := Runtime.InitializedBits.ofValue result_1

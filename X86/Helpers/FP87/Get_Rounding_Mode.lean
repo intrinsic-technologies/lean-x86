@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Get_Rounding_Mode; do not edit.
--- Source SHA256: 673152a79e233952859afb4995db1b07844990a39cf53f7066371372cbf2eb99
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3AGet_Rounding_Mode)
 import X86.Runtime
 import X86.Helpers.FP87_Control_Type

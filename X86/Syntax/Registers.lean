@@ -1,11 +1,7 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms; do not edit.
+-- Generated; do not edit.
 import Std
 
 namespace X86.Syntax
-
--- These are XED register identifiers, not register storage or read/write operations.
--- Register domains collect possible table outputs. XED checks correlations
--- between prefixes, widths and register choices; these types do not.
 
 inductive Registers.CR where
   | CR0

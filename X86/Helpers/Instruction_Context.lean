@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Instruction_Context; do not edit.
--- Source SHA256: 7d5fd879d48d9ba15b75222f1b2d1fdfa14775e4ac89e2c7881a873379920a2e
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Instruction_Context)
 import X86.Runtime
 import X86.Helpers.Execution_Mode

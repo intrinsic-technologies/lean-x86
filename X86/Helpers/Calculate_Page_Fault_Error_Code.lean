@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Calculate_Page_Fault_Error_Code; do not edit.
--- Source SHA256: 6fc0fe5991d12f637017621ff7e5276c2c6c6672350067f79c6798e49c9f6bad
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Calculate_Page_Fault_Error_Code)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -26,14 +25,14 @@ def Calculate_Page_Fault_Error_Code
     Runtime.SpecM Exception (State σ) (Page_Fault_Error_Code) := do
   let mut error_code : Page_Fault_Error_Code ← Std.Bits.Zero 32
 
-  error_code := Page_Fault_Error_Code.setP error_code (if is_page_not_present then (0 : Runtime.Bit) else (1 : Runtime.Bit))
+  error_code := Page_Fault_Error_Code.setP error_code (if is_page_not_present then (0b0 : Runtime.Bit) else (0b1 : Runtime.Bit))
   error_code := Page_Fault_Error_Code.setW_R error_code (← Bit ((access_type == Memory_Access_Type.Memory_Write) || (access_type == Memory_Access_Type.Memory_Read_Modify_Write)))
   error_code := Page_Fault_Error_Code.setU_S error_code (← Bit (← Is_User_Mode_Access access))
   error_code := Page_Fault_Error_Code.setRSVD error_code (← Bit is_rsvd_bit_set)
 
   if (access_type == Memory_Access_Type.Memory_Execute) then
-    if ((← CR4.SMEP) == 1 or (← CR4.PAE) == 1 and (← get).IA32_EFER.NXE == 1) then
-      error_code := Page_Fault_Error_Code.setI_D error_code (1 : Runtime.Bit)
+    if ((← CR4.SMEP) == 0b1 or (← CR4.PAE) == 0b1 and (← get).IA32_EFER.NXE == 0b1) then
+      error_code := Page_Fault_Error_Code.setI_D error_code (0b1 : Runtime.Bit)
 
   error_code := Page_Fault_Error_Code.setPK error_code (← Bit is_protection_key_violation)
   error_code := Page_Fault_Error_Code.setSS error_code (← Bit access.is_shadow_stack_access)

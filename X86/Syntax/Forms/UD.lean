@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/UD.xml; do not edit.
+-- Generated from data/instruction/UD.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,17 +6,11 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.UD where
-  -- UD0_GPR32_GPR32: REG0=GPR32_R():r REG1=GPR32_B():r
   | UD0_GPR32_GPR32 (reg0 : Registers.GPR32) (reg1 : Registers.GPR32)
-  -- UD0_GPR32_MEMd: REG0=GPR32_R():r MEM0:r:d
   | UD0_GPR32_MEMd (reg0 : Registers.GPR32) (mem0 : MemoryOperand)
-  -- UD1_GPR32_GPR32: REG0=GPR32_R():r REG1=GPR32_B():r
   | UD1_GPR32_GPR32 (reg0 : Registers.GPR32) (reg1 : Registers.GPR32)
-  -- UD1_GPR32_MEMd: REG0=GPR32_R():r MEM0:r:d
   | UD1_GPR32_MEMd (reg0 : Registers.GPR32) (mem0 : MemoryOperand)
-  -- UD2
   | UD2
-  -- UDB
   | UDB
   deriving Repr, BEq, Inhabited
 

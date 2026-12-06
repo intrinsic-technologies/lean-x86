@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Load_Stack_Segment; do not edit.
--- Source SHA256: 1a7036f563d6337fc29168dc75b1d0ca9f1ef00ed1e95708121439480de4b38c
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Load_Stack_Segment)
 import X86.Runtime
 import X86.Helpers.Check_New_Stack_Segment
@@ -35,6 +34,7 @@ variable
   [X86.Helpers.Physical_Mem_Read.Binding σ]
   [X86.Helpers.Physical_Mem_Write.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Load_Stack_Segment
     (segment_selector : Bits 16) (segment : Segment) (cpl : Int) (new_flags : RFLAGS_Type) (set_access_bit : Bool) :
@@ -48,7 +48,7 @@ def Load_Stack_Segment
   if ((mode == Execution_Mode.Real_Address_Mode) || (mode == Execution_Mode.Virtual_8086_Mode)) then
     return (← Load_Real_Or_VM86_Segment mode segment_selector segment)
   else
-    if (mode == Execution_Mode.Protected_Mode and RFLAGS_Type.VM new_flags == 1) then
+    if (mode == Execution_Mode.Protected_Mode and RFLAGS_Type.VM new_flags == 0b1) then
       return (← Load_Real_Or_VM86_Segment Execution_Mode.Virtual_8086_Mode segment_selector segment)
     else
       if (← Is_Null_Segment_Selector segment_selector) then
@@ -70,7 +70,7 @@ def Load_Stack_Segment
   if (not (← Is_Null_Segment_Selector new_segment.selector)) then
     Check_New_Stack_Segment new_segment cpl
 
-  if ((← Segment_Descriptor.A.partial new_segment.descriptor) == 0 and set_access_bit) then
+  if ((← Segment_Descriptor.A.partial new_segment.descriptor) == 0b0 and set_access_bit) then
     return (← Set_Segment_Access_Bit new_segment false)
 
   return new_segment

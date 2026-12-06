@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: CET::Is_Shadow_Stack_Enabled; do not edit.
--- Source SHA256: d0e9b5826e117f089b962249159cddbacb8cfba069f328b990bb2af2eaaf7802
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=CET%3A%3AIs_Shadow_Stack_Enabled)
 import X86.Runtime
 import X86.Helpers.IA32_CET
@@ -19,8 +18,8 @@ variable {σ : Type}
 def CET.Is_Shadow_Stack_Enabled (cpl : Int) : Runtime.SpecM Exception (State σ) (Bool) := do
   Runtime.assert (cpl in {0..3})
 
-  if ((← CR4.CET) == 1 and (← CR0.PE) == 1 and (← RFLAGS.VM) == 0) then
-    return (← IA32_CET cpl).SH_STK_EN == 1
+  if ((← CR4.CET) == 0b1 and (← CR0.PE) == 0b1 and (← RFLAGS.VM) == 0b0) then
+    return (← IA32_CET cpl).SH_STK_EN == 0b1
   else
     return false
 

@@ -1,5 +1,4 @@
--- Generated from data/instruction/FSTENV-FNSTENV.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: f92c35c555b610fad5fac7344d7dd5787e1f10516297f76dd515e3f54a2d72b6
+-- Generated from data/instruction/FSTENV-FNSTENV.xml; do not edit.
 -- Description: data/sdm/FSTENV-FNSTENV.docbook
 -- Saves the current FPU operating environment at the memory location specified with the
 -- destination operand, and then masks all floating-point exceptions.
@@ -41,6 +40,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Config.Value.Feature_Ingore_FCS_FDS_Deprecation]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.FNSTENV
@@ -49,9 +49,7 @@ def Instructions.Operations.FNSTENV
   Runtime.assert (operand_size == 16 || operand_size == 32 || operand_size == 64)
   Runtime.assert (address_size == 16 || address_size == 32 || address_size == 64)
 
-  -- check writability of the first byte
   Check_Logical_Address_Is_Writable segment effective_address 8 Memory_Alignment_Type.Normal_Alignment
-  -- check writability of the last byte
   let fp_image_size : Int := if operand_size == 16 then 14 else 28
   Check_Logical_Address_Is_Writable segment (← Std.Bits.Subtract_int (n := 64) (← Std.Bits.Add_int (n := 64) effective_address fp_image_size) 1) 8 Memory_Alignment_Type.Normal_Alignment
 
@@ -59,15 +57,14 @@ def Instructions.Operations.FNSTENV
 
   FP87_Control.setException_Masks (← Std.Bits.All_Ones 6)
 
-  FP87_Status.setES 0
-  FP87_Status.setB 0
+  FP87_Status.setES 0b0
+  FP87_Status.setB 0b0
 
   FP87_Status.setC0 (← UNSPECIFIED (size := 1))
   FP87_Status.setC1 (← UNSPECIFIED (size := 1))
   FP87_Status.setC2 (← UNSPECIFIED (size := 1))
   FP87_Status.setC3 (← UNSPECIFIED (size := 1))
 
--- FNSTENV_MEMmem14_0: D9 /6
 def Instructions.FNSTENV_MEMmem14_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -92,7 +89,6 @@ def Instructions.FNSTENV_MEMmem14_0
 
   Instructions.Operations.FNSTENV operand_size address_size segment effective_address
 
--- FNSTENV_MEMmem14_1: D9 /6
 def Instructions.FNSTENV_MEMmem14_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -114,7 +110,6 @@ def Instructions.FNSTENV_MEMmem14_1
 
   Instructions.Operations.FNSTENV operand_size address_size segment effective_address
 
--- FNSTENV_MEMmem14_2: D9 /6
 def Instructions.FNSTENV_MEMmem14_2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -129,7 +124,7 @@ def Instructions.FNSTENV_MEMmem14_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if (not (← FP87.Is_Enabled)) then
@@ -139,7 +134,6 @@ def Instructions.FNSTENV_MEMmem14_2
 
   Instructions.Operations.FNSTENV operand_size address_size segment effective_address
 
--- FNSTENV_MEMmem28_0: D9 /6
 def Instructions.FNSTENV_MEMmem28_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -161,7 +155,6 @@ def Instructions.FNSTENV_MEMmem28_0
 
   Instructions.Operations.FNSTENV operand_size address_size segment effective_address
 
--- FNSTENV_MEMmem28_1: D9 /6
 def Instructions.FNSTENV_MEMmem28_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -186,7 +179,6 @@ def Instructions.FNSTENV_MEMmem28_1
 
   Instructions.Operations.FNSTENV operand_size address_size segment effective_address
 
--- FNSTENV_MEMmem28_2: D9 /6
 def Instructions.FNSTENV_MEMmem28_2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -201,7 +193,7 @@ def Instructions.FNSTENV_MEMmem28_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   if (not (← FP87.Is_Enabled)) then
@@ -211,7 +203,6 @@ def Instructions.FNSTENV_MEMmem28_2
 
   Instructions.Operations.FNSTENV operand_size address_size segment effective_address
 
--- FNSTENV_MEMmem28_3: D9 /6
 def Instructions.FNSTENV_MEMmem28_3
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -226,7 +217,7 @@ def Instructions.FNSTENV_MEMmem28_3
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then

@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 6db11ab9010dd1212e57c5907b327d3b3ad3c279b429ca5a87ace62335d8843b
+-- Generated; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=FXSAVE)
 import X86.Runtime
 import X86.Cpuid
@@ -39,10 +38,9 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
--- Intel SDM093 Vol. 2A 3-412..419: local completion; XML supplies no body.
--- Vol. 1 10.5.1 says bytes416..511 are unused; software464..511 is never written.
 def Instructions.Operations.FXSAVE
     (wide : Bool) (segment : Segment) (offset : Bits 64) (address_size : Int) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -58,7 +56,7 @@ def Instructions.FXSAVE_MEMmfpxenv
   let address : Bits 64 ← Handle_RIP_Relative_Address context.address_size relative offset next_ip
   if (context.lock_prefix_present or not (← CPUID_FXSR)) then
     liftM (Report_Invalid_Opcode)
-  if ((← CR0.TS) == 1 or (← CR0.EM) == 1) then
+  if ((← CR0.TS) == 0b1 or (← CR0.EM) == 0b1) then
     liftM (Report_Not_Available_Exception)
   modify ({ · with Next_IP := next_ip })
   Instructions.Operations.FXSAVE false segment address context.address_size
@@ -70,7 +68,7 @@ def Instructions.FXSAVE64_MEMmfpxenv
   let address : Bits 64 ← Handle_RIP_Relative_Address context.address_size relative offset next_ip
   if (context.lock_prefix_present or not (← CPUID_FXSR)) then
     liftM (Report_Invalid_Opcode)
-  if ((← CR0.TS) == 1 or (← CR0.EM) == 1) then
+  if ((← CR0.TS) == 0b1 or (← CR0.EM) == 0b1) then
     liftM (Report_Not_Available_Exception)
   modify ({ · with Next_IP := next_ip })
   Instructions.Operations.FXSAVE true segment address context.address_size

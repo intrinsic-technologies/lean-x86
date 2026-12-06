@@ -1,5 +1,4 @@
--- Generated from data/instruction/FCMOVcc.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: b355c28e9d7b80594631a0cb012f38eabc5c63c04768ece300252cd59cb7bbe5
+-- Generated from data/instruction/FCMOVcc.xml; do not edit.
 -- Description: data/sdm/FCMOVcc.docbook
 -- Tests the status flags in the EFLAGS register and moves the source operand (second operand) to
 -- the destination operand (first operand) if the given test condition is true.
@@ -38,6 +37,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.FCMOV
     (cond : Bits 4) (src : F80_Type) (src_index : Bits 3) :
@@ -46,11 +46,11 @@ def Instructions.Operations.FCMOV
   let mut write_result : Bool ← Condition_Holds cond
 
   if ((← FP87.Is_STi_Empty 0) or (← FP87.Is_STi_Empty (Unsigned src_index))) then
-    FP87_Status.setIE 1
-    FP87_Status.setSF 1
-    FP87_Status.setC1 0
+    FP87_Status.setIE 0b1
+    FP87_Status.setSF 0b1
+    FP87_Status.setC1 0b0
 
-    if ((← FP87_Control.IM) == 1) then
+    if ((← FP87_Control.IM) == 0b1) then
       result := (← FP87.QNaN_Indefinite)
       write_result := true
     else
@@ -63,13 +63,11 @@ def Instructions.Operations.FCMOV
   FP87_Status.setC3 (← UNSPECIFIED (size := 1))
   return (result, write_result)
 
--- FCMOVB_ST0_X87: DA C0+i
--- CPUID group: FCMOV
 def Instructions.FCMOVB_ST0_X87
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let cond : Bits 4 := 2
-  let src_index : Bits 3 ← rm[2:0]
+  let cond : Bits 4 := 0b0010
+  let src_index : Bits 3 := rm[2:0]
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -86,15 +84,13 @@ def Instructions.FCMOVB_ST0_X87
 
   if write_result then
     ST_write 0 result
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
--- FCMOVE_ST0_X87: DA C8+i
--- CPUID group: FCMOV
 def Instructions.FCMOVE_ST0_X87
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let cond : Bits 4 := 4
-  let src_index : Bits 3 ← rm[2:0]
+  let cond : Bits 4 := 0b0100
+  let src_index : Bits 3 := rm[2:0]
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -111,15 +107,13 @@ def Instructions.FCMOVE_ST0_X87
 
   if write_result then
     ST_write 0 result
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
--- FCMOVBE_ST0_X87: DA D0+i
--- CPUID group: FCMOV
 def Instructions.FCMOVBE_ST0_X87
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let cond : Bits 4 := 6
-  let src_index : Bits 3 ← rm[2:0]
+  let cond : Bits 4 := 0b0110
+  let src_index : Bits 3 := rm[2:0]
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -136,15 +130,13 @@ def Instructions.FCMOVBE_ST0_X87
 
   if write_result then
     ST_write 0 result
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
--- FCMOVU_ST0_X87: DA D8+i
--- CPUID group: FCMOV
 def Instructions.FCMOVU_ST0_X87
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let cond : Bits 4 := 10
-  let src_index : Bits 3 ← rm[2:0]
+  let cond : Bits 4 := 0b1010
+  let src_index : Bits 3 := rm[2:0]
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -161,15 +153,13 @@ def Instructions.FCMOVU_ST0_X87
 
   if write_result then
     ST_write 0 result
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
--- FCMOVNB_ST0_X87: DB C0+i
--- CPUID group: FCMOV
 def Instructions.FCMOVNB_ST0_X87
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let cond : Bits 4 := 3
-  let src_index : Bits 3 ← rm[2:0]
+  let cond : Bits 4 := 0b0011
+  let src_index : Bits 3 := rm[2:0]
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -186,15 +176,13 @@ def Instructions.FCMOVNB_ST0_X87
 
   if write_result then
     ST_write 0 result
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
--- FCMOVNE_ST0_X87: DB C8+i
--- CPUID group: FCMOV
 def Instructions.FCMOVNE_ST0_X87
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let cond : Bits 4 := 5
-  let src_index : Bits 3 ← rm[2:0]
+  let cond : Bits 4 := 0b0101
+  let src_index : Bits 3 := rm[2:0]
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -211,15 +199,13 @@ def Instructions.FCMOVNE_ST0_X87
 
   if write_result then
     ST_write 0 result
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
--- FCMOVNBE_ST0_X87: DB D0+i
--- CPUID group: FCMOV
 def Instructions.FCMOVNBE_ST0_X87
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let cond : Bits 4 := 7
-  let src_index : Bits 3 ← rm[2:0]
+  let cond : Bits 4 := 0b0111
+  let src_index : Bits 3 := rm[2:0]
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -236,15 +222,13 @@ def Instructions.FCMOVNBE_ST0_X87
 
   if write_result then
     ST_write 0 result
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
--- FCMOVNU_ST0_X87: DB D8+i
--- CPUID group: FCMOV
 def Instructions.FCMOVNU_ST0_X87
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let cond : Bits 4 := 11
-  let src_index : Bits 3 ← rm[2:0]
+  let cond : Bits 4 := 0b1011
+  let src_index : Bits 3 := rm[2:0]
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -261,6 +245,6 @@ def Instructions.FCMOVNU_ST0_X87
 
   if write_result then
     ST_write 0 result
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
 end X86

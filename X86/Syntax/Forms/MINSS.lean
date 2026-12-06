@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/MINSS.xml; do not edit.
+-- Generated from data/instruction/MINSS.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,9 +6,7 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.MINSS where
-  -- MINSS_XMMss_MEMss: REG0=XMM_R():rw:ss MEM0:r:ss
   | MINSS_XMMss_MEMss (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- MINSS_XMMss_XMMss: REG0=XMM_R():rw:ss REG1=XMM_B():r:ss
   | MINSS_XMMss_XMMss (reg0 : Registers.XMM) (reg1 : Registers.XMM)
   deriving Repr, BEq, Inhabited
 

@@ -1,5 +1,4 @@
--- Generated from data/instruction/LOOP-LOOPcc.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 959ec8dd3abedeb11f84e0b80d9a59f02335fb421f015d11a8f2bbd5d42fe499
+-- Generated from data/instruction/LOOP-LOOPcc.xml; do not edit.
 -- Description: data/sdm/LOOP-LOOPcc.docbook
 -- Performs a loop operation using the RCX, ECX or CX register as a counter (depending on whether
 -- address size is 64 bits, 32 bits, or 16 bits).
@@ -38,6 +37,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.MODEP5]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.LOOP
@@ -46,15 +46,15 @@ def Instructions.Operations.LOOP
   Runtime.assert (0 ≤ operand_size)
   Runtime.assert (address_size == 16 || address_size == 32 || address_size == 64)
 
-  let count : Bits address_size ← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); pure (← Runtime.CheckedSlice.read (← RCX) 0 address_size))) 1
+  let count : Bits address_size ← Std.Bits.Subtract_int (n := address_size) (Runtime.BitSlice.get (← RCX) 0 address_size) 1
   let mut take_branch : Bool ←
     match instruction with
     | Instruction_Loop_Type.LOOP => do
       pure (not (← Std.Bits.Is_Zero (size := address_size) count))
     | Instruction_Loop_Type.LOOPE => do
-      pure (not (← Std.Bits.Is_Zero (size := address_size) count) and (← RFLAGS.ZF) == 1)
+      pure (not (← Std.Bits.Is_Zero (size := address_size) count) and (← RFLAGS.ZF) == 0b1)
     | Instruction_Loop_Type.LOOPNE => do
-      pure (not (← Std.Bits.Is_Zero (size := address_size) count) and (← RFLAGS.ZF) == 0)
+      pure (not (← Std.Bits.Is_Zero (size := address_size) count) and (← RFLAGS.ZF) == 0b0)
 
   if take_branch then
     let new_rip : Bits 64 ← Relative_Branch_Wrap context.operand_size ((← get).Next_IP + (← Std.Bits.Sign_Extend (source_size := operand_size) src 64))
@@ -63,7 +63,6 @@ def Instructions.Operations.LOOP
 
   Write_RCX (size := address_size) count
 
--- LOOPNE_RELBRb_2: E0 cb
 def Instructions.LOOPNE_RELBRb_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -84,7 +83,6 @@ def Instructions.LOOPNE_RELBRb_2
 
   Instructions.Operations.LOOP instruction address_size operand_size context src
 
--- LOOPE_RELBRb_2: E1 cb
 def Instructions.LOOPE_RELBRb_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -105,7 +103,6 @@ def Instructions.LOOPE_RELBRb_2
 
   Instructions.Operations.LOOP instruction address_size operand_size context src
 
--- LOOP_RELBRb: E2 cb
 def Instructions.LOOP_RELBRb
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

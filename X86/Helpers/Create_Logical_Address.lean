@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Create_Logical_Address; do not edit.
--- Source SHA256: 466e48671c2761abed8980dd58c9c7cd70d4d524dfc88bea441980896fc97923
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Create_Logical_Address)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -24,7 +23,7 @@ variable {σ : Type}
 def Create_Logical_Address
     (segment : Segment) (offset : Bits 64) (size : Int) :
     Runtime.SpecM Exception (State σ) (Address_Translation) := do
-  Runtime.assert (decide (size > 0))
+  Runtime.assert (size > 0)
   Runtime.assert ((← Std.Integer.Positive_Remainder size 8) == 0)
   return ({
     num_bytes := (← Std.Integer.Positive_Divide size 8),

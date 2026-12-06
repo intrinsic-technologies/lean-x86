@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: shared architectural globals; local ISA specifications; do not edit.
--- Source SHA256: 011f34bc3991d7f747a273ddbb336ea48ef71606078fa8b9ea9de1504c69383a
+-- Generated from data/definitions.xml.gz, with local declarations; do not edit.
 import X86.Runtime
 import X86.Config
 import X86.Helpers.Asynchronous_Event_Type
@@ -954,9 +953,7 @@ structure State (σ : Type) where
   IA32_SMRR_PHYSMASK : Bits 64
   external : σ
   oracle : Runtime.Oracle := {}
-  -- Ordered host output; it does not alias architectural memory.
   diagnostics : String := ""
-  -- Reverse source-event order; Runtime.traceEvents provides the ordered view.
   traceEventsRev : List (String × String) := []
   deriving Inhabited
 
@@ -988,37 +985,32 @@ def Concurrent_Exception.setvector (value : Int) : Runtime.SpecM Exception (Stat
 def Concurrent_Exception.setvalid (value : Bool) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with Concurrent_Exception := { s.Concurrent_Exception with valid := value } }
 
-def Debug_Breakpoints_Matched.setSlice (offset width : Int) (value : Bits width) :
-    Runtime.SpecM Exception (State σ) Unit := do
-  let updated ← setSliceChecked (← getThe (State σ)).Debug_Breakpoints_Matched offset width value
-  modify ({ · with Debug_Breakpoints_Matched := updated })
-
 def Default_Error_Code.EXT : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).Default_Error_Code 0 1
+  return BitSlice.get (← get).Default_Error_Code 0 1
 
 def Default_Error_Code.setEXT (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with Default_Error_Code := setSlice s.Default_Error_Code 0 1 value }
 
 def Default_Error_Code.IDT : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).Default_Error_Code 1 1
+  return BitSlice.get (← get).Default_Error_Code 1 1
 
 def Default_Error_Code.setIDT (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with Default_Error_Code := setSlice s.Default_Error_Code 1 1 value }
 
 def Default_Error_Code.TI : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).Default_Error_Code 2 1
+  return BitSlice.get (← get).Default_Error_Code 2 1
 
 def Default_Error_Code.setTI (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with Default_Error_Code := setSlice s.Default_Error_Code 2 1 value }
 
 def Default_Error_Code.Index : Runtime.SpecM Exception (State σ) (Bits 13) := do
-  return ← slice (← get).Default_Error_Code 3 13
+  return BitSlice.get (← get).Default_Error_Code 3 13
 
 def Default_Error_Code.setIndex (value : Bits 13) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with Default_Error_Code := setSlice s.Default_Error_Code 3 13 value }
 
 def Default_Error_Code.RESERVED : Runtime.SpecM Exception (State σ) (Bits 16) := do
-  return ← slice (← get).Default_Error_Code 16 16
+  return BitSlice.get (← get).Default_Error_Code 16 16
 
 def Default_Error_Code.setRESERVED (value : Bits 16) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with Default_Error_Code := setSlice s.Default_Error_Code 16 16 value }
@@ -1052,67 +1044,67 @@ def FP87.set (index : Int) (value : F80_Type) : Runtime.SpecM Exception (State �
   modify ({ · with FP87 := values })
 
 def FP87_Control.IM : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Control 0 1
+  return BitSlice.get (← get).FP87_Control 0 1
 
 def FP87_Control.setIM (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := setSlice s.FP87_Control 0 1 value }
 
 def FP87_Control.DM : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Control 1 1
+  return BitSlice.get (← get).FP87_Control 1 1
 
 def FP87_Control.setDM (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := setSlice s.FP87_Control 1 1 value }
 
 def FP87_Control.ZM : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Control 2 1
+  return BitSlice.get (← get).FP87_Control 2 1
 
 def FP87_Control.setZM (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := setSlice s.FP87_Control 2 1 value }
 
 def FP87_Control.OM : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Control 3 1
+  return BitSlice.get (← get).FP87_Control 3 1
 
 def FP87_Control.setOM (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := setSlice s.FP87_Control 3 1 value }
 
 def FP87_Control.UM : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Control 4 1
+  return BitSlice.get (← get).FP87_Control 4 1
 
 def FP87_Control.setUM (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := setSlice s.FP87_Control 4 1 value }
 
 def FP87_Control.PM : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Control 5 1
+  return BitSlice.get (← get).FP87_Control 5 1
 
 def FP87_Control.setPM (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := setSlice s.FP87_Control 5 1 value }
 
 def FP87_Control.Exception_Masks : Runtime.SpecM Exception (State σ) (Bits 6) := do
-  return ← slice (← get).FP87_Control 0 6
+  return BitSlice.get (← get).FP87_Control 0 6
 
 def FP87_Control.setException_Masks (value : Bits 6) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := setSlice s.FP87_Control 0 6 value }
 
 def FP87_Control.RESERVED_ONE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Control 6 1
+  return BitSlice.get (← get).FP87_Control 6 1
 
 def FP87_Control.setRESERVED_ONE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := setSlice s.FP87_Control 6 1 value }
 
 def FP87_Control.PC : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).FP87_Control 8 2
+  return BitSlice.get (← get).FP87_Control 8 2
 
 def FP87_Control.setPC (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := setSlice s.FP87_Control 8 2 value }
 
 def FP87_Control.RC : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).FP87_Control 10 2
+  return BitSlice.get (← get).FP87_Control 10 2
 
 def FP87_Control.setRC (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := setSlice s.FP87_Control 10 2 value }
 
 def FP87_Control.X : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Control 12 1
+  return BitSlice.get (← get).FP87_Control 12 1
 
 def FP87_Control.setX (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := setSlice s.FP87_Control 12 1 value }
@@ -1123,91 +1115,86 @@ def FP87_Control.RESERVED_ZERO : Runtime.SpecM Exception (State σ) (Bits 4) := 
 def FP87_Control.setRESERVED_ZERO (value : Bits 4) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Control := FP87_Control_Type.setRESERVED_ZERO s.FP87_Control value }
 
-def FP87_Control.setSlice (offset width : Int) (value : Bits width) :
-    Runtime.SpecM Exception (State σ) Unit := do
-  let updated ← setSliceChecked (← getThe (State σ)).FP87_Control offset width value
-  modify ({ · with FP87_Control := updated })
-
 def FP87_Status.IE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 0 1
+  return BitSlice.get (← get).FP87_Status 0 1
 
 def FP87_Status.setIE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 0 1 value }
 
 def FP87_Status.DE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 1 1
+  return BitSlice.get (← get).FP87_Status 1 1
 
 def FP87_Status.setDE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 1 1 value }
 
 def FP87_Status.ZE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 2 1
+  return BitSlice.get (← get).FP87_Status 2 1
 
 def FP87_Status.setZE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 2 1 value }
 
 def FP87_Status.OE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 3 1
+  return BitSlice.get (← get).FP87_Status 3 1
 
 def FP87_Status.setOE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 3 1 value }
 
 def FP87_Status.UE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 4 1
+  return BitSlice.get (← get).FP87_Status 4 1
 
 def FP87_Status.setUE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 4 1 value }
 
 def FP87_Status.PE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 5 1
+  return BitSlice.get (← get).FP87_Status 5 1
 
 def FP87_Status.setPE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 5 1 value }
 
 def FP87_Status.Exception_Flags : Runtime.SpecM Exception (State σ) (Bits 6) := do
-  return ← slice (← get).FP87_Status 0 6
+  return BitSlice.get (← get).FP87_Status 0 6
 
 def FP87_Status.setException_Flags (value : Bits 6) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 0 6 value }
 
 def FP87_Status.SF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 6 1
+  return BitSlice.get (← get).FP87_Status 6 1
 
 def FP87_Status.setSF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 6 1 value }
 
 def FP87_Status.ES : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 7 1
+  return BitSlice.get (← get).FP87_Status 7 1
 
 def FP87_Status.setES (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 7 1 value }
 
 def FP87_Status.C0 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 8 1
+  return BitSlice.get (← get).FP87_Status 8 1
 
 def FP87_Status.setC0 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 8 1 value }
 
 def FP87_Status.C1 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 9 1
+  return BitSlice.get (← get).FP87_Status 9 1
 
 def FP87_Status.setC1 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 9 1 value }
 
 def FP87_Status.C2 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 10 1
+  return BitSlice.get (← get).FP87_Status 10 1
 
 def FP87_Status.setC2 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 10 1 value }
 
 def FP87_Status.TOP : Runtime.SpecM Exception (State σ) (Bits 3) := do
-  return ← slice (← get).FP87_Status 11 3
+  return BitSlice.get (← get).FP87_Status 11 3
 
 def FP87_Status.setTOP (value : Bits 3) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 11 3 value }
 
 def FP87_Status.C3 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 14 1
+  return BitSlice.get (← get).FP87_Status 14 1
 
 def FP87_Status.setC3 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 14 1 value }
@@ -1219,15 +1206,10 @@ def FP87_Status.setCC (value : Bits 4) : Runtime.SpecM Exception (State σ) Unit
   modify fun s => { s with FP87_Status := FP87_Status_Type.setCC s.FP87_Status value }
 
 def FP87_Status.B : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).FP87_Status 15 1
+  return BitSlice.get (← get).FP87_Status 15 1
 
 def FP87_Status.setB (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FP87_Status := setSlice s.FP87_Status 15 1 value }
-
-def FP87_Tag_Word.setSlice (offset width : Int) (value : Bits width) :
-    Runtime.SpecM Exception (State σ) Unit := do
-  let updated ← setSliceChecked (← getThe (State σ)).FP87_Tag_Word offset width value
-  modify ({ · with FP87_Tag_Word := updated })
 
 def FS.setis_64bit_mode_data_segment (value : Option (Bool)) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with FS := { s.FS with is_64bit_mode_data_segment := value } }
@@ -1290,174 +1272,169 @@ def TR.setdescriptor_valid (value : Option (Bool)) : Runtime.SpecM Exception (St
   modify fun s => { s with TR := { s.TR with descriptor_valid := value } }
 
 def RFLAGS.CF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 0 1
+  return BitSlice.get (← get).RFLAGS 0 1
 
 def RFLAGS.setCF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 0 1 value }
 
 def RFLAGS.PF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 2 1
+  return BitSlice.get (← get).RFLAGS 2 1
 
 def RFLAGS.setPF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 2 1 value }
 
 def RFLAGS.AF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 4 1
+  return BitSlice.get (← get).RFLAGS 4 1
 
 def RFLAGS.setAF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 4 1 value }
 
 def RFLAGS.ZF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 6 1
+  return BitSlice.get (← get).RFLAGS 6 1
 
 def RFLAGS.setZF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 6 1 value }
 
 def RFLAGS.SF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 7 1
+  return BitSlice.get (← get).RFLAGS 7 1
 
 def RFLAGS.setSF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 7 1 value }
 
 def RFLAGS.TF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 8 1
+  return BitSlice.get (← get).RFLAGS 8 1
 
 def RFLAGS.setTF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 8 1 value }
 
 def RFLAGS.IF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 9 1
+  return BitSlice.get (← get).RFLAGS 9 1
 
 def RFLAGS.setIF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 9 1 value }
 
 def RFLAGS.DF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 10 1
+  return BitSlice.get (← get).RFLAGS 10 1
 
 def RFLAGS.setDF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 10 1 value }
 
 def RFLAGS.OF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 11 1
+  return BitSlice.get (← get).RFLAGS 11 1
 
 def RFLAGS.setOF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 11 1 value }
 
 def RFLAGS.IOPL : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).RFLAGS 12 2
+  return BitSlice.get (← get).RFLAGS 12 2
 
 def RFLAGS.setIOPL (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 12 2 value }
 
 def RFLAGS.NT : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 14 1
+  return BitSlice.get (← get).RFLAGS 14 1
 
 def RFLAGS.setNT (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 14 1 value }
 
 def RFLAGS.RF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 16 1
+  return BitSlice.get (← get).RFLAGS 16 1
 
 def RFLAGS.setRF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 16 1 value }
 
 def RFLAGS.VM : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 17 1
+  return BitSlice.get (← get).RFLAGS 17 1
 
 def RFLAGS.setVM (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 17 1 value }
 
 def RFLAGS.AC : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 18 1
+  return BitSlice.get (← get).RFLAGS 18 1
 
 def RFLAGS.setAC (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 18 1 value }
 
 def RFLAGS.VIF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 19 1
+  return BitSlice.get (← get).RFLAGS 19 1
 
 def RFLAGS.setVIF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 19 1 value }
 
 def RFLAGS.VIP : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 20 1
+  return BitSlice.get (← get).RFLAGS 20 1
 
 def RFLAGS.setVIP (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 20 1 value }
 
 def RFLAGS.ID : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).RFLAGS 21 1
+  return BitSlice.get (← get).RFLAGS 21 1
 
 def RFLAGS.setID (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with RFLAGS := setSlice s.RFLAGS 21 1 value }
 
-def RFLAGS.setSlice (offset width : Int) (value : Bits width) :
-    Runtime.SpecM Exception (State σ) Unit := do
-  let updated ← setSliceChecked (← getThe (State σ)).RFLAGS offset width value
-  modify ({ · with RFLAGS := updated })
-
 def CR0.PE {exception : Type} : Runtime.SpecM exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR0 0 1
+  return BitSlice.get (← get).CR0 0 1
 
 def CR0.setPE {exception : Type} (value : Runtime.Bit) : Runtime.SpecM exception (State σ) Unit :=
   modify fun s => { s with CR0 := setSlice s.CR0 0 1 value }
 
 def CR0.MP {exception : Type} : Runtime.SpecM exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR0 1 1
+  return BitSlice.get (← get).CR0 1 1
 
 def CR0.setMP {exception : Type} (value : Runtime.Bit) : Runtime.SpecM exception (State σ) Unit :=
   modify fun s => { s with CR0 := setSlice s.CR0 1 1 value }
 
 def CR0.EM {exception : Type} : Runtime.SpecM exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR0 2 1
+  return BitSlice.get (← get).CR0 2 1
 
 def CR0.setEM {exception : Type} (value : Runtime.Bit) : Runtime.SpecM exception (State σ) Unit :=
   modify fun s => { s with CR0 := setSlice s.CR0 2 1 value }
 
 def CR0.TS {exception : Type} : Runtime.SpecM exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR0 3 1
+  return BitSlice.get (← get).CR0 3 1
 
 def CR0.setTS {exception : Type} (value : Runtime.Bit) : Runtime.SpecM exception (State σ) Unit :=
   modify fun s => { s with CR0 := setSlice s.CR0 3 1 value }
 
 def CR0.ET {exception : Type} : Runtime.SpecM exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR0 4 1
+  return BitSlice.get (← get).CR0 4 1
 
 def CR0.setET {exception : Type} (value : Runtime.Bit) : Runtime.SpecM exception (State σ) Unit :=
   modify fun s => { s with CR0 := setSlice s.CR0 4 1 value }
 
 def CR0.NE {exception : Type} : Runtime.SpecM exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR0 5 1
+  return BitSlice.get (← get).CR0 5 1
 
 def CR0.setNE {exception : Type} (value : Runtime.Bit) : Runtime.SpecM exception (State σ) Unit :=
   modify fun s => { s with CR0 := setSlice s.CR0 5 1 value }
 
 def CR0.WP {exception : Type} : Runtime.SpecM exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR0 16 1
+  return BitSlice.get (← get).CR0 16 1
 
 def CR0.setWP {exception : Type} (value : Runtime.Bit) : Runtime.SpecM exception (State σ) Unit :=
   modify fun s => { s with CR0 := setSlice s.CR0 16 1 value }
 
 def CR0.AM {exception : Type} : Runtime.SpecM exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR0 18 1
+  return BitSlice.get (← get).CR0 18 1
 
 def CR0.setAM {exception : Type} (value : Runtime.Bit) : Runtime.SpecM exception (State σ) Unit :=
   modify fun s => { s with CR0 := setSlice s.CR0 18 1 value }
 
 def CR0.NW {exception : Type} : Runtime.SpecM exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR0 29 1
+  return BitSlice.get (← get).CR0 29 1
 
 def CR0.setNW {exception : Type} (value : Runtime.Bit) : Runtime.SpecM exception (State σ) Unit :=
   modify fun s => { s with CR0 := setSlice s.CR0 29 1 value }
 
 def CR0.CD {exception : Type} : Runtime.SpecM exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR0 30 1
+  return BitSlice.get (← get).CR0 30 1
 
 def CR0.setCD {exception : Type} (value : Runtime.Bit) : Runtime.SpecM exception (State σ) Unit :=
   modify fun s => { s with CR0 := setSlice s.CR0 30 1 value }
 
 def CR0.PG {exception : Type} : Runtime.SpecM exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR0 31 1
+  return BitSlice.get (← get).CR0 31 1
 
 def CR0.setPG {exception : Type} (value : Runtime.Bit) : Runtime.SpecM exception (State σ) Unit :=
   modify fun s => { s with CR0 := setSlice s.CR0 31 1 value }
@@ -1469,193 +1446,193 @@ def CR0.setRESERVED {exception : Type} (value : Bits 53) : Runtime.SpecM excepti
   modify fun s => { s with CR0 := CR0_Type.setRESERVED s.CR0 value }
 
 def CR3.PWT : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR3 3 1
+  return BitSlice.get (← get).CR3 3 1
 
 def CR3.setPWT (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR3 := setSlice s.CR3 3 1 value }
 
 def CR3.PCD : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR3 4 1
+  return BitSlice.get (← get).CR3 4 1
 
 def CR3.setPCD (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR3 := setSlice s.CR3 4 1 value }
 
 def CR3.LAM_U57 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR3 61 1
+  return BitSlice.get (← get).CR3 61 1
 
 def CR3.setLAM_U57 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR3 := setSlice s.CR3 61 1 value }
 
 def CR3.LAM_U48 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR3 62 1
+  return BitSlice.get (← get).CR3 62 1
 
 def CR3.setLAM_U48 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR3 := setSlice s.CR3 62 1 value }
 
 def CR4.VME : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 0 1
+  return BitSlice.get (← get).CR4 0 1
 
 def CR4.setVME (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 0 1 value }
 
 def CR4.PVI : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 1 1
+  return BitSlice.get (← get).CR4 1 1
 
 def CR4.setPVI (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 1 1 value }
 
 def CR4.TSD : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 2 1
+  return BitSlice.get (← get).CR4 2 1
 
 def CR4.setTSD (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 2 1 value }
 
 def CR4.DE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 3 1
+  return BitSlice.get (← get).CR4 3 1
 
 def CR4.setDE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 3 1 value }
 
 def CR4.PSE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 4 1
+  return BitSlice.get (← get).CR4 4 1
 
 def CR4.setPSE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 4 1 value }
 
 def CR4.PAE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 5 1
+  return BitSlice.get (← get).CR4 5 1
 
 def CR4.setPAE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 5 1 value }
 
 def CR4.MCE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 6 1
+  return BitSlice.get (← get).CR4 6 1
 
 def CR4.setMCE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 6 1 value }
 
 def CR4.PGE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 7 1
+  return BitSlice.get (← get).CR4 7 1
 
 def CR4.setPGE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 7 1 value }
 
 def CR4.PCE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 8 1
+  return BitSlice.get (← get).CR4 8 1
 
 def CR4.setPCE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 8 1 value }
 
 def CR4.OSFXSR : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 9 1
+  return BitSlice.get (← get).CR4 9 1
 
 def CR4.setOSFXSR (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 9 1 value }
 
 def CR4.OSXMMEXCPT : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 10 1
+  return BitSlice.get (← get).CR4 10 1
 
 def CR4.setOSXMMEXCPT (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 10 1 value }
 
 def CR4.UMIP : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 11 1
+  return BitSlice.get (← get).CR4 11 1
 
 def CR4.setUMIP (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 11 1 value }
 
 def CR4.LA57 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 12 1
+  return BitSlice.get (← get).CR4 12 1
 
 def CR4.setLA57 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 12 1 value }
 
 def CR4.VMXE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 13 1
+  return BitSlice.get (← get).CR4 13 1
 
 def CR4.setVMXE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 13 1 value }
 
 def CR4.SMXE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 14 1
+  return BitSlice.get (← get).CR4 14 1
 
 def CR4.setSMXE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 14 1 value }
 
 def CR4.FSGSBASE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 16 1
+  return BitSlice.get (← get).CR4 16 1
 
 def CR4.setFSGSBASE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 16 1 value }
 
 def CR4.PCIDE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 17 1
+  return BitSlice.get (← get).CR4 17 1
 
 def CR4.setPCIDE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 17 1 value }
 
 def CR4.OSXSAVE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 18 1
+  return BitSlice.get (← get).CR4 18 1
 
 def CR4.setOSXSAVE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 18 1 value }
 
 def CR4.KL : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 19 1
+  return BitSlice.get (← get).CR4 19 1
 
 def CR4.setKL (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 19 1 value }
 
 def CR4.SMEP : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 20 1
+  return BitSlice.get (← get).CR4 20 1
 
 def CR4.setSMEP (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 20 1 value }
 
 def CR4.SMAP : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 21 1
+  return BitSlice.get (← get).CR4 21 1
 
 def CR4.setSMAP (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 21 1 value }
 
 def CR4.PKE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 22 1
+  return BitSlice.get (← get).CR4 22 1
 
 def CR4.setPKE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 22 1 value }
 
 def CR4.CET : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 23 1
+  return BitSlice.get (← get).CR4 23 1
 
 def CR4.setCET (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 23 1 value }
 
 def CR4.PKS : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 24 1
+  return BitSlice.get (← get).CR4 24 1
 
 def CR4.setPKS (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 24 1 value }
 
 def CR4.UINTR : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 25 1
+  return BitSlice.get (← get).CR4 25 1
 
 def CR4.setUINTR (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 25 1 value }
 
 def CR4.LASS : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 27 1
+  return BitSlice.get (← get).CR4 27 1
 
 def CR4.setLASS (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 27 1 value }
 
 def CR4.LAM_SUP : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 28 1
+  return BitSlice.get (← get).CR4 28 1
 
 def CR4.setLAM_SUP (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 28 1 value }
 
 def CR4.FRED : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).CR4 32 1
+  return BitSlice.get (← get).CR4 32 1
 
 def CR4.setFRED (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with CR4 := setSlice s.CR4 32 1 value }
@@ -1670,39 +1647,34 @@ def IA32_EFER.setLMA (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) 
   modify fun s => { s with IA32_EFER := { s.IA32_EFER with LMA := value } }
 
 def XCR0.SSE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).XCR0 1 1
+  return BitSlice.get (← get).XCR0 1 1
 
 def XCR0.setSSE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with XCR0 := setSlice s.XCR0 1 1 value }
 
 def XCR0.AVX : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).XCR0 2 1
+  return BitSlice.get (← get).XCR0 2 1
 
 def XCR0.setAVX (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with XCR0 := setSlice s.XCR0 2 1 value }
 
 def XCR0.ZMM_Hi256 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).XCR0 6 1
+  return BitSlice.get (← get).XCR0 6 1
 
 def XCR0.setZMM_Hi256 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with XCR0 := setSlice s.XCR0 6 1 value }
 
 def XCR0.Hi16_ZMM : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).XCR0 7 1
+  return BitSlice.get (← get).XCR0 7 1
 
 def XCR0.setHi16_ZMM (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with XCR0 := setSlice s.XCR0 7 1 value }
 
 def XCR0.APX_F : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).XCR0 19 1
+  return BitSlice.get (← get).XCR0 19 1
 
 def XCR0.setAPX_F (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with XCR0 := setSlice s.XCR0 19 1 value }
-
-def RIP.setSlice (offset width : Int) (value : Bits width) :
-    Runtime.SpecM Exception (State σ) Unit := do
-  let updated ← setSliceChecked (← getThe (State σ)).RIP offset width value
-  modify ({ · with RIP := updated })
 
 def GPR.get (index : Int) : Runtime.SpecM Exception (State σ) (Bits 64) := do
   Runtime.Array.get (← getThe (State σ)).GPR index
@@ -1726,336 +1698,331 @@ def K.set (index : Int) (value : Bits 64) : Runtime.SpecM Exception (State σ) U
   modify ({ · with K := values })
 
 def DR6.B : Runtime.SpecM Exception (State σ) (Bits 4) := do
-  return ← slice (← get).DR6 0 4
+  return BitSlice.get (← get).DR6 0 4
 
 def DR6.setB (value : Bits 4) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR6 := setSlice s.DR6 0 4 value }
 
 def DR6.BLD : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR6 11 1
+  return BitSlice.get (← get).DR6 11 1
 
 def DR6.setBLD (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR6 := setSlice s.DR6 11 1 value }
 
 def DR6.BD : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR6 13 1
+  return BitSlice.get (← get).DR6 13 1
 
 def DR6.setBD (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR6 := setSlice s.DR6 13 1 value }
 
 def DR6.BS : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR6 14 1
+  return BitSlice.get (← get).DR6 14 1
 
 def DR6.setBS (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR6 := setSlice s.DR6 14 1 value }
 
 def DR6.BT : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR6 15 1
+  return BitSlice.get (← get).DR6 15 1
 
 def DR6.setBT (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR6 := setSlice s.DR6 15 1 value }
 
 def IA32_PL0_SSP.Busy : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).IA32_PL0_SSP 0 1
+  return BitSlice.get (← get).IA32_PL0_SSP 0 1
 
 def IA32_PL0_SSP.setBusy (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL0_SSP := setSlice s.IA32_PL0_SSP 0 1 value }
 
 def IA32_PL0_SSP.Reserved : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).IA32_PL0_SSP 1 2
+  return BitSlice.get (← get).IA32_PL0_SSP 1 2
 
 def IA32_PL0_SSP.setReserved (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL0_SSP := setSlice s.IA32_PL0_SSP 1 2 value }
 
 def IA32_PL0_SSP.LinearAddress : Runtime.SpecM Exception (State σ) (Bits 61) := do
-  return ← slice (← get).IA32_PL0_SSP 3 61
+  return BitSlice.get (← get).IA32_PL0_SSP 3 61
 
 def IA32_PL0_SSP.setLinearAddress (value : Bits 61) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL0_SSP := setSlice s.IA32_PL0_SSP 3 61 value }
 
 def IA32_PL1_SSP.Busy : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).IA32_PL1_SSP 0 1
+  return BitSlice.get (← get).IA32_PL1_SSP 0 1
 
 def IA32_PL1_SSP.setBusy (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL1_SSP := setSlice s.IA32_PL1_SSP 0 1 value }
 
 def IA32_PL1_SSP.Reserved : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).IA32_PL1_SSP 1 2
+  return BitSlice.get (← get).IA32_PL1_SSP 1 2
 
 def IA32_PL1_SSP.setReserved (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL1_SSP := setSlice s.IA32_PL1_SSP 1 2 value }
 
 def IA32_PL1_SSP.LinearAddress : Runtime.SpecM Exception (State σ) (Bits 61) := do
-  return ← slice (← get).IA32_PL1_SSP 3 61
+  return BitSlice.get (← get).IA32_PL1_SSP 3 61
 
 def IA32_PL1_SSP.setLinearAddress (value : Bits 61) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL1_SSP := setSlice s.IA32_PL1_SSP 3 61 value }
 
 def IA32_PL2_SSP.Busy : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).IA32_PL2_SSP 0 1
+  return BitSlice.get (← get).IA32_PL2_SSP 0 1
 
 def IA32_PL2_SSP.setBusy (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL2_SSP := setSlice s.IA32_PL2_SSP 0 1 value }
 
 def IA32_PL2_SSP.Reserved : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).IA32_PL2_SSP 1 2
+  return BitSlice.get (← get).IA32_PL2_SSP 1 2
 
 def IA32_PL2_SSP.setReserved (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL2_SSP := setSlice s.IA32_PL2_SSP 1 2 value }
 
 def IA32_PL2_SSP.LinearAddress : Runtime.SpecM Exception (State σ) (Bits 61) := do
-  return ← slice (← get).IA32_PL2_SSP 3 61
+  return BitSlice.get (← get).IA32_PL2_SSP 3 61
 
 def IA32_PL2_SSP.setLinearAddress (value : Bits 61) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL2_SSP := setSlice s.IA32_PL2_SSP 3 61 value }
 
 def IA32_PL3_SSP.Busy : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).IA32_PL3_SSP 0 1
+  return BitSlice.get (← get).IA32_PL3_SSP 0 1
 
 def IA32_PL3_SSP.setBusy (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL3_SSP := setSlice s.IA32_PL3_SSP 0 1 value }
 
 def IA32_PL3_SSP.Reserved : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).IA32_PL3_SSP 1 2
+  return BitSlice.get (← get).IA32_PL3_SSP 1 2
 
 def IA32_PL3_SSP.setReserved (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL3_SSP := setSlice s.IA32_PL3_SSP 1 2 value }
 
 def IA32_PL3_SSP.LinearAddress : Runtime.SpecM Exception (State σ) (Bits 61) := do
-  return ← slice (← get).IA32_PL3_SSP 3 61
+  return BitSlice.get (← get).IA32_PL3_SSP 3 61
 
 def IA32_PL3_SSP.setLinearAddress (value : Bits 61) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_PL3_SSP := setSlice s.IA32_PL3_SSP 3 61 value }
 
-def XINIT_BV.setSlice (offset width : Int) (value : Bits width) :
-    Runtime.SpecM Exception (State σ) Unit := do
-  let updated ← setSliceChecked (← getThe (State σ)).XINIT_BV offset width value
-  modify ({ · with XINIT_BV := updated })
-
 def MXCSR.Exception_Flags : Runtime.SpecM Exception (State σ) (Bits 6) := do
-  return ← slice (← get).MXCSR 0 6
+  return BitSlice.get (← get).MXCSR 0 6
 
 def MXCSR.setException_Flags (value : Bits 6) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with MXCSR := setSlice s.MXCSR 0 6 value }
 
 def MXCSR.DAZ : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).MXCSR 6 1
+  return BitSlice.get (← get).MXCSR 6 1
 
 def MXCSR.setDAZ (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with MXCSR := setSlice s.MXCSR 6 1 value }
 
 def MXCSR.Exception_Masks : Runtime.SpecM Exception (State σ) (Bits 6) := do
-  return ← slice (← get).MXCSR 7 6
+  return BitSlice.get (← get).MXCSR 7 6
 
 def MXCSR.setException_Masks (value : Bits 6) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with MXCSR := setSlice s.MXCSR 7 6 value }
 
 def MXCSR.OM : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).MXCSR 10 1
+  return BitSlice.get (← get).MXCSR 10 1
 
 def MXCSR.setOM (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with MXCSR := setSlice s.MXCSR 10 1 value }
 
 def MXCSR.UM : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).MXCSR 11 1
+  return BitSlice.get (← get).MXCSR 11 1
 
 def MXCSR.setUM (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with MXCSR := setSlice s.MXCSR 11 1 value }
 
 def MXCSR.RC : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).MXCSR 13 2
+  return BitSlice.get (← get).MXCSR 13 2
 
 def MXCSR.setRC (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with MXCSR := setSlice s.MXCSR 13 2 value }
 
 def MXCSR.FTZ : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).MXCSR 15 1
+  return BitSlice.get (← get).MXCSR 15 1
 
 def MXCSR.setFTZ (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with MXCSR := setSlice s.MXCSR 15 1 value }
 
 def MXCSR.RESERVED : Runtime.SpecM Exception (State σ) (Bits 16) := do
-  return ← slice (← get).MXCSR 16 16
+  return BitSlice.get (← get).MXCSR 16 16
 
 def MXCSR.setRESERVED (value : Bits 16) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with MXCSR := setSlice s.MXCSR 16 16 value }
 
 def IA32_DEBUGCTL.LBR : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).IA32_DEBUGCTL 0 1
+  return BitSlice.get (← get).IA32_DEBUGCTL 0 1
 
 def IA32_DEBUGCTL.setLBR (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_DEBUGCTL := setSlice s.IA32_DEBUGCTL 0 1 value }
 
 def IA32_DEBUGCTL.BTF : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).IA32_DEBUGCTL 1 1
+  return BitSlice.get (← get).IA32_DEBUGCTL 1 1
 
 def IA32_DEBUGCTL.setBTF (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_DEBUGCTL := setSlice s.IA32_DEBUGCTL 1 1 value }
 
 def IA32_DEBUGCTL.BUS_LOCK_DETECT : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).IA32_DEBUGCTL 2 1
+  return BitSlice.get (← get).IA32_DEBUGCTL 2 1
 
 def IA32_DEBUGCTL.setBUS_LOCK_DETECT (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with IA32_DEBUGCTL := setSlice s.IA32_DEBUGCTL 2 1 value }
 
 def DR7.L0 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR7 0 1
+  return BitSlice.get (← get).DR7 0 1
 
 def DR7.setL0 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 0 1 value }
 
 def DR7.G0 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR7 1 1
+  return BitSlice.get (← get).DR7 1 1
 
 def DR7.setG0 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 1 1 value }
 
 def DR7.L1 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR7 2 1
+  return BitSlice.get (← get).DR7 2 1
 
 def DR7.setL1 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 2 1 value }
 
 def DR7.G1 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR7 3 1
+  return BitSlice.get (← get).DR7 3 1
 
 def DR7.setG1 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 3 1 value }
 
 def DR7.L2 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR7 4 1
+  return BitSlice.get (← get).DR7 4 1
 
 def DR7.setL2 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 4 1 value }
 
 def DR7.G2 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR7 5 1
+  return BitSlice.get (← get).DR7 5 1
 
 def DR7.setG2 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 5 1 value }
 
 def DR7.L3 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR7 6 1
+  return BitSlice.get (← get).DR7 6 1
 
 def DR7.setL3 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 6 1 value }
 
 def DR7.G3 : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR7 7 1
+  return BitSlice.get (← get).DR7 7 1
 
 def DR7.setG3 (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 7 1 value }
 
 def DR7.LE : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR7 8 1
+  return BitSlice.get (← get).DR7 8 1
 
 def DR7.setLE (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 8 1 value }
 
 def DR7.GD : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).DR7 13 1
+  return BitSlice.get (← get).DR7 13 1
 
 def DR7.setGD (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 13 1 value }
 
 def DR7.RW0 : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).DR7 16 2
+  return BitSlice.get (← get).DR7 16 2
 
 def DR7.setRW0 (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 16 2 value }
 
 def DR7.LEN0 : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).DR7 18 2
+  return BitSlice.get (← get).DR7 18 2
 
 def DR7.setLEN0 (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 18 2 value }
 
 def DR7.RW1 : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).DR7 20 2
+  return BitSlice.get (← get).DR7 20 2
 
 def DR7.setRW1 (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 20 2 value }
 
 def DR7.LEN1 : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).DR7 22 2
+  return BitSlice.get (← get).DR7 22 2
 
 def DR7.setLEN1 (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 22 2 value }
 
 def DR7.RW2 : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).DR7 24 2
+  return BitSlice.get (← get).DR7 24 2
 
 def DR7.setRW2 (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 24 2 value }
 
 def DR7.LEN2 : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).DR7 26 2
+  return BitSlice.get (← get).DR7 26 2
 
 def DR7.setLEN2 (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 26 2 value }
 
 def DR7.RW3 : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).DR7 28 2
+  return BitSlice.get (← get).DR7 28 2
 
 def DR7.setRW3 (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 28 2 value }
 
 def DR7.LEN3 : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).DR7 30 2
+  return BitSlice.get (← get).DR7 30 2
 
 def DR7.setLEN3 (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with DR7 := setSlice s.DR7 30 2 value }
 
 def «VMCS::EPTP».Memory_Type : Runtime.SpecM Exception (State σ) (Bits 3) := do
-  return ← slice (← get).«VMCS::EPTP» 0 3
+  return BitSlice.get (← get).«VMCS::EPTP» 0 3
 
 def «VMCS::EPTP».setMemory_Type (value : Bits 3) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with «VMCS::EPTP» := setSlice s.«VMCS::EPTP» 0 3 value }
 
 def «VMCS::EPTP».EPT_Page_Walk_Length : Runtime.SpecM Exception (State σ) (Bits 3) := do
-  return ← slice (← get).«VMCS::EPTP» 3 3
+  return BitSlice.get (← get).«VMCS::EPTP» 3 3
 
 def «VMCS::EPTP».setEPT_Page_Walk_Length (value : Bits 3) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with «VMCS::EPTP» := setSlice s.«VMCS::EPTP» 3 3 value }
 
 def «VMCS::EPTP».Enable_EPT_Accessed_And_Dirty_Flags : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).«VMCS::EPTP» 6 1
+  return BitSlice.get (← get).«VMCS::EPTP» 6 1
 
 def «VMCS::EPTP».setEnable_EPT_Accessed_And_Dirty_Flags (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with «VMCS::EPTP» := setSlice s.«VMCS::EPTP» 6 1 value }
 
 def «VMCS::EPTP».EPT_PML4_Or_PML5_Table_Physical_Address : Runtime.SpecM Exception (State σ) (Bits 40) := do
-  return ← slice (← get).«VMCS::EPTP» 12 40
+  return BitSlice.get (← get).«VMCS::EPTP» 12 40
 
 def «VMCS::EPTP».setEPT_PML4_Or_PML5_Table_Physical_Address (value : Bits 40) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with «VMCS::EPTP» := setSlice s.«VMCS::EPTP» 12 40 value }
 
 def «VMCS::HLATP».PWT : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).«VMCS::HLATP» 3 1
+  return BitSlice.get (← get).«VMCS::HLATP» 3 1
 
 def «VMCS::HLATP».setPWT (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with «VMCS::HLATP» := setSlice s.«VMCS::HLATP» 3 1 value }
 
 def «VMCS::HLATP».PCD : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).«VMCS::HLATP» 4 1
+  return BitSlice.get (← get).«VMCS::HLATP» 4 1
 
 def «VMCS::HLATP».setPCD (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with «VMCS::HLATP» := setSlice s.«VMCS::HLATP» 4 1 value }
 
 def SSP.Busy : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
-  return ← slice (← get).SSP 0 1
+  return BitSlice.get (← get).SSP 0 1
 
 def SSP.setBusy (value : Runtime.Bit) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with SSP := setSlice s.SSP 0 1 value }
 
 def SSP.Reserved : Runtime.SpecM Exception (State σ) (Bits 2) := do
-  return ← slice (← get).SSP 1 2
+  return BitSlice.get (← get).SSP 1 2
 
 def SSP.setReserved (value : Bits 2) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with SSP := setSlice s.SSP 1 2 value }
 
 def SSP.LinearAddress : Runtime.SpecM Exception (State σ) (Bits 61) := do
-  return ← slice (← get).SSP 3 61
+  return BitSlice.get (← get).SSP 3 61
 
 def SSP.setLinearAddress (value : Bits 61) : Runtime.SpecM Exception (State σ) Unit :=
   modify fun s => { s with SSP := setSlice s.SSP 3 61 value }
@@ -2208,252 +2175,190 @@ def UNSPECIFIED {exception : Type} {size : Int} : Runtime.SpecM exception (State
   set { s with oracle }
   return value
 
--- The caller supplies a binding for this source declaration, which has no body.
 class IA32_MTRRCAP.Binding (σ : Type) where
   call  :
     Runtime.SpecM Empty (State σ) (Bits 64)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] IA32_MTRRCAP.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Exception_Bitmap.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 32)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Exception_Bitmap.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Page_Fault_Error_Code_Mask.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 32)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Page_Fault_Error_Code_Mask.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Page_Fault_Error_Code_Match.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 32)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Page_Fault_Error_Code_Match.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Reset_Registers.Binding (σ : Type) where
   call (is_cold_reset : Bool) :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Reset_Registers.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Reset_MSRs.Binding (σ : Type) where
   call (is_cold_reset : Bool) :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Reset_MSRs.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class __Trace_Next_Cycle.Binding (σ : Type) where
   call  :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] __Trace_Next_Cycle.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class VM_Exec_Controls1.Binding (σ : Type) where
   call  :
     Runtime.SpecM Empty (State σ) (VM_Exec_Controls1_Inputs)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] VM_Exec_Controls1.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class CR0_Guest_Host_Mask.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (CR0_Type)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] CR0_Guest_Host_Mask.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class CR0_Read_Shadow.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (CR0_Type)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] CR0_Read_Shadow.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class CR4_Guest_Host_Mask.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (CR4_Type)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] CR4_Guest_Host_Mask.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class CR4_Read_Shadow.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (CR4_Type)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] CR4_Read_Shadow.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class CR3_Target_Count.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 32)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] CR3_Target_Count.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class CR3_Target_Value0.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 64)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] CR3_Target_Value0.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class CR3_Target_Value1.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 64)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] CR3_Target_Value1.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class CR3_Target_Value2.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 64)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] CR3_Target_Value2.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class CR3_Target_Value3.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 64)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] CR3_Target_Value3.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class __Fuzz_Next_Mem_Write.Binding (σ : Type) where
   call (field : String) :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] __Fuzz_Next_Mem_Write.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Read_MXCSR_DAZ16.Binding (σ : Type) where
   call (value : MXCSR_Type) :
     Runtime.SpecM Empty (State σ) (Runtime.Bit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Read_MXCSR_DAZ16.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Read_MXCSR_FTZ16.Binding (σ : Type) where
   call (value : MXCSR_Type) :
     Runtime.SpecM Empty (State σ) (Runtime.Bit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Read_MXCSR_FTZ16.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Address_Of_IO_Bitmap_A.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 64)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Address_Of_IO_Bitmap_A.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Address_Of_IO_Bitmap_B.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 64)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Address_Of_IO_Bitmap_B.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Invalidate_Translation_Caches.Binding (σ : Type) where
   call (pcid : Bits 12) (linear_address : Bits 64) :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Invalidate_Translation_Caches.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class __Physical_Mem_Fetch.Binding (σ : Type) where
   call (address : Bits 64) (memory_type : Memory_Type) :
     Runtime.SpecM Empty (State σ) (Bits 8)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] __Physical_Mem_Fetch.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class __Trace_Physical_Mem.Binding (σ : Type) where
   call {size : Int} (is_read : Bool) (operation : String) (address : Bits 64) (memory_type : Memory_Type) (value : Bits size) :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] __Trace_Physical_Mem.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class VM_Exec_Controls2.Binding (σ : Type) where
   call  :
     Runtime.SpecM Empty (State σ) (VM_Exec_Controls2_Inputs)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] VM_Exec_Controls2.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class VM_Exec_Controls3.Binding (σ : Type) where
   call  :
     Runtime.SpecM Empty (State σ) (VM_Exec_Controls3_Inputs)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] VM_Exec_Controls3.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class EPTP_Index.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 16)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] EPTP_Index.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class HLAT_PLR_Prefix_Size.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 6)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] HLAT_PLR_Prefix_Size.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Virtualization_Exception_Information_Address.Binding (σ : Type) where
   call (index : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bits 64)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Virtualization_Exception_Information_Address.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Invalidate_All_Translation_Caches.Binding (σ : Type) where
   call  :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Invalidate_All_Translation_Caches.Binding
 
 variable
@@ -2489,14 +2394,12 @@ variable
   [X86.__Trace_Next_Cycle.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
 
--- Read_CR calls this getter; XML omits its declaration and TPR access behavior.
 def CR8  : Runtime.SpecM Exception (State σ) (Bits 64) := do
-  return (← Std.Bits.Zero_Extend (source_size := 4) (← sliceInclusive (← get).APIC_TPR 7 4) 64)
+  return (← Std.Bits.Zero_Extend (source_size := 4) (Runtime.sliceInclusive (← get).APIC_TPR 7 4) 64)
 
 def IA32_MTRRCAP  : Runtime.SpecM Empty (State σ) (Bits 64) := do
   IA32_MTRRCAP.Binding.call
 
--- The XML uses these getters and hooks but omits their declarations and bodies.
 def Exception_Bitmap (index : Bits 64) : Runtime.SpecM Exception (State σ) (Bits 32) := do
   Runtime.liftNoSourceException (Exception_Bitmap.Binding.call index)
 
@@ -2549,8 +2452,6 @@ def CR3_Target_Value2 (index : Bits 64) : Runtime.SpecM Exception (State σ) (Bi
 def CR3_Target_Value3 (index : Bits 64) : Runtime.SpecM Exception (State σ) (Bits 64) := do
   Runtime.liftNoSourceException (CR3_Target_Value3.Binding.call index)
 
--- The source uses this erratum hook only in real-address or virtual-8086 mode.
--- Its effect must come from a binding; it is not a no-op in the translation.
 def __Fuzz_Next_Mem_Write (field : String) : Runtime.SpecM Exception (State σ) Unit := do
   Runtime.liftNoSourceException (__Fuzz_Next_Mem_Write.Binding.call field)
 
@@ -2560,7 +2461,6 @@ def Read_MXCSR_DAZ16 (value : MXCSR_Type) : Runtime.SpecM Exception (State σ) (
 def Read_MXCSR_FTZ16 (value : MXCSR_Type) : Runtime.SpecM Exception (State σ) (Runtime.Bit) := do
   Runtime.liftNoSourceException (Read_MXCSR_FTZ16.Binding.call value)
 
--- VMCS I/O bitmap addresses are supplied by the selected virtual machine.
 def Address_Of_IO_Bitmap_A (index : Bits 64) : Runtime.SpecM Exception (State σ) (Bits 64) := do
   Runtime.liftNoSourceException (Address_Of_IO_Bitmap_A.Binding.call index)
 
@@ -2575,7 +2475,6 @@ def Invalidate_Translation_Caches
     Runtime.SpecM Exception (State σ) Unit := do
   Runtime.liftNoSourceException (Invalidate_Translation_Caches.Binding.call pcid linear_address)
 
--- Mem_Fetch calls these external hooks; their declarations are absent from XML.
 def __Physical_Mem_Fetch
     (address : Bits 64) (memory_type : Memory_Type) :
     Runtime.SpecM Exception (State σ) (Bits 8) := do
@@ -2605,7 +2504,6 @@ def Virtualization_Exception_Information_Address
     Runtime.SpecM Exception (State σ) (Bits 64) := do
   Runtime.liftNoSourceException (Virtualization_Exception_Information_Address.Binding.call index)
 
--- WRMSR to an MTRR invalidates all translations, including global entries.
 def Invalidate_All_Translation_Caches  : Runtime.SpecM Empty (State σ) Unit := do
   Invalidate_All_Translation_Caches.Binding.call
 

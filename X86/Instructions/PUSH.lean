@@ -1,5 +1,4 @@
--- Generated from data/instruction/PUSH.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 4fa2bb18f022ed79f561526a369e4545bbb0848f9e2fa27f14164d9ed7c35226
+-- Generated from data/instruction/PUSH.xml; do not edit.
 -- Description: data/sdm/PUSH.docbook
 -- Decrements the stack pointer and then stores the source operand on the top of the stack.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=PUSH)
@@ -47,6 +46,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.PUSH
@@ -69,11 +69,10 @@ def Instructions.Operations.PUSH_SEG
       Push_Stack (← get).SS (← RSP) (← get).CS 16 operand_size src false
   RSP_write new_rsp
 
--- PUSH_IMMb: 6A ib
 def Instructions.PUSH_IMMb
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
   let src : Bits operand_size ← Std.Bits.Sign_Extend (source_size := 8) (← Mem_Fetch ip 8) operand_size
 
@@ -84,11 +83,10 @@ def Instructions.PUSH_IMMb
 
   Instructions.Operations.PUSH operand_size src
 
--- PUSH_IMMz: 68 iz
 def Instructions.PUSH_IMMz
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
   let src : Bits operand_size ← Std.Bits.Sign_Extend (source_size := (Std.Integer.Min operand_size 32)) (← Mem_Fetch ip (Std.Integer.Min operand_size 32)) operand_size
 
@@ -99,7 +97,6 @@ def Instructions.PUSH_IMMz
 
   Instructions.Operations.PUSH operand_size src
 
--- PUSH_ES: 06
 def Instructions.PUSH_ES
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -120,7 +117,6 @@ def Instructions.PUSH_ES
 
   Instructions.Operations.PUSH_SEG operand_size src
 
--- PUSH_CS: 0E
 def Instructions.PUSH_CS
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -138,7 +134,6 @@ def Instructions.PUSH_CS
 
   Instructions.Operations.PUSH_SEG operand_size src
 
--- PUSH_SS: 16
 def Instructions.PUSH_SS
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -159,7 +154,6 @@ def Instructions.PUSH_SS
 
   Instructions.Operations.PUSH_SEG operand_size src
 
--- PUSH_DS: 1E
 def Instructions.PUSH_DS
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -180,13 +174,12 @@ def Instructions.PUSH_DS
 
   Instructions.Operations.PUSH_SEG operand_size src
 
--- PUSH_GPRv_50_0: 50+r
 def Instructions.PUSH_GPRv_50_0
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
-  let src : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) (← opcode[2:0])) operand_size
+  let src : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) opcode[2:0]) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -195,29 +188,27 @@ def Instructions.PUSH_GPRv_50_0
 
   Instructions.Operations.PUSH operand_size src
 
--- PUSH_GPRv_50_1: 50+r
 def Instructions.PUSH_GPRv_50_1
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
-  let src : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) (← opcode[2:0])) operand_size
+  let src : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) opcode[2:0]) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })
 
   Instructions.Operations.PUSH operand_size src
 
--- PUSH_FS: 0F A0
 def Instructions.PUSH_FS
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
   let src : Segment_Selector := (← get).FS.selector
 
@@ -228,11 +219,10 @@ def Instructions.PUSH_FS
 
   Instructions.Operations.PUSH_SEG operand_size src
 
--- PUSH_GS: 0F A8
 def Instructions.PUSH_GS
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
   let src : Segment_Selector := (← get).GS.selector
 
@@ -243,13 +233,12 @@ def Instructions.PUSH_GS
 
   Instructions.Operations.PUSH_SEG operand_size src
 
--- PUSH_GPRv_FFr6: FF /6
 def Instructions.PUSH_GPRv_FFr6
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
-  let src : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -258,11 +247,10 @@ def Instructions.PUSH_GPRv_FFr6
 
   Instructions.Operations.PUSH operand_size src
 
--- PUSH_MEMv: FF /6
 def Instructions.PUSH_MEMv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
   let address_size : Int := context.address_size
 
   let disp8n : Int := 1

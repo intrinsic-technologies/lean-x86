@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Enter_SMM; do not edit.
--- Source SHA256: 5dfdc058bc2deec868fbb2251e193bbf55703f4eba7d30c7bf8ead88fa328290
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Enter_SMM)
 import X86.Runtime
 import X86.State
@@ -11,12 +10,10 @@ open scoped X86.Runtime.Syntax
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Enter_SMM.Binding (σ : Type) where
   call (is_psmi : Bool) :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Enter_SMM.Binding
 
 variable {σ : Type}

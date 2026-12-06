@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::QNaN; do not edit.
--- Source SHA256: 6ce860636be9d62654aaa98109965b76268ad2db01acf0212d8d02af15e5a4ed
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3AQNaN)
 import X86.Runtime
 import X86.Helpers.FP.Pack
@@ -23,6 +22,7 @@ def FP.QNaN
     Runtime.SpecM Exception (State σ) (Bits N) := do
   Runtime.assert (0 ≤ E)
   Runtime.assert (N == 16 || N == 32 || N == 64)
+  Runtime.assert (decide (0 ≤ N - E - 2))
 
   let ctx : RoundingContext E N ← IEEE754Context E N
   let is_quiet : Bool := true

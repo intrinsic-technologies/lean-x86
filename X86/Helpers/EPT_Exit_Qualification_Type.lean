@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: EPT_Exit_Qualification_Type; do not edit.
--- Source SHA256: d882a46ddc70cc3dbaf1b173be32244e8191fc242c205b2a859fcd3582edeb7f
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=EPT_Exit_Qualification_Type)
 import X86.Runtime
 

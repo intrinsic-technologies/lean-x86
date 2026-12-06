@@ -1,5 +1,4 @@
--- Generated from data/instruction/MUL.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 8a5855589c0e60c00e7bb5800b6dcee5b88176aeb06004544e04ec9fce43ec13
+-- Generated from data/instruction/MUL.xml; do not edit.
 -- Description: data/sdm/MUL.docbook
 -- Performs an unsigned multiplication of the first operand (destination operand) and the second
 -- operand (source operand) and stores the result in the destination operand.
@@ -43,6 +42,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.MUL
@@ -50,34 +50,33 @@ def Instructions.Operations.MUL
     Runtime.SpecM Exception (State σ) Unit := do
   Runtime.assert (operand_size == 8 || operand_size == 16 || operand_size == 32 || operand_size == 64)
 
-  let multiplicand : Int := Unsigned (← (do Runtime.assert (decide (operand_size ≤ 64)); pure (← Runtime.CheckedSlice.read (← RAX) 0 operand_size)))
+  let multiplicand : Int := Unsigned (Runtime.BitSlice.get (← RAX) 0 operand_size)
   let multiplier : Int := Unsigned src
   let result : Int := multiplicand * multiplier
 
   match operand_size with
   | 8 => do
-    AX_write (← result[15:0])
+    AX_write result[15:0]
   | 16 | 32 | 64 => do
-    let lo : Bits operand_size ← result[0 *: operand_size]
-    let hi : Bits operand_size ← result[1 *: operand_size]
+    let lo : Bits operand_size := result[0 *: operand_size]
+    let hi : Bits operand_size := result[1 *: operand_size]
     RAX_write (← Merge_GPR (size := operand_size) lo (← RAX))
     RDX_write (← Merge_GPR (size := operand_size) hi (← RDX))
   | _ => throw .unmatchedCase
 
-  RFLAGS.setOF (if (← Std.Bits.Is_Zero (size := operand_size) (← result[operand_size +: operand_size])) then 0 else 1)
+  RFLAGS.setOF (if (← Std.Bits.Is_Zero (size := operand_size) result[operand_size +: operand_size]) then 0b0 else 0b1)
   RFLAGS.setSF (← UNSPECIFIED (size := 1))
   RFLAGS.setZF (← UNSPECIFIED (size := 1))
   RFLAGS.setAF (← UNSPECIFIED (size := 1))
   RFLAGS.setPF (← UNSPECIFIED (size := 1))
-  RFLAGS.setCF (if (← Std.Bits.Is_Zero (size := operand_size) (← result[operand_size +: operand_size])) then 0 else 1)
+  RFLAGS.setCF (if (← Std.Bits.Is_Zero (size := operand_size) result[operand_size +: operand_size]) then 0b0 else 0b1)
 
--- MUL_GPRv: F7 /4
 def Instructions.MUL_GPRv
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -86,7 +85,6 @@ def Instructions.MUL_GPRv
 
   Instructions.Operations.MUL operand_size src
 
--- MUL_MEMv: F7 /4
 def Instructions.MUL_MEMv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -105,13 +103,12 @@ def Instructions.MUL_MEMv
 
   Instructions.Operations.MUL operand_size src
 
--- MUL_GPR8: F6 /4
 def Instructions.MUL_GPR8
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -120,7 +117,6 @@ def Instructions.MUL_GPR8
 
   Instructions.Operations.MUL operand_size src
 
--- MUL_MEMb: F6 /4
 def Instructions.MUL_MEMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

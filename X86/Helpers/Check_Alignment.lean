@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_Alignment; do not edit.
--- Source SHA256: c02d1931f2cee87afc3c2c12ad95836ee8bd8f604a4c69e202f50e6a5302b053
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_Alignment)
 import X86.Runtime
 import X86.Helpers.Is_Aligned

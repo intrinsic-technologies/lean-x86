@@ -1,6 +1,4 @@
--- Generated from isa-tools/stdlib/stdlib.isa: reachable source declarations; do not edit.
--- Source SHA256: d7f6bc0772a5d720c045f74d7419053dd73250e216721f3a96f251ec2f5cce88
--- [isa-tools standard library](https://github.com/IntelLabs/isa-tools/blob/16260979137c38339743a04b7fd5d9f0fa8a6ee5/stdlib.isa)
+-- Generated; do not edit.
 import X86.Runtime
 import X86.State
 
@@ -16,9 +14,9 @@ def Std.Bits.Is_Parity_Even {size : Int}
     Except (Runtime.Error Empty) (Bool) := do
   Runtime.assert (0 ≤ size)
 
-  let mut r : Runtime.Bit := 0
+  let mut r : Runtime.Bit := 0b0
   for i in intRange (0 : Int) (size - 1) do
-    r := r xor (← x[i +: 1])
-  return r == 0
+    r := r xor (← require x[i +: 1])
+  return r == 0b0
 
 end X86.Helpers

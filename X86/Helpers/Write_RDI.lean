@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Write_RDI; do not edit.
--- Source SHA256: 4ea0320a81fd450cb51b2230044a9a5a8716d5a0dc3f1d115c72454a9817d9c6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Write_RDI)
 import X86.Runtime
 import X86.Helpers.Merge_GPR

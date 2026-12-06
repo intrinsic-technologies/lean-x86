@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Aligned; do not edit.
--- Source SHA256: d6895dee3bf8622ef5a63130dc62b973d24a2e5d5b170d7c098dda5bdab2e1d6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Aligned)
 import X86.Runtime
 import X86.Helpers.Std.Integer.Positive_Remainder

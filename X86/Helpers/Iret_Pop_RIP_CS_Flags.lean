@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: 87f64df914aabc561ebea4cfaa900fefaef58007542bdbccacb3b537ea24fd04
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Branch_Far
 import X86.Helpers.CET.Is_Shadow_Stack_Enabled
@@ -48,22 +47,18 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 -- Missing IRET helpers, SDM Vol. 2 IRET operation and 64-bit exception table.
--- The protected-return implementation below supports entry from 64-bit mode
--- with shadow stacks disabled. Other entry modes and CET need separate support.
 def Iret_Pop_RIP_CS_Flags
     (operand_size : Int) :
     Runtime.SpecM Exception (State σ) (Bits 64 × Segment_Selector × Bits 64 × Bits 64) := do
   Runtime.assert ((operand_size == (16 : Int)) || (operand_size == (32 : Int)) || (operand_size == (64 : Int)))
   let (ip, selector, flags_part, after_flags) ← Emulate_Buffered_Stack_Return_Header operand_size (← get).SS (← RSP)
   let mut flags : RFLAGS_Type := (← get).RFLAGS
-  Runtime.assert (decide (operand_size ≤ 64))
-  Runtime.assert (decide (0 ≤ operand_size))
-  flags := (← setSliceChecked flags 0 operand_size flags_part)
+  flags := (assignSlice flags 0 operand_size flags_part)
   return ((← Std.Bits.Zero_Extend (source_size := operand_size) ip 64), selector, flags, after_flags)
 
--- IRET uses #SS(0), unlike the generic stack-load helper's #SS(selector).
 def Iret_Load_Stack_Segment
     (selector : Segment_Selector) (cpl : Int) (flags : RFLAGS_Type) :
     Runtime.SpecM Exception (State σ) (Segment) := do
@@ -87,14 +82,13 @@ def Iret_Protected_Or_IA32e_Mode
   let new_cpl : Int := Unsigned (Segment_Selector.RPL new_cs_selector)
   Emulate_Stack_Return_CS_Check Buffered_Stack_Return_Group.IRET_Header new_cs_selector
   let mut new_cs : Segment ← Load_Segment_Descriptor new_cs_selector (← get).CS false
-  if (not (← Is_Code_Segment new_cs) or not (← Is_Valid_Code_Segment new_cs new_cpl) or (← Segment_Descriptor.L.partial new_cs.descriptor) == 1 and (← Segment_Descriptor.D.partial new_cs.descriptor) == 1) then
+  if (not (← Is_Code_Segment new_cs) or not (← Is_Valid_Code_Segment new_cs new_cpl) or (← Segment_Descriptor.L.partial new_cs.descriptor) == 0b1 and (← Segment_Descriptor.D.partial new_cs.descriptor) == 0b1) then
     liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector new_cs_selector))
-  if ((← Segment_Descriptor.P.partial new_cs.descriptor) == 0) then
+  if ((← Segment_Descriptor.P.partial new_cs.descriptor) == 0b0) then
     liftM (Report_Segment_Not_Present (← Get_Error_Code_From_Selector new_cs_selector))
   let new_64bit : Bool ← Is_64Bit_Code_Segment new_cs
-  if ((← CR4.FRED) == 1 and (← get).CPL == 0 and not new_64bit) then
+  if ((← CR4.FRED) == 0b1 and (← get).CPL == 0 and not new_64bit) then
     liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector new_cs_selector))
-  -- This local implementation does not approximate CET token operations.
   Runtime.assert (not (← CET.Is_Shadow_Stack_Enabled (← get).CPL))
   Runtime.assert (not (← CET.Is_Shadow_Stack_Enabled new_cpl))
   let (stack_part, ss_selector, _) ← Emulate_Buffered_Stack_Return_Target_Pair Buffered_Stack_Return_Group.IRET_Stack operand_size (← get).SS curr_rsp new_cs new_rip
@@ -103,7 +97,7 @@ def Iret_Protected_Or_IA32e_Mode
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
   let new_ss : Segment ← Iret_Load_Stack_Segment ss_selector new_cpl new_flags
   Emulate_Iret_Target_Check new_cs new_rip new_64bit
-  if ((← Segment_Descriptor.A.partial new_cs.descriptor) == 0) then
+  if ((← Segment_Descriptor.A.partial new_cs.descriptor) == 0b0) then
     new_cs := (← Set_Segment_Access_Bit new_cs false)
   let old_cpl : Int := (← get).CPL
   let old_iopl : Int := Unsigned (← RFLAGS.IOPL)

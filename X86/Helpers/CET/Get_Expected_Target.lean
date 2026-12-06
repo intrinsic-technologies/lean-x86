@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: CET::Get_Expected_Target; do not edit.
--- Source SHA256: 5224db2001062b0ce46aca3281467c9bd2a9577f1fca63b116a84f9d35f3cdd7
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=CET%3A%3AGet_Expected_Target)
 import X86.Runtime
 import X86.Helpers.CET.Shadow_Stack_Read

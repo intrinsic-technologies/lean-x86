@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: F80_Type; do not edit.
--- Source SHA256: d5a75010174dc539fec64786835b2c1ac65f45f38cd74536b95f73ba08cf5ea8
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=F80_Type)
 import X86.Runtime
 
@@ -22,7 +21,7 @@ def F80_Type.Mantissa.partial {exception : Type} {m : Type → Type} [Monad m] [
   return (← bits.readSlice 0 64)
 
 def F80_Type.setMantissa.partial {exception : Type} {m : Type → Type} [Monad m] [MonadExcept (Runtime.Error exception) m] (bits : Runtime.InitializedBits 80) (value : Bits 64) : m (Runtime.InitializedBits 80) := do
-  bits.writeSlice 0 64 (BitVec.extractLsb' 0 64 value)
+  return bits.writeSlice 0 64 (BitVec.extractLsb' 0 64 value)
 
 def F80_Type.Exponent (bits : F80_Type) : Bits 15 :=
   BitVec.extractLsb' 64 15 bits
@@ -34,7 +33,7 @@ def F80_Type.Exponent.partial {exception : Type} {m : Type → Type} [Monad m] [
   return (← bits.readSlice 64 15)
 
 def F80_Type.setExponent.partial {exception : Type} {m : Type → Type} [Monad m] [MonadExcept (Runtime.Error exception) m] (bits : Runtime.InitializedBits 80) (value : Bits 15) : m (Runtime.InitializedBits 80) := do
-  bits.writeSlice 64 15 (BitVec.extractLsb' 0 15 value)
+  return bits.writeSlice 64 15 (BitVec.extractLsb' 0 15 value)
 
 def F80_Type.Sign (bits : F80_Type) : Runtime.Bit :=
   BitVec.extractLsb' 79 1 bits
@@ -46,6 +45,6 @@ def F80_Type.Sign.partial {exception : Type} {m : Type → Type} [Monad m] [Mona
   return (← bits.readSlice 79 1)
 
 def F80_Type.setSign.partial {exception : Type} {m : Type → Type} [Monad m] [MonadExcept (Runtime.Error exception) m] (bits : Runtime.InitializedBits 80) (value : Runtime.Bit) : m (Runtime.InitializedBits 80) := do
-  bits.writeSlice 79 1 (BitVec.extractLsb' 0 1 value)
+  return bits.writeSlice 79 1 (BitVec.extractLsb' 0 1 value)
 
 end X86.Helpers

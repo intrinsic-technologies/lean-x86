@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_Segment_Limit; do not edit.
--- Source SHA256: aa371144f36e245ab391925de3d857296e771d7e1e0c89314e204a5ea669b335
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_Segment_Limit)
 import X86.Runtime
 import X86.Helpers.Get_Error_Code_From_Selector

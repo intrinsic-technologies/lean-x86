@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Monitor::Clear_FSM; do not edit.
--- Source SHA256: 90093edc07ab5473d8bea19d950da3730dd7a496ea8aa65b0bf8ed224f17953a
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Monitor%3A%3AClear_FSM)
 import X86.Runtime
 import X86.Helpers.Std.Bits.Zero

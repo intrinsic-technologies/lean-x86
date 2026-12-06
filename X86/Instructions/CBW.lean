@@ -1,5 +1,4 @@
--- Generated from data/instruction/CBW-CWDE-CDQE.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: e31f465007588e2aed0755bd0e97d5d07407664aeeeac3ad97b7329749ab7bc0
+-- Generated from data/instruction/CBW-CWDE-CDQE.xml; do not edit.
 -- Description: data/sdm/CBW-CWDE-CDQE.docbook
 -- Double the size of the source operand by means of sign extension.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=CBW%2FCWDE%2FCDQE)
@@ -31,11 +30,10 @@ def Instructions.Operations.SIGNEXTEND1
   Write_RAX (size := operand_size) (← (do
     let width ← Std.Integer.Positive_Divide operand_size 2
     return (← Std.Bits.Sign_Extend (source_size := width) (← (do
-      Runtime.assert (decide (width ≤ 64))
-      Runtime.assert (decide (0 ≤ width))
-      pure (← Runtime.CheckedSlice.read (← RAX) 0 width))) operand_size)))
+      Runtime.assert (width ≤ 64)
+      Runtime.assert (0 ≤ width)
+      pure (Runtime.BitSlice.get (← RAX) 0 width))) operand_size)))
 
--- CBW_0: 98
 def Instructions.CBW_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -51,7 +49,6 @@ def Instructions.CBW_0
 
   Instructions.Operations.SIGNEXTEND1 operand_size
 
--- CBW_1: 98
 def Instructions.CBW_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -64,7 +61,6 @@ def Instructions.CBW_1
 
   Instructions.Operations.SIGNEXTEND1 operand_size
 
--- CBW_2: 98
 def Instructions.CBW_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -73,15 +69,13 @@ def Instructions.CBW_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })
 
   Instructions.Operations.SIGNEXTEND1 operand_size
 
--- CDQE: 98
--- CPUID group: LONGMODE
 def Instructions.CDQE
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -90,14 +84,13 @@ def Instructions.CDQE
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })
 
   Instructions.Operations.SIGNEXTEND1 operand_size
 
--- CWDE_0: 98
 def Instructions.CWDE_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -110,7 +103,6 @@ def Instructions.CWDE_0
 
   Instructions.Operations.SIGNEXTEND1 operand_size
 
--- CWDE_1: 98
 def Instructions.CWDE_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -126,7 +118,6 @@ def Instructions.CWDE_1
 
   Instructions.Operations.SIGNEXTEND1 operand_size
 
--- CWDE_2: 98
 def Instructions.CWDE_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -135,7 +126,7 @@ def Instructions.CWDE_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then

@@ -1,6 +1,4 @@
--- Generated from isa-tools/stdlib/stdlib.isa: reachable source declarations; do not edit.
--- Source SHA256: c090f198645556f22b16801dc460cf8a33e1cad17d3740250a4c7e8ecc06a04e
--- [isa-tools standard library](https://github.com/IntelLabs/isa-tools/blob/16260979137c38339743a04b7fd5d9f0fa8a6ee5/stdlib.isa)
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Std.Integer.Positive_Divide
 import X86.State

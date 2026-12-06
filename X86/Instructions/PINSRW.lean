@@ -1,5 +1,4 @@
--- Generated from data/instruction/PINSRW.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 8f5568f77dab9154015747eabf3c1231fc987dec40b5759c9a832d060bec65ba
+-- Generated from data/instruction/PINSRW.xml; do not edit.
 -- Description: data/sdm/PINSRW.docbook
 -- Three operand MMX and SSE instructions:
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=PINSRW)
@@ -53,6 +52,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.PINSR
@@ -65,15 +65,13 @@ def Instructions.Operations.PINSR
   let mut result : Bits register_size := src1
   let sel : Int ← (do
     let __check432 : Int ← Std.Integer.Log2 elements
-    return (← (do Runtime.assert (decide (__check432 ≤ 8)); Runtime.assert (decide (0 ≤ __check432)); pure (Unsigned (← imm[0 +: __check432])))))
-  Runtime.assert (decide (sel * element_size ≤ register_size - element_size))
-  Runtime.assert (decide (0 ≤ element_size))
-  Runtime.assert (decide (0 ≤ sel))
-  result := (← setSliceChecked result (sel * element_size) element_size (← src2[0 +: element_size]))
+    return (← (do Runtime.assert (__check432 ≤ 8); Runtime.assert (0 ≤ __check432); pure (Unsigned imm[0 +: __check432]))))
+  Runtime.assert (sel * element_size ≤ register_size - element_size)
+  Runtime.assert (0 ≤ element_size)
+  Runtime.assert (0 ≤ sel)
+  result := (← requireAssignSliceElement result element_size sel (← require src2[0 +: element_size]))
   return result
 
--- PINSRW_MMXq_GPR32_IMMb: NP 0F C4 /r ib
--- CPUID group: PENTIUMMMX
 def Instructions.PINSRW_MMXq_GPR32_IMMb
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -81,10 +79,8 @@ def Instructions.PINSRW_MMXq_GPR32_IMMb
   let src_size : Int := 32
   let element_size : Int := 16
 
-  let src1 : Bits register_size ← do
-    Runtime.assert (decide (register_size ≤ 64))
-    pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (Read_MMX reg)) 0 register_size)
-  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
+  let src1 : Bits register_size := Runtime.BitSlice.get (← Runtime.liftTotal (Read_MMX reg)) 0 register_size
+  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch ip 8)
 
   if (not (context.rep_prefix == 0)) then
@@ -99,15 +95,15 @@ def Instructions.PINSRW_MMXq_GPR32_IMMb
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.EM)) == 1) then
+  if ((← Runtime.liftTotal (CR0.EM)) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   Runtime.liftTotal (FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions)
 
-  Runtime.liftTotal (FP87_Status.setTOP 0)
+  Runtime.liftTotal (FP87_Status.setTOP 0b000)
   Runtime.liftTotal (Next_IP.assign (← Std.Bits.Add_int (n := 64) ip 1))
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
@@ -115,8 +111,6 @@ def Instructions.PINSRW_MMXq_GPR32_IMMb
   Runtime.liftTotal (Write_MMX reg result)
   Runtime.liftTotal (FP87_Tag_Word.assign (← Std.Bits.Zero 16))
 
--- PINSRW_MMXq_MEMw_IMMb: NP 0F C4 /r ib
--- CPUID group: PENTIUMMMX
 def Instructions.PINSRW_MMXq_MEMw_IMMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -128,9 +122,7 @@ def Instructions.PINSRW_MMXq_MEMw_IMMb
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Runtime.liftTotal (Effective_Address address_size context mod rm disp8n ip)
-  let src1 : Bits register_size ← do
-    Runtime.assert (decide (register_size ≤ 64))
-    pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (Read_MMX reg)) 0 register_size)
+  let src1 : Bits register_size := Runtime.BitSlice.get (← Runtime.liftTotal (Read_MMX reg)) 0 register_size
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch next_ip0 8)
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset (← Std.Bits.Add_int (n := 64) next_ip0 1)
 
@@ -146,16 +138,16 @@ def Instructions.PINSRW_MMXq_MEMw_IMMb
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.EM)) == 1) then
+  if ((← Runtime.liftTotal (CR0.EM)) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   Runtime.liftTotal (FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions)
 
   let src2 : Bits src_size ← Runtime.liftTotal (Logical_Mem_Read segment effective_address src_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
-  Runtime.liftTotal (FP87_Status.setTOP 0)
+  Runtime.liftTotal (FP87_Status.setTOP 0b000)
   Runtime.liftTotal (Next_IP.assign (← Std.Bits.Add_int (n := 64) next_ip0 1))
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
@@ -163,8 +155,6 @@ def Instructions.PINSRW_MMXq_MEMw_IMMb
   Runtime.liftTotal (Write_MMX reg result)
   Runtime.liftTotal (FP87_Tag_Word.assign (← Std.Bits.Zero 16))
 
--- PINSRW_XMMdq_GPR32_IMMb: 66 0F C4 /r ib
--- CPUID group: SSE2
 def Instructions.PINSRW_XMMdq_GPR32_IMMb
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -172,8 +162,8 @@ def Instructions.PINSRW_XMMdq_GPR32_IMMb
   let src_size : Int := 32
   let element_size : Int := 16
 
-  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size)
-  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
+  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size)
+  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch ip 8)
 
   if (not (context.rep_prefix == 0)) then
@@ -185,23 +175,21 @@ def Instructions.PINSRW_XMMdq_GPR32_IMMb
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSFXSR)) == 0) then
+  if ((← Runtime.liftTotal (CR4.OSFXSR)) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.EM)) == 1) then
+  if ((← Runtime.liftTotal (CR0.EM)) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   Runtime.liftTotal (Next_IP.assign (← Std.Bits.Add_int (n := 64) ip 1))
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
 
-  Runtime.liftTotal (Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
+  Runtime.liftTotal (Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
 
--- PINSRW_XMMdq_MEMw_IMMb: 66 0F C4 /r ib
--- CPUID group: SSE2
 def Instructions.PINSRW_XMMdq_MEMw_IMMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -213,7 +201,7 @@ def Instructions.PINSRW_XMMdq_MEMw_IMMb
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Runtime.liftTotal (Effective_Address address_size context mod rm disp8n ip)
-  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size)
+  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size)
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch next_ip0 8)
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset (← Std.Bits.Add_int (n := 64) next_ip0 1)
 
@@ -226,13 +214,13 @@ def Instructions.PINSRW_XMMdq_MEMw_IMMb
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSFXSR)) == 0) then
+  if ((← Runtime.liftTotal (CR4.OSFXSR)) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.EM)) == 1) then
+  if ((← Runtime.liftTotal (CR0.EM)) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   let src2 : Bits src_size ← Runtime.liftTotal (Logical_Mem_Read segment effective_address src_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
@@ -240,10 +228,8 @@ def Instructions.PINSRW_XMMdq_MEMw_IMMb
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
 
-  Runtime.liftTotal (Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
+  Runtime.liftTotal (Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
 
--- VPINSRW_XMMdq_XMMdq_GPR32d_IMMb: VEX.L0.66.0F.WIG C4 /r ib
--- CPUID group: AVX
 def Instructions.VPINSRW_XMMdq_XMMdq_GPR32d_IMMb
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -251,11 +237,11 @@ def Instructions.VPINSRW_XMMdq_XMMdq_GPR32d_IMMb
   let src_size : Int := 32
   let element_size : Int := 16
 
-  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (← concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size)
-  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
+  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size)
+  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch ip 8)
 
-  if (not (context.vex_LL == 0 and context.vex_pp == 1)) then
+  if (not (context.vex_LL == 0b00 and context.vex_pp == 0b01)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -264,23 +250,21 @@ def Instructions.VPINSRW_XMMdq_XMMdq_GPR32d_IMMb
   if ((← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Real_Address_Mode or (← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0) then
+  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   Runtime.liftTotal (Next_IP.assign (← Std.Bits.Add_int (n := 64) ip 1))
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
 
-  Runtime.liftTotal (Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
+  Runtime.liftTotal (Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
 
--- VPINSRW_XMMdq_XMMdq_MEMw_IMMb: VEX.L0.66.0F.WIG C4 /r ib
--- CPUID group: AVX
 def Instructions.VPINSRW_XMMdq_XMMdq_MEMw_IMMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -292,11 +276,11 @@ def Instructions.VPINSRW_XMMdq_XMMdq_MEMw_IMMb
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Runtime.liftTotal (Effective_Address address_size context mod rm disp8n ip)
-  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (← concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size)
+  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size)
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch next_ip0 8)
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset (← Std.Bits.Add_int (n := 64) next_ip0 1)
 
-  if (not (context.vex_LL == 0 and context.vex_pp == 1)) then
+  if (not (context.vex_LL == 0b00 and context.vex_pp == 0b01)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -305,13 +289,13 @@ def Instructions.VPINSRW_XMMdq_XMMdq_MEMw_IMMb
   if ((← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Real_Address_Mode or (← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0) then
+  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   let src2 : Bits src_size ← Runtime.liftTotal (Logical_Mem_Read segment effective_address src_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
@@ -319,10 +303,8 @@ def Instructions.VPINSRW_XMMdq_XMMdq_MEMw_IMMb
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
 
-  Runtime.liftTotal (Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
+  Runtime.liftTotal (Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
 
--- VPINSRW_XMMu16_XMMu16_GPR32u16_IMM8_AVX512: EVEX.L0.66.0F.WIG C4 /r ib
--- CPUID group: AVX512BW_128N or AVX512BW_128N_AVX10
 def Instructions.VPINSRW_XMMu16_XMMu16_GPR32u16_IMM8_AVX512
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -330,11 +312,11 @@ def Instructions.VPINSRW_XMMu16_XMMu16_GPR32u16_IMM8_AVX512
   let src_size : Int := 32
   let element_size : Int := 16
 
-  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (← concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size)
-  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
+  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size)
+  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch ip 8)
 
-  if (not (context.vex_pp == 1 and context.evex_b == 0 and context.evex_aaa == 0)) then
+  if (not (context.vex_pp == 0b01 and context.evex_b == 0b0 and context.evex_aaa == 0b000)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -343,23 +325,21 @@ def Instructions.VPINSRW_XMMu16_XMMu16_GPR32u16_IMM8_AVX512
   if ((← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Real_Address_Mode or (← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0) then
+  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   Runtime.liftTotal (Next_IP.assign (← Std.Bits.Add_int (n := 64) ip 1))
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
 
-  Runtime.liftTotal (Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
+  Runtime.liftTotal (Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
 
--- VPINSRW_XMMu16_XMMu16_MEMu16_IMM8_AVX512: EVEX.L0.66.0F.WIG C4 /r ib
--- CPUID group: AVX512BW_128N or AVX512BW_128N_AVX10
 def Instructions.VPINSRW_XMMu16_XMMu16_MEMu16_IMM8_AVX512
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -371,11 +351,11 @@ def Instructions.VPINSRW_XMMu16_XMMu16_MEMu16_IMM8_AVX512
 
   let disp8n : Int ← Std.Integer.Positive_Divide element_size 8
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Runtime.liftTotal (Effective_Address address_size context mod rm disp8n ip)
-  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (← concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size)
+  let src1 : Bits register_size ← Runtime.liftTotal (Read_XMM (concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size)
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch next_ip0 8)
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset (← Std.Bits.Add_int (n := 64) next_ip0 1)
 
-  if (not (context.vex_pp == 1 and context.evex_b == 0 and context.evex_aaa == 0)) then
+  if (not (context.vex_pp == 0b01 and context.evex_b == 0b0 and context.evex_aaa == 0b000)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -384,13 +364,13 @@ def Instructions.VPINSRW_XMMu16_XMMu16_MEMu16_IMM8_AVX512
   if ((← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Real_Address_Mode or (← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0) then
+  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   let src2 : Bits src_size ← Runtime.liftTotal (Logical_Mem_Read segment effective_address src_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
@@ -398,10 +378,8 @@ def Instructions.VPINSRW_XMMu16_XMMu16_MEMu16_IMM8_AVX512
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
 
-  Runtime.liftTotal (Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
+  Runtime.liftTotal (Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present))
 
--- VPINSRW_YMMu16_YMMu16_GPR32u16_IMM8_AVX512: EVEX.L1.66.0F.WIG C4 /r ib
--- CPUID group: VPINSR_VPEXTR_YMM_ZMM_256
 def Instructions.VPINSRW_YMMu16_YMMu16_GPR32u16_IMM8_AVX512
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -409,11 +387,11 @@ def Instructions.VPINSRW_YMMu16_YMMu16_GPR32u16_IMM8_AVX512
   let src_size : Int := 32
   let element_size : Int := 16
 
-  let src1 : Bits 256 ← Runtime.liftTotal (Read_YMM (← concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv))
-  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
+  let src1 : Bits 256 ← Runtime.liftTotal (Read_YMM (concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv))
+  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch ip 8)
 
-  if (not (context.vex_pp == 1 and context.evex_b == 0 and context.evex_aaa == 0)) then
+  if (not (context.vex_pp == 0b01 and context.evex_b == 0b0 and context.evex_aaa == 0b000)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -422,23 +400,21 @@ def Instructions.VPINSRW_YMMu16_YMMu16_GPR32u16_IMM8_AVX512
   if ((← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Real_Address_Mode or (← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0) then
+  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   Runtime.liftTotal (Next_IP.assign (← Std.Bits.Add_int (n := 64) ip 1))
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
 
-  Runtime.liftTotal (Write_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result)
+  Runtime.liftTotal (Write_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result)
 
--- VPINSRW_YMMu16_YMMu16_MEMu16_IMM8_AVX512: EVEX.L1.66.0F.WIG C4 /r ib
--- CPUID group: VPINSR_VPEXTR_YMM_ZMM_256
 def Instructions.VPINSRW_YMMu16_YMMu16_MEMu16_IMM8_AVX512
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -450,11 +426,11 @@ def Instructions.VPINSRW_YMMu16_YMMu16_MEMu16_IMM8_AVX512
 
   let disp8n : Int ← Std.Integer.Positive_Divide element_size 8
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Runtime.liftTotal (Effective_Address address_size context mod rm disp8n ip)
-  let src1 : Bits 256 ← Runtime.liftTotal (Read_YMM (← concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv))
+  let src1 : Bits 256 ← Runtime.liftTotal (Read_YMM (concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv))
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch next_ip0 8)
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset (← Std.Bits.Add_int (n := 64) next_ip0 1)
 
-  if (not (context.vex_pp == 1 and context.evex_b == 0 and context.evex_aaa == 0)) then
+  if (not (context.vex_pp == 0b01 and context.evex_b == 0b0 and context.evex_aaa == 0b000)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -463,13 +439,13 @@ def Instructions.VPINSRW_YMMu16_YMMu16_MEMu16_IMM8_AVX512
   if ((← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Real_Address_Mode or (← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0) then
+  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   let src2 : Bits src_size ← Runtime.liftTotal (Logical_Mem_Read segment effective_address src_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
@@ -477,10 +453,8 @@ def Instructions.VPINSRW_YMMu16_YMMu16_MEMu16_IMM8_AVX512
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
 
-  Runtime.liftTotal (Write_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result)
+  Runtime.liftTotal (Write_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result)
 
--- VPINSRW_ZMMu16_ZMMu16_GPR32u16_IMM8_AVX512: EVEX.L2.66.0F.WIG C4 /r ib
--- CPUID group: VPINSR_VPEXTR_YMM_ZMM_512
 def Instructions.VPINSRW_ZMMu16_ZMMu16_GPR32u16_IMM8_AVX512
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -488,11 +462,11 @@ def Instructions.VPINSRW_ZMMu16_ZMMu16_GPR32u16_IMM8_AVX512
   let src_size : Int := 32
   let element_size : Int := 16
 
-  let src1 : Bits 512 ← Runtime.liftTotal (Read_ZMM (← concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv))
-  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
+  let src1 : Bits 512 ← Runtime.liftTotal (Read_ZMM (concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv))
+  let src2 : Bits 32 ← Runtime.liftTotal (Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 32)
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch ip 8)
 
-  if (not (context.vex_pp == 1 and context.evex_b == 0 and context.evex_aaa == 0)) then
+  if (not (context.vex_pp == 0b01 and context.evex_b == 0b0 and context.evex_aaa == 0b000)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -501,23 +475,21 @@ def Instructions.VPINSRW_ZMMu16_ZMMu16_GPR32u16_IMM8_AVX512
   if ((← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Real_Address_Mode or (← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0) then
+  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   Runtime.liftTotal (Next_IP.assign (← Std.Bits.Add_int (n := 64) ip 1))
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
 
-  Runtime.liftTotal (Write_ZMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result)
+  Runtime.liftTotal (Write_ZMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result)
 
--- VPINSRW_ZMMu16_ZMMu16_MEMu16_IMM8_AVX512: EVEX.L2.66.0F.WIG C4 /r ib
--- CPUID group: VPINSR_VPEXTR_YMM_ZMM_512
 def Instructions.VPINSRW_ZMMu16_ZMMu16_MEMu16_IMM8_AVX512
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -529,11 +501,11 @@ def Instructions.VPINSRW_ZMMu16_ZMMu16_MEMu16_IMM8_AVX512
 
   let disp8n : Int ← Std.Integer.Positive_Divide element_size 8
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Runtime.liftTotal (Effective_Address address_size context mod rm disp8n ip)
-  let src1 : Bits 512 ← Runtime.liftTotal (Read_ZMM (← concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv))
+  let src1 : Bits 512 ← Runtime.liftTotal (Read_ZMM (concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv))
   let imm : Bits 8 ← Runtime.liftTotal (Mem_Fetch next_ip0 8)
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset (← Std.Bits.Add_int (n := 64) next_ip0 1)
 
-  if (not (context.vex_pp == 1 and context.evex_b == 0 and context.evex_aaa == 0)) then
+  if (not (context.vex_pp == 0b01 and context.evex_b == 0b0 and context.evex_aaa == 0b000)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -542,13 +514,13 @@ def Instructions.VPINSRW_ZMMu16_ZMMu16_MEMu16_IMM8_AVX512
   if ((← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Real_Address_Mode or (← Runtime.liftTotal (Current_Mode)) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0) then
+  if ((← Runtime.liftTotal (CR4.OSXSAVE)) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   let src2 : Bits src_size ← Runtime.liftTotal (Logical_Mem_Read segment effective_address src_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
@@ -556,6 +528,6 @@ def Instructions.VPINSRW_ZMMu16_ZMMu16_MEMu16_IMM8_AVX512
 
   let result : Bits register_size ← Instructions.Operations.PINSR element_size register_size src_size src1 src2 imm
 
-  Runtime.liftTotal (Write_ZMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result)
+  Runtime.liftTotal (Write_ZMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result)
 
 end X86

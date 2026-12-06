@@ -1,5 +1,4 @@
--- Generated from data/instruction/RDMSR.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 24c256b9ba628e3a6e38f24e9d101b6b299c1e1a7f4a03a268668d3a8f8f0e27
+-- Generated from data/instruction/RDMSR.xml; do not edit.
 -- Description: data/sdm/RDMSR.docbook
 -- Reads the contents of a 64-bit model specific register (MSR).
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=RDMSR)
@@ -49,6 +48,7 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.RDMSR_imm
@@ -57,7 +57,7 @@ def Instructions.Operations.RDMSR_imm
   let msr_address : Int := Unsigned imm32
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls1).Use_MSR_Bitmaps == 1) then
+    if ((← VM_Exec_Controls1).Use_MSR_Bitmaps == 0b1) then
       VMX.Check_MSR_Bitmap msr_address true VMX_EXIT_RDMSR_IMM
     else
       VM_Exit VMX_EXIT_RDMSR_IMM
@@ -72,7 +72,7 @@ def Instructions.Operations.RDMSR  : Runtime.SpecM Exception (State σ) Unit := 
   let msr_address : Int := Unsigned (← ECX)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls1).Use_MSR_Bitmaps == 1) then
+    if ((← VM_Exec_Controls1).Use_MSR_Bitmaps == 0b1) then
       VMX.Check_MSR_Bitmap msr_address true VMX_EXIT_MSR_READ
     else
       VM_Exit VMX_EXIT_MSR_READ
@@ -82,17 +82,15 @@ def Instructions.Operations.RDMSR  : Runtime.SpecM Exception (State σ) Unit := 
 
   let result : Bits 64 ← RDMSR_Behavior msr_address
 
-  EAX_write (← result[31:0])
-  EDX_write (← result[63:32])
+  EAX_write result[31:0]
+  EDX_write result[63:32]
 
--- RDMSR_GPR64u64_IMM32: VEX.L0.F2.MAP7.WIG F6 /0 id
--- CPUID group: MSR_IMM
 def Instructions.RDMSR_GPR64u64_IMM32
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let imm32 : Bits 32 ← Mem_Fetch ip 32
 
-  if (not (context.vex_LL == 0 and (← Data_Size_Of_Current_Mode) == 64 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (context.vex_LL == 0b00 and (← Data_Size_Of_Current_Mode) == 64 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -114,9 +112,8 @@ def Instructions.RDMSR_GPR64u64_IMM32
 
   let result : Bits 64 ← Instructions.Operations.RDMSR_imm imm32
 
-  Write_GPR (size := 64) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := 64) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- RDMSR: 0F 32
 def Instructions.RDMSR
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

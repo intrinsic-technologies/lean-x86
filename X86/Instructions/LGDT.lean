@@ -1,5 +1,4 @@
--- Generated from data/instruction/LGDT-LIDT.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 0365aa0e0da3d8c60dc070b54e606cad64b43117590cc5a1bdf3f2dd867f0c73
+-- Generated from data/instruction/LGDT-LIDT.xml; do not edit.
 -- Description: data/sdm/LGDT-LIDT.docbook
 -- Loads the values in the source operand into the global descriptor table register (GDTR) or the
 -- interrupt descriptor table register (IDTR).
@@ -50,6 +49,7 @@ variable
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Max_Linear_Address]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.LGDT
@@ -61,7 +61,7 @@ def Instructions.Operations.LGDT
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   GDTR.setlimit limit
-  GDTR.setbase (← (do if (← In_64Bit_Mode) then pure (← Std.Bits.Zero_Extend (source_size := operand_size) base 64) else pure (← (do if (← Segment_Descriptor.D.partial (← get).CS.descriptor) == 0 and not osz_prefix or (← Segment_Descriptor.D.partial (← get).CS.descriptor) == 1 and osz_prefix then pure (← Std.Bits.Zero_Extend (source_size := 24) (← base[0 +: 24]) 64) else pure (← Std.Bits.Zero_Extend (source_size := operand_size) (← base[0 +: operand_size]) 64)))))
+  GDTR.setbase (← (do if (← In_64Bit_Mode) then pure (← Std.Bits.Zero_Extend (source_size := operand_size) base 64) else pure (← (do if (← Segment_Descriptor.D.partial (← get).CS.descriptor) == 0b0 and not osz_prefix or (← Segment_Descriptor.D.partial (← get).CS.descriptor) == 0b1 and osz_prefix then pure (← Std.Bits.Zero_Extend (source_size := 24) base[0 +: 24] 64) else pure (← Std.Bits.Zero_Extend (source_size := operand_size) base[0 +: operand_size] 64)))))
 
 def Instructions.Operations.LIDT
     (operand_size : Int) (limit : Bits 16) (base : Bits operand_size) (osz_prefix : Bool) :
@@ -72,9 +72,8 @@ def Instructions.Operations.LIDT
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   IDTR.setlimit limit
-  IDTR.setbase (← (do if (← In_64Bit_Mode) then pure (← Std.Bits.Zero_Extend (source_size := operand_size) base 64) else pure (← (do if (← Segment_Descriptor.D.partial (← get).CS.descriptor) == 0 and not osz_prefix or (← Segment_Descriptor.D.partial (← get).CS.descriptor) == 1 and osz_prefix then pure (← Std.Bits.Zero_Extend (source_size := 24) (← base[0 +: 24]) 64) else pure (← Std.Bits.Zero_Extend (source_size := operand_size) (← base[0 +: operand_size]) 64)))))
+  IDTR.setbase (← (do if (← In_64Bit_Mode) then pure (← Std.Bits.Zero_Extend (source_size := operand_size) base 64) else pure (← (do if (← Segment_Descriptor.D.partial (← get).CS.descriptor) == 0b0 and not osz_prefix or (← Segment_Descriptor.D.partial (← get).CS.descriptor) == 0b1 and osz_prefix then pure (← Std.Bits.Zero_Extend (source_size := 24) base[0 +: 24] 64) else pure (← Std.Bits.Zero_Extend (source_size := operand_size) base[0 +: operand_size] 64)))))
 
--- LGDT_MEMs: 0F 01 /2
 def Instructions.LGDT_MEMs
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -94,7 +93,7 @@ def Instructions.LGDT_MEMs
     liftM (Report_Invalid_Opcode)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_GDTR_IDTR
 
   if ((← get).CPL != 0) then
@@ -106,7 +105,6 @@ def Instructions.LGDT_MEMs
 
   Instructions.Operations.LGDT osz_prefix operand_size limit base
 
--- LGDT_MEMs64: 0F 01 /2
 def Instructions.LGDT_MEMs64
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -123,7 +121,7 @@ def Instructions.LGDT_MEMs64
     liftM (Report_Invalid_Opcode)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_GDTR_IDTR
 
   if ((← get).CPL != 0) then
@@ -135,7 +133,6 @@ def Instructions.LGDT_MEMs64
 
   Instructions.Operations.LGDT osz_prefix operand_size limit base
 
--- LIDT_MEMs: 0F 01 /3
 def Instructions.LIDT_MEMs
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -155,7 +152,7 @@ def Instructions.LIDT_MEMs
     liftM (Report_Invalid_Opcode)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_GDTR_IDTR
 
   if ((← get).CPL != 0) then
@@ -167,7 +164,6 @@ def Instructions.LIDT_MEMs
 
   Instructions.Operations.LIDT operand_size limit base osz_prefix
 
--- LIDT_MEMs64: 0F 01 /3
 def Instructions.LIDT_MEMs64
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -184,7 +180,7 @@ def Instructions.LIDT_MEMs64
     liftM (Report_Invalid_Opcode)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_GDTR_IDTR
 
   if ((← get).CPL != 0) then

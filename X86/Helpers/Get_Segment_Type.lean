@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Get_Segment_Type; do not edit.
--- Source SHA256: 888369811b7101f77e4f1212ae7b6d1f2770a3365e13de67c26eed2f293f629f
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Get_Segment_Type)
 import X86.Runtime
 import X86.Helpers.Is_Conforming_Code_Segment

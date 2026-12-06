@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Null_Segment; do not edit.
--- Source SHA256: 677b74182c29659f70ae5737722712251c7dd75de14d1cf69e8ca40c8498d93d
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Null_Segment)
 import X86.Runtime
 import X86.Helpers.Segment

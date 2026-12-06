@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Write_GPR; do not edit.
--- Source SHA256: bdaacf1de15f8ffa11d62e2dfbc23aa4a549f41aa5c595efdbb04f253cc0554c
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Write_GPR)
 import X86.Runtime
 import X86.Helpers.In_64Bit_Mode
@@ -18,17 +17,19 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+
 def Write_GPR {size : Int}
     (rrrrr : Bits 5) (value : Bits size) :
     Runtime.SpecM Exception (State σ) Unit := do
   Runtime.assert (0 ≤ size)
 
-  -- upper regs not accessible outside of 64-bit mode
   let index : Bits 5 ← do
     if (← In_64Bit_Mode) then
       pure rrrrr
     else
-      concatBits (leftSize := 2) (rightSize := 3) (0 : Bits 2) (← rrrrr[2:0])
+      pure (concatBits (leftSize := 2) (rightSize := 3) (0b00 : Bits 2) rrrrr[2:0])
 
   match Unsigned index with
   | 0b00000 => do

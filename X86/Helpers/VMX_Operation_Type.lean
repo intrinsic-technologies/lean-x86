@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: VMX_Operation_Type; do not edit.
--- Source SHA256: 1b1a96c268fb92d25ba6880edd634f6e18d0c232e76f655f8087a99684bca3e6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=VMX_Operation_Type)
 import X86.Runtime
 

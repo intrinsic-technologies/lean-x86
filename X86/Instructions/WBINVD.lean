@@ -1,5 +1,4 @@
--- Generated from data/instruction/WBINVD.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 4be336249ae854fe436cde69d9c5d2eaae57371600f9ee802ef59eb56930b70d
+-- Generated from data/instruction/WBINVD.xml; do not edit.
 -- Description: data/sdm/WBINVD.docbook
 -- Writes back all modified cache lines in the processor’s internal cache to main memory and
 -- invalidates (flushes) the internal caches.
@@ -34,7 +33,6 @@ variable
 def Instructions.Operations.WBINVD  : Runtime.SpecM Exception (State σ) Unit := do
   Cache.Writeback true
 
--- WBINVD_1: 0F 09
 def Instructions.WBINVD_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -42,7 +40,7 @@ def Instructions.WBINVD_1
     liftM (Report_Invalid_Opcode)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).WBINVD_Exiting == 1) then
+    if ((← VM_Exec_Controls2).WBINVD_Exiting == 0b1) then
       VM_Exit VMX_EXIT_WBINVD
 
   if ((← get).CPL != 0) then

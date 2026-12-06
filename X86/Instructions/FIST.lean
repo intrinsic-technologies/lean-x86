@@ -1,5 +1,4 @@
--- Generated from data/instruction/FIST-FISTP.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 2345fd8cadc7ee14276697c1980585da5de4a65011d01911c2d8f77da90140df
+-- Generated from data/instruction/FIST-FISTP.xml; do not edit.
 -- Description: data/sdm/FIST-FISTP.docbook
 -- The FIST instruction converts the value in the ST(0) register to a signed integer and stores the
 -- result in the destination operand.
@@ -52,6 +51,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.FIST
@@ -64,26 +64,23 @@ def Instructions.Operations.FIST
   let mut exceptions : FP_Exception_Flags_Type ← Std.Bits.Zero 6
 
   if (← FP87.Is_STi_Empty 0) then
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
-    status := FP87_Status_Type.setSF status (1 : Runtime.Bit)
-    status := FP87_Status_Type.setC1 status (0 : Runtime.Bit)
-    result := Runtime.InitializedBits.ofValue (BitVec.cast (by omega) (← concatBits (leftSize := 1) (rightSize := (result_size - (1 : Int))) (1 : Runtime.Bit) (← Std.Bits.Zero (result_size - 1))) : Bits result_size)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
+    status := FP87_Status_Type.setSF status (0b1 : Runtime.Bit)
+    status := FP87_Status_Type.setC1 status (0b0 : Runtime.Bit)
+    result := Runtime.InitializedBits.ofValue (BitVec.cast (by omega) (concatBits (leftSize := 1) (rightSize := (result_size - (1 : Int))) (0b1 : Runtime.Bit) (← Std.Bits.Zero (result_size - 1))) : Bits result_size)
   else
     let (result_1, rounded_up, exceptions_1) ← FP87.Convert_To_Integer src (← FP87_Control.RC) result_size true
     result := Runtime.InitializedBits.ofValue result_1
     exceptions := exceptions_1
-    exceptions := FP_Exception_Flags_Type.setDE exceptions (0 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setDE exceptions (0b0 : Runtime.Bit)
     status := FP87_Status_Type.setC1 status (← Bit rounded_up)
 
   status := FP87_Status_Type.setException_Flags status ((BitVec.cast (by omega) (FP87_Status_Type.Exception_Flags status) : Bits 6) or exceptions)
 
   let write_result : Bool := not (← FP87.Is_Unmasked_Pre_Computation_Exception exceptions)
 
-  -- NOTE: FP87::Process_Exceptions is NOT called here. The wrapper code must call it
-  -- after successfully writing the result to memory, to preserve status on faults.
   return ((← Runtime.InitializedBits.read result), write_result, status)
 
--- FIST_MEMmem16int_ST0: DF /2
 def Instructions.FIST_MEMmem16int_ST0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -117,9 +114,8 @@ def Instructions.FIST_MEMmem16int_ST0
   FP87_Status.setC1 (FP87_Status_Type.C1 status)
   FP87_Status.setC2 (← UNSPECIFIED (size := 1))
   FP87_Status.setC3 (← UNSPECIFIED (size := 1))
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
 
--- FISTP_MEMmem16int_ST0: DF /3
 def Instructions.FISTP_MEMmem16int_ST0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -154,9 +150,8 @@ def Instructions.FISTP_MEMmem16int_ST0
   FP87_Status.setC1 (FP87_Status_Type.C1 status)
   FP87_Status.setC2 (← UNSPECIFIED (size := 1))
   FP87_Status.setC3 (← UNSPECIFIED (size := 1))
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
 
--- FIST_MEMmem32int_ST0: DB /2
 def Instructions.FIST_MEMmem32int_ST0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -190,9 +185,8 @@ def Instructions.FIST_MEMmem32int_ST0
   FP87_Status.setC1 (FP87_Status_Type.C1 status)
   FP87_Status.setC2 (← UNSPECIFIED (size := 1))
   FP87_Status.setC3 (← UNSPECIFIED (size := 1))
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
 
--- FISTP_MEMmem32int_ST0: DB /3
 def Instructions.FISTP_MEMmem32int_ST0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -227,9 +221,8 @@ def Instructions.FISTP_MEMmem32int_ST0
   FP87_Status.setC1 (FP87_Status_Type.C1 status)
   FP87_Status.setC2 (← UNSPECIFIED (size := 1))
   FP87_Status.setC3 (← UNSPECIFIED (size := 1))
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
 
--- FISTP_MEMm64int_ST0: DF /7
 def Instructions.FISTP_MEMm64int_ST0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -264,6 +257,6 @@ def Instructions.FISTP_MEMm64int_ST0
   FP87_Status.setC1 (FP87_Status_Type.C1 status)
   FP87_Status.setC2 (← UNSPECIFIED (size := 1))
   FP87_Status.setC3 (← UNSPECIFIED (size := 1))
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) true segment effective_address
 
 end X86

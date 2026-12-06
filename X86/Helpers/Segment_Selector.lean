@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Segment_Selector; do not edit.
--- Source SHA256: b9180e5367b08c20e5c6dacbc17da4dcfbe6ad08d61dfdcbe9d6bd5afbabebc9
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Segment_Selector)
 import X86.Runtime
 
@@ -22,7 +21,7 @@ def Segment_Selector.RPL.partial {exception : Type} {m : Type → Type} [Monad m
   return (← bits.readSlice 0 2)
 
 def Segment_Selector.setRPL.partial {exception : Type} {m : Type → Type} [Monad m] [MonadExcept (Runtime.Error exception) m] (bits : Runtime.InitializedBits 16) (value : Bits 2) : m (Runtime.InitializedBits 16) := do
-  bits.writeSlice 0 2 (BitVec.extractLsb' 0 2 value)
+  return bits.writeSlice 0 2 (BitVec.extractLsb' 0 2 value)
 
 def Segment_Selector.TI (bits : Segment_Selector) : Runtime.Bit :=
   BitVec.extractLsb' 2 1 bits

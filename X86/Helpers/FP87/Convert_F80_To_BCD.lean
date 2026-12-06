@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Convert_F80_To_BCD; do not edit.
--- Source SHA256: 089b1c598aa5a2533eaef6e189d212bd72178b17d459f2977ae7454ff6b5765f
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3AConvert_F80_To_BCD)
 import X86.Runtime
 import X86.Helpers.Emulate_FBLD
@@ -34,7 +33,7 @@ def FP87.Convert_F80_To_BCD
 
   match x_class with
   | FP87_Class_Type.FP87_Class_Unsupported | FP87_Class_Type.FP87_Class_QNaN | FP87_Class_Type.FP87_Class_SNaN | FP87_Class_Type.FP87_Class_Infinity => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.QNaN_Indefinite)
 
   | FP87_Class_Type.FP87_Class_Zero => do

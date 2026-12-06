@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Page_Fault; do not edit.
--- Source SHA256: babf7d60a5d948bc6aa2963a90c96be601a266c382f63ea57949a9c0e745a5e8
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Page_Fault)
 import X86.Runtime
 import X86.Helpers.Exception_Vector_Numbers

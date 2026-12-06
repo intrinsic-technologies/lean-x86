@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Report_Divide_Error; do not edit.
--- Source SHA256: 29817d97fa28a2a66f726161a9cd0e311e4dd8a4449e120b3a807cd97772cd76
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Report_Divide_Error)
 import X86.Runtime
 import X86.Helpers.Exception_Info
@@ -16,7 +15,6 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- This procedure never returns normally; its result type is unrestricted.
 def Report_Divide_Error {α : Type} : Result α := do
   throw (.raised (↑({
     vector := DE_Exception,

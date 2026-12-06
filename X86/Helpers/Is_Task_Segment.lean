@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Task_Segment; do not edit.
--- Source SHA256: ce416d8a4832781af12839644aa53796a1695b9d89744919cf5c384e8cb14127
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Task_Segment)
 import X86.Runtime
 import X86.Helpers.Get_Segment_Type

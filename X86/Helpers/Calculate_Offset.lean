@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Calculate_Offset; do not edit.
--- Source SHA256: a076dac7b1eb6c343b8a3098ccbf76243ea2bffbc28ee1aaa41ba9c469587bef
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Calculate_Offset)
 import X86.Runtime
 import X86.Helpers.Std.Bits.Add_int
@@ -20,6 +19,6 @@ def Calculate_Offset
     Except (Runtime.Error Empty) (Bits 64) := do
   Runtime.assert ((address_size == (16 : Int)) || (address_size == (32 : Int)) || (address_size == (64 : Int)))
   let ea : Bits 64 ← Std.Bits.Add_int (n := 64) value offset
-  return (← Std.Bits.Zero_Extend (source_size := address_size) (← ea[0 +: address_size]) 64)
+  return (← Std.Bits.Zero_Extend (source_size := address_size) ea[0 +: address_size] 64)
 
 end X86.Helpers

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: CET::Check_Return_RIP; do not edit.
--- Source SHA256: 0439f7dfdb33659b64b1078c7998fd012728d8e7636ac827e6616884a82a86f5
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=CET%3A%3ACheck_Return_RIP)
 import X86.Runtime
 import X86.Helpers.CET.Shadow_Stack_Pop
@@ -28,7 +27,7 @@ def CET.Check_Return_RIP
   match operand_size with
   | 16 | 32 => do
     let (temp_ss_eip, new_ssp) ← CET.Shadow_Stack_Pop (← get).SSP 32
-    if (temp_ss_eip != (← new_rip[0 +: 32])) then
+    if (temp_ss_eip != new_rip[0 +: 32]) then
       Report_Control_Protection_Exception CP_Error_Code.NEAR_RET
     return new_ssp
   | 64 => do

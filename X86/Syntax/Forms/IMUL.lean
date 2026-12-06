@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/IMUL.xml; do not edit.
+-- Generated from data/instruction/IMUL.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,25 +6,15 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.IMUL where
-  -- IMUL_GPR8: REG0=GPR8_B():r REG1=XED_REG_AL:r:SUPP REG2=XED_REG_AX:w:SUPP
   | IMUL_GPR8 (reg0 : Registers.GPR8)
-  -- IMUL_GPRv: REG0=GPRv_B():r REG1=OrAX():rw:SUPP REG2=OrDX():w:SUPP
   | IMUL_GPRv (reg0 : Registers.GPRv)
-  -- IMUL_GPRv_GPRv: REG0=GPRv_R():rw REG1=GPRv_B():r
   | IMUL_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- IMUL_GPRv_GPRv_IMMb: REG0=GPRv_R():w REG1=GPRv_B():r IMM0:r:b:i8
   | IMUL_GPRv_GPRv_IMMb (reg0 : Registers.GPRv) (reg1 : Registers.GPRv) (imm0 : Immediate)
-  -- IMUL_GPRv_GPRv_IMMz: REG0=GPRv_R():w REG1=GPRv_B():r IMM0:r:z
   | IMUL_GPRv_GPRv_IMMz (reg0 : Registers.GPRv) (reg1 : Registers.GPRv) (imm0 : Immediate)
-  -- IMUL_GPRv_MEMv: REG0=GPRv_R():rw MEM0:r:v
   | IMUL_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- IMUL_GPRv_MEMv_IMMb: REG0=GPRv_R():w MEM0:r:v IMM0:r:b:i8
   | IMUL_GPRv_MEMv_IMMb (reg0 : Registers.GPRv) (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- IMUL_GPRv_MEMv_IMMz: REG0=GPRv_R():w MEM0:r:v IMM0:r:z
   | IMUL_GPRv_MEMv_IMMz (reg0 : Registers.GPRv) (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- IMUL_MEMb: MEM0:r:b REG0=XED_REG_AL:r:SUPP REG1=XED_REG_AX:w:SUPP
   | IMUL_MEMb (mem0 : MemoryOperand)
-  -- IMUL_MEMv: MEM0:r:v REG0=OrAX():rw:SUPP REG1=OrDX():w:SUPP
   | IMUL_MEMv (mem0 : MemoryOperand)
   deriving Repr, BEq, Inhabited
 

@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/PEXTRW.xml; do not edit.
+-- Generated from data/instruction/PEXTRW.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,9 +6,7 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.PEXTRW where
-  -- PEXTRW_GPR32_MMXq_IMMb: REG0=GPR32_R():w REG1=MMX_B():r:q:u16 IMM0:r:b
   | PEXTRW_GPR32_MMXq_IMMb (reg0 : Registers.GPR32) (reg1 : Registers.MMX) (imm0 : Immediate)
-  -- PEXTRW_GPR32_XMMdq_IMMb: REG0=GPR32_R():w REG1=XMM_B():r:dq IMM0:r:b
   | PEXTRW_GPR32_XMMdq_IMMb (reg0 : Registers.GPR32) (reg1 : Registers.XMM) (imm0 : Immediate)
   deriving Repr, BEq, Inhabited
 

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Valid_Code_Segment; do not edit.
--- Source SHA256: 70d55349e9c393eb28f7302bf3ae7055d042e4072c0249a036969382ccc632b2
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Valid_Code_Segment)
 import X86.Runtime
 import X86.Helpers.Is_Conforming_Code_Segment

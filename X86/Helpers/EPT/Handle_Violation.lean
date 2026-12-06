@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: EPT::Handle_Violation; do not edit.
--- Source SHA256: 656c7c572346b010af16540fe0002b36f709140c5e285283867e84391a2053c9
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=EPT%3A%3AHandle_Violation)
 import X86.Runtime
 import X86.Helpers.EPT.Is_Convertible_Violation

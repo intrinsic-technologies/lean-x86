@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Level_5_Or_4_Paging_PDPTE_1GB_page_Type; do not edit.
--- Source SHA256: 0dc2940c003e8af63655d085bff1875cc67510797e56f3a23b8bb9636c4d8224
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Level_5_Or_4_Paging_PDPTE_1GB_page_Type)
 import X86.Runtime
 

@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/JMP.xml; do not edit.
+-- Generated from data/instruction/JMP.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,15 +6,10 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.JMP where
-  -- JMP_FAR_MEMp2: MEM0:r:p2 REG0=rIP():w:SUPP
   | JMP_FAR_MEMp2 (mem0 : MemoryOperand)
-  -- JMP_GPRv: REG0=GPRv_B():r REG1=rIP():w:SUPP
   | JMP_GPRv (reg0 : Registers.GPRv)
-  -- JMP_MEMv: MEM0:r:v REG0=rIP():w:SUPP
   | JMP_MEMv (mem0 : MemoryOperand)
-  -- JMP_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JMP_RELBRb (relbr : RelativeOperand)
-  -- JMP_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JMP_RELBRd (relbr : RelativeOperand)
   deriving Repr, BEq, Inhabited
 

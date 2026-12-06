@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/MOVHLPS.xml; do not edit.
+-- Generated from data/instruction/MOVHLPS.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,7 +6,6 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.MOVHLPS where
-  -- MOVHLPS_XMMq_XMMq: REG0=XMM_R():rw:q:f32 REG1=XMM_B():r:q:f32
   | MOVHLPS_XMMq_XMMq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
   deriving Repr, BEq, Inhabited
 

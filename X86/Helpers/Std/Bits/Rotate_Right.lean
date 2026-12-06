@@ -1,6 +1,4 @@
--- Generated from isa-tools/stdlib/stdlib.isa: reachable source declarations; do not edit.
--- Source SHA256: 0a5eaa4ad395e036ff2534296db4c093375e5e2398f543308cf7600074074cc4
--- [isa-tools standard library](https://github.com/IntelLabs/isa-tools/blob/16260979137c38339743a04b7fd5d9f0fa8a6ee5/stdlib.isa)
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Std.Integer.Positive_Remainder
 import X86.State
@@ -20,6 +18,6 @@ def Std.Bits.Rotate_Right {size : Int}
   Runtime.assert (0 ≤ size)
 
   let distance : Int ← Std.Integer.Positive_Remainder amount size
-  return (← (do Runtime.assert (decide (distance + size ≤ size + size)); Runtime.assert (decide (0 ≤ distance)); pure (← Runtime.CheckedSlice.read (← concatBits (leftSize := size) (rightSize := size) x x) distance size)))
+  return (← (do Runtime.assert (distance + size ≤ size + size); Runtime.assert (0 ≤ distance); pure (← require (concatBits (leftSize := size) (rightSize := size) x x)[distance +: size])))
 
 end X86.Helpers

@@ -1,6 +1,4 @@
--- Generated from isa-tools/stdlib/stdlib.isa: reachable source declarations; do not edit.
--- Source SHA256: 963a7b5aa469fafe66a908902eb5f8bfe4d33a30deb5da89167eb13273a1fab2
--- [isa-tools standard library](https://github.com/IntelLabs/isa-tools/blob/16260979137c38339743a04b7fd5d9f0fa8a6ee5/stdlib.isa)
+-- Generated; do not edit.
 import X86.Runtime
 import X86.State
 

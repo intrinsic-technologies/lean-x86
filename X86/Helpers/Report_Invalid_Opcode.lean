@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Report_Invalid_Opcode; do not edit.
--- Source SHA256: cbd60431c99803cf2f061e70d63615d9cb1cd788a9faa73aef138fe6a30e6716
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Report_Invalid_Opcode)
 import X86.Runtime
 import X86.Helpers.Exception_Info
@@ -16,7 +15,6 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- This procedure never returns normally; its result type is unrestricted.
 def Report_Invalid_Opcode {α : Type} : Result α := do
   throw (.raised (↑({
     vector := UD_Exception,

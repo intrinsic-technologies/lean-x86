@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_Write_Permission; do not edit.
--- Source SHA256: 5c09fc8abc5010d6022c36c6f24a938c2ed449a53addbdadbca85cd6c76da8cd
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_Write_Permission)
 import X86.Runtime
 import X86.Helpers.Current_Mode
@@ -24,13 +23,15 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+
 def Check_Write_Permission (segment : Segment) : Runtime.SpecM Exception (State σ) Unit := do
   if (not (← In_64Bit_Mode)) then
-    -- code segments are writable in Real mode
     if ((← Is_Code_Segment segment) and (← Current_Mode) != Execution_Mode.Real_Address_Mode) then
       liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
     else
-      if ((← Is_Data_Segment segment) and (← Segment_Descriptor.R.partial segment.descriptor) == 0) then
+      if ((← Is_Data_Segment segment) and (← Segment_Descriptor.R.partial segment.descriptor) == 0b0) then
         liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
 end X86.Helpers

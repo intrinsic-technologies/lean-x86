@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Vectored_Event_Type; do not edit.
--- Source SHA256: e55850fe6fa04091ae14646fcfc39102be4926fac48ca306315df540b83ad660
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Vectored_Event_Type)
 import X86.Runtime
 

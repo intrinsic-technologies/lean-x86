@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Store_Segment_Descriptor; do not edit.
--- Source SHA256: 88f70633abf65327f60918963217140c34c033e615a9f843d578515b36e887ef
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Store_Segment_Descriptor)
 import X86.Runtime
 import X86.Helpers.Calculate_And_Check_Descriptor_Linear_Address
@@ -22,6 +21,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Physical_Mem_Write.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Store_Segment_Descriptor
     (segment : Segment) (is_task_switch : Bool) :

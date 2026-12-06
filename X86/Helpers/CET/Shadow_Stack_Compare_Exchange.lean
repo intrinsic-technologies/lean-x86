@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: CET::Shadow_Stack_Compare_Exchange; do not edit.
--- Source SHA256: 6e4c7a2d76f01940853c6bb686a7aa9ef6376f79ab966b1e0594b2489aa0e826
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=CET%3A%3AShadow_Stack_Compare_Exchange)
 import X86.Runtime
 import X86.Helpers.CET.Shadow_Stack_Read

@@ -31,6 +31,8 @@ def expected(library):
         rf"\S+/{re.escape(library)}/TrustPlanted\.lean applies a local @\[csimp\], which the environment does not record",
         rf"compiled code of {P}unsafeImpl is not checked against its definition: unsafe",
         rf"compiled code of {P}implementedBy is not checked against its definition: implemented by {P}unsafeImpl",
+        rf"compiled code of {P}Swapped\.ctorIdx\._impl is not checked against its definition: unsafe",
+        rf"compiled code of {P}Swapped\.ctorIdx is not checked against its definition: implemented by {P}Swapped\.ctorIdx\._impl",
         rf"compiled code of {P}externFn is not checked against its definition: extern",
         rf"compiled code of {P}opaqueFn is not checked against its definition: opaque or partial",
         rf"compiled code of {P}partialFn is not checked against its definition: opaque or partial",

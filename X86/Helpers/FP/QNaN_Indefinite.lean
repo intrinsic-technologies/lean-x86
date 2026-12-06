@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::QNaN_Indefinite; do not edit.
--- Source SHA256: 43b6d55a6e4a1750f31514fd47a233af56fa3d44f12d82008cda8adf93900f2e
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3AQNaN_Indefinite)
 import X86.Runtime
 import X86.Helpers.FP.QNaN

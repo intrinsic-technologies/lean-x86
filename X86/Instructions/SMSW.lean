@@ -1,5 +1,4 @@
--- Generated from data/instruction/SMSW.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 9b5692b1d0c9c2175a58932037f7d6d3c1ba4233dbfbf59a5ec4ab9525b47a1c
+-- Generated from data/instruction/SMSW.xml; do not edit.
 -- Description: data/sdm/SMSW.docbook
 -- Stores the machine status word (bits 0 through 15 of control register CR0) into the destination
 -- operand.
@@ -40,6 +39,7 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.SMSW
@@ -57,10 +57,9 @@ def Instructions.Operations.SMSW
       let cr0 : Bits 64 := (← get).CR0
       pure cr0
 
-  let result : Bits operand_size ← cr0[0 +: operand_size]
+  let result : Bits operand_size := cr0[0 +: operand_size]
   return result
 
--- SMSW_GPRv: 0F 01 /4
 def Instructions.SMSW_GPRv
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -69,16 +68,15 @@ def Instructions.SMSW_GPRv
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.UMIP) == 1 and (← get).CPL != 0) then
+  if ((← CR4.UMIP) == 0b1 and (← get).CPL != 0) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits operand_size ← Instructions.Operations.SMSW operand_size
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SMSW_MEMw: 0F 01 /4
 def Instructions.SMSW_MEMw
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -93,7 +91,7 @@ def Instructions.SMSW_MEMw
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.UMIP) == 1 and (← get).CPL != 0) then
+  if ((← CR4.UMIP) == 0b1 and (← get).CPL != 0) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   modify ({ · with Next_IP := next_ip0 })

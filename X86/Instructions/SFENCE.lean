@@ -1,5 +1,4 @@
--- Generated from data/instruction/SFENCE.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 73fbea4bae3b78efa51a049275d635efca69ea056c8d2e660d88b71e8f7ff272
+-- Generated from data/instruction/SFENCE.xml; do not edit.
 -- Description: data/sdm/SFENCE.docbook
 -- Orders processor execution relative to all memory stores prior to the SFENCE instruction.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=SFENCE)
@@ -26,8 +25,6 @@ variable
 def Instructions.Operations.SFENCE  : Runtime.SpecM Exception (State σ) Unit := do
   Memory_Store_Fence
 
--- SFENCE: NP 0F AE /7
--- CPUID group: SSE
 def Instructions.SFENCE
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

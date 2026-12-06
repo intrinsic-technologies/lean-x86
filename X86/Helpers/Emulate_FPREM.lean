@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: e56cc63f8c7e15594b14796d664ee0e1fb574b33ed916209c97671f77d964b1d
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.F80_Type
 import X86.Helpers.FP87.Classify
@@ -28,12 +27,10 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Select_FP87_Remainder_Reduction.Binding (σ : Type) where
   call (x y : F80_Type) (nearest : Bool) :
     ReaderT (State σ) (Except (Runtime.Error Empty)) (Bits 5)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Select_FP87_Remainder_Reduction.Binding
 
 variable {σ : Type}
@@ -45,8 +42,6 @@ variable
 -- FPREM/FPREM1 operation descriptions in Intel SDM Vol. 2.
 -- SDM 325462-093 Vol. 1 Sections 4.9.1.5 and 8.5.5 specify exact-tiny
 -- unmasked underflow and the register-result exponent adjustment.
--- FP87::Remainder owns special values and denormal-input flags.
--- The result is exact; RC and PC do not affect remainder calculation.
 
 def Select_FP87_Remainder_Reduction
     (x y : F80_Type) (nearest : Bool) :
@@ -62,8 +57,7 @@ def Emulate_FP87_Remainder
   Runtime.assert (← (do
     let __check149 : FP87_Class_Type ← FP87.Classify y
     pure ((__check149 == FP87_Class_Type.FP87_Class_Normal) || (__check149 == FP87_Class_Type.FP87_Class_Denormal))))
-  let one : F80_Type ← FP87.One 0
-  -- Keep the call's effects and prove the returned value.
+  let one : F80_Type ← FP87.One 0b0
   let ⟨width, width_result⟩ ← liftM (Runtime.remember (Std.Bits.Length (size := 64) (F80_Type.Mantissa one) : Except (Runtime.Error Exception) Int))
   have width_value : width = (64 : Int) := by
     simp_all [Std.Bits.Length, Runtime.assert, pure, Pure.pure, Except.pure, bind, Bind.bind, Except.bind]
@@ -91,36 +85,34 @@ def Emulate_FP87_Remainder
   let right : Int := Unsigned (F80_Type.Mantissa y) * quotient * (← (2 : Int) ** (y_exp + shift - exponent))
   let negative : Bool := decide (left < right)
   let magnitude : Int := if negative then right - left else left - right
-  let sign : Runtime.Bit := F80_Type.Sign x xor (if negative then 1 else 0)
+  let sign : Runtime.Bit := F80_Type.Sign x xor (if negative then 0b1 else 0b0)
   let mut result : F80_Type ← FP87.Zero sign
   let mut exceptions : FP_Exception_Flags_Type ← Std.Bits.Zero 6
   if (magnitude != 0) then
-    -- The exact remainder fits in the original 64-bit precision.
-    Runtime.assert (decide (magnitude < (← (2 : Int) ** width)))
-    let bits : Bits 64 := (BitVec.cast (by omega) (← magnitude[0 +: width]) : Bits 64)
+    Runtime.assert (magnitude < (← (2 : Int) ** width))
+    let bits : Bits 64 := (BitVec.cast (by omega) (← require magnitude[0 +: width]) : Bits 64)
     let leading : Int := width - 1 - (← Std.Bits.Count_Leading_Zero_Bits (size := 64) bits)
     let unbiased : Int := exponent + leading
     if (decide (unbiased ≥ 1 - bias)) then
       let encoded_exponent : Int := unbiased + bias
       let mantissa : Int := magnitude * (← (2 : Int) ** (width - 1 - leading))
-      result := (BitVec.cast (by omega) (← concatBits (leftSize := 16) (rightSize := width) (← concatBits (leftSize := 1) (rightSize := 15) sign (← encoded_exponent[0 +: 15])) (← mantissa[0 +: width])) : Bits 80)
+      result := (BitVec.cast (by omega) (concatBits (leftSize := 16) (rightSize := width) (concatBits (leftSize := 1) (rightSize := 15) sign encoded_exponent[0 +: 15]) (← require mantissa[0 +: width])) : Bits 80)
     else
-      if ((← FP87_Control.UM) == 0) then
+      if ((← FP87_Control.UM) == 0b0) then
         let encoded_exponent : Int := unbiased + bias + 24576
         let mantissa : Int := magnitude * (← (2 : Int) ** (width - 1 - leading))
-        result := (BitVec.cast (by omega) (← concatBits (leftSize := 16) (rightSize := width) (← concatBits (leftSize := 1) (rightSize := 15) sign (← encoded_exponent[0 +: 15])) (← mantissa[0 +: width])) : Bits 80)
-        exceptions := FP_Exception_Flags_Type.setUE exceptions (1 : Runtime.Bit)
+        result := (BitVec.cast (by omega) (concatBits (leftSize := 16) (rightSize := width) (concatBits (leftSize := 1) (rightSize := 15) sign encoded_exponent[0 +: 15]) (← require mantissa[0 +: width])) : Bits 80)
+        exceptions := FP_Exception_Flags_Type.setUE exceptions (0b1 : Runtime.Bit)
       else
         let mantissa : Int := magnitude * (← (2 : Int) ** (exponent - (1 - bias - (width - 1))))
-        result := (BitVec.cast (by omega) (← concatBits (leftSize := 16) (rightSize := width) (← concatBits (leftSize := 1) (rightSize := 15) sign (← Std.Bits.Zero 15)) (← mantissa[0 +: width])) : Bits 80)
+        result := (BitVec.cast (by omega) (concatBits (leftSize := 16) (rightSize := width) (concatBits (leftSize := 1) (rightSize := 15) sign (← Std.Bits.Zero 15)) (← require mantissa[0 +: width])) : Bits 80)
   let conditions : Bits 4 ← do
     if incomplete then
-      -- Only C2 is defined after an incomplete step.
-      let conditions : Bits 4 ← concatBits (leftSize := 2) (rightSize := 2) (← concatBits (leftSize := 1) (rightSize := 1) (← UNSPECIFIED (size := 1)) (1 : Runtime.Bit)) (← UNSPECIFIED (size := 2))
+      let conditions : Bits 4 := concatBits (leftSize := 2) (rightSize := 2) (concatBits (leftSize := 1) (rightSize := 1) (← UNSPECIFIED (size := 1)) (0b1 : Runtime.Bit)) (← UNSPECIFIED (size := 2))
       pure conditions
     else
-      let low : Bits 3 ← quotient[0 +: 3]
-      let conditions : Bits 4 ← concatBits (leftSize := 3) (rightSize := 1) (← concatBits (leftSize := 2) (rightSize := 1) (← concatBits (leftSize := 1) (rightSize := 1) (← low[1 +: 1]) (0 : Runtime.Bit)) (← low[0 +: 1])) (← low[2 +: 1])
+      let low : Bits 3 := quotient[0 +: 3]
+      let conditions : Bits 4 := concatBits (leftSize := 3) (rightSize := 1) (concatBits (leftSize := 2) (rightSize := 1) (concatBits (leftSize := 1) (rightSize := 1) low[1 +: 1] (0b0 : Runtime.Bit)) low[0 +: 1]) low[2 +: 1]
       pure conditions
   return (result, conditions, exceptions)
 

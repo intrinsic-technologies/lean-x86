@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 33e8410dcfb6a0e2b69d830f572ad55cffb05e2f3cc5bde8a469061cc09eb4a6
+-- Generated from data/instruction/CPUID.xml, with a local correction; do not edit.
 -- The ID flag (bit 21) in the EFLAGS register indicates support for the CPUID instruction.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=CPUID)
 import X86.Runtime
@@ -36,22 +35,19 @@ variable
 
 def Instructions.Operations.CPUID  : Runtime.SpecM Exception (State σ) Unit := do
 
-  if ((← get).PLATFORM_INFO.CPUID_FAULTING_EN == 1 and (← get).FEATURE_ENABLES.CPUID_GP_ON_CPL_GT_0 == 1 and (← get).CPL != 0 and not (← get).«SMM::In_SMM») then
+  if ((← get).PLATFORM_INFO.CPUID_FAULTING_EN == 0b1 and (← get).FEATURE_ENABLES.CPUID_GP_ON_CPL_GT_0 == 0b1 and (← get).CPL != 0 and not (← get).«SMM::In_SMM») then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   let mut eax_in : Bits 32 ← EAX
 
-  if ((← get).IA32_MISC_ENABLE.LIMIT_CPUID_MAXVAL == 1 and (← Runtime.CheckedSlice.read (← EAX) 31 1) == 0 and decide (Unsigned (← EAX) > 2)) then
-    -- any basic leaf above 0x2 is not visible, return the value of leaf 0x2
-    eax_in := 2
+  if ((← get).IA32_MISC_ENABLE.LIMIT_CPUID_MAXVAL == 0b1 and Runtime.BitSlice.get (← EAX) 31 1 == 0b0 and decide (Unsigned (← EAX) > 2)) then
+    eax_in := 0x00000002
 
   let mut (eax, ebx, ecx, edx) ← Runtime.liftNoSourceException (Get_CPUID_Value eax_in (← ECX))
 
-  if ((← get).IA32_MISC_ENABLE.LIMIT_CPUID_MAXVAL == 1 and eax_in == 0 and decide (Unsigned eax > 2)) then
-    -- CPUID.00H: keep the visible maximum capped when the legacy limit is enabled.
-    eax := 2
+  if ((← get).IA32_MISC_ENABLE.LIMIT_CPUID_MAXVAL == 0b1 and eax_in == 0x00000000 and decide (Unsigned eax > 2)) then
+    eax := 0x00000002
 
-  -- Get_CPUID_Value supplies leaf 0xD results from processor inputs and XCR0/XSS.
   -- Local completion: SDM Vol. 1 section 13.2, Vol. 2 CPUID.
 
   Write_RAX (size := 32) eax
@@ -59,7 +55,6 @@ def Instructions.Operations.CPUID  : Runtime.SpecM Exception (State σ) Unit := 
   Write_RCX (size := 32) ecx
   Write_RDX (size := 32) edx
 
--- CPUID: 0F A2
 def Instructions.CPUID
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

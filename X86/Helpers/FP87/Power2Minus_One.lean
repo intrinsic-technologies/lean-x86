@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Power2Minus_One; do not edit.
--- Source SHA256: d7c4a922f3904c3743dd197a348b8566a01c32d8844d49e31cdbe39528e19a99
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3APower2Minus_One)
 import X86.Runtime
 import X86.Helpers.Emulate_F2XM1
@@ -41,27 +40,26 @@ def FP87.Power2Minus_One
 
   match x_class with
   | FP87_Class_Type.FP87_Class_Unsupported => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.QNaN_Indefinite)
 
-  -- NaN
   | FP87_Class_Type.FP87_Class_QNaN => do
     result := Runtime.InitializedBits.ofValue x
   | FP87_Class_Type.FP87_Class_SNaN => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.Quietize_NaN x)
 
   | FP87_Class_Type.FP87_Class_Denormal => do
-    if ((← Runtime.liftTotal (FP87_Control.DM)) == 1) then
+    if ((← Runtime.liftTotal (FP87_Control.DM)) == 0b1) then
       let (result_1, rounded_up_1, exceptions_1) ← Emulate_F2XM1 x
       result := Runtime.InitializedBits.ofValue result_1
       rounded_up := rounded_up_1
       exceptions := exceptions_1
     else
       result := Runtime.InitializedBits.ofValue (← Runtime.liftTotal (UNSPECIFIED (size := 80)))
-    exceptions := FP_Exception_Flags_Type.setDE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setDE exceptions (0b1 : Runtime.Bit)
   | FP87_Class_Type.FP87_Class_Infinity => do
-    result := Runtime.InitializedBits.ofValue (← (do if F80_Type.Sign x == 1 then pure (← FP87.One 1) else pure (← FP87.Infinity 0)))
+    result := Runtime.InitializedBits.ofValue (← (do if F80_Type.Sign x == 0b1 then pure (← FP87.One 0b1) else pure (← FP87.Infinity 0b0)))
   | FP87_Class_Type.FP87_Class_Zero => do
     result := Runtime.InitializedBits.ofValue (← FP87.Zero (F80_Type.Sign x))
   | FP87_Class_Type.FP87_Class_Normal => do

@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: cdd2038a6232c2bc876c3821af767157aeffe3cf270bfcea37e020e5e0204975
+-- Generated; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=CMPS)
 import X86.Runtime
 import X86.Helpers.Address_Size
@@ -43,10 +42,10 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 -- Intel's executable XML omits CMPS. SDM Vol. 2, CMPS and REP/REPE/REPNE
 -- define these operations. Reuse Intel's comparison and memory/register helpers.
--- A repeated instruction performs one comparison per Step.
 def Instructions.Operations.COMPARE_STRING
     (operand_size : Int) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -59,17 +58,17 @@ def Instructions.Operations.COMPARE_STRING
       Null_Segment (← get).ES
     else
       pure (← get).ES
-  let source : Bits 64 ← Std.Bits.Zero_Extend (source_size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← RSI) 0 address_size))) 64
-  let destination : Bits 64 ← Std.Bits.Zero_Extend (source_size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← RDI) 0 address_size))) 64
+  let source : Bits 64 ← Std.Bits.Zero_Extend (source_size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RSI) 0 address_size))) 64
+  let destination : Bits 64 ← Std.Bits.Zero_Extend (source_size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RDI) 0 address_size))) 64
   let (left, right) ← Emulate_Compare_Memory_Operands operand_size source_segment source destination_segment destination
   Instructions.Operations.CMP operand_size left right
   let increment : Int ← do
-    if (← RFLAGS.DF) == 0 then
+    if (← RFLAGS.DF) == 0b0 then
       Std.Integer.Positive_Divide operand_size 8
     else
       pure (- (← Std.Integer.Positive_Divide operand_size 8))
-  Write_RSI (size := address_size) (← Std.Bits.Add_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← RSI) 0 address_size))) increment)
-  Write_RDI (size := address_size) (← Std.Bits.Add_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← RDI) 0 address_size))) increment)
+  Write_RSI (size := address_size) (← Std.Bits.Add_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RSI) 0 address_size))) increment)
+  Write_RDI (size := address_size) (← Std.Bits.Add_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RDI) 0 address_size))) increment)
 
 def Instructions.Compare_String
     (ip : Bits 64) (context : Instruction_Context) (operand_size : Int) (repeated while_equal : Bool) :
@@ -81,16 +80,14 @@ def Instructions.Compare_String
   modify ({ · with Next_IP := ip })
   modify ({ · with Repeat_String_Operation := false })
   let address_size : Int ← Address_Size context
-  if (repeated and (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← RCX) 0 address_size))))) then
+  if (repeated and (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))))) then
     return ()
   let old_flags : RFLAGS_Type := (← get).RFLAGS
   Instructions.Operations.COMPARE_STRING operand_size context
   if repeated then
-    Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← RCX) 0 address_size))) 1)
-    let «continue» : Bool := not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← RCX) 0 address_size)))) and ((← RFLAGS.ZF) == 1) == while_equal
+    Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
+    let «continue» : Bool := not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size)))) and ((← RFLAGS.ZF) == 0b1) == while_equal
     modify ({ · with Repeat_String_Operation := «continue» })
-    -- Preserve entry flags until the final comparison. A later fault can
-    -- restart at the updated indices/count with the original flags.
     if «continue» then
       modify ({ · with RFLAGS := old_flags })
 

@@ -1,5 +1,4 @@
--- Generated from data/instruction/FLDENV.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: da00d154bcf3c8ffdfe32ae0643525c6d27d15442ae03af1bff19a882e062eb4
+-- Generated from data/instruction/FLDENV.xml; do not edit.
 -- Description: data/sdm/FLDENV.docbook
 -- Loads the complete x87 FPU operating environment from memory into the FPU registers.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=FLDENV)
@@ -38,6 +37,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.FLDENV
@@ -46,9 +46,7 @@ def Instructions.Operations.FLDENV
   Runtime.assert (operand_size == 16 || operand_size == 32 || operand_size == 64)
   Runtime.assert (address_size == 16 || address_size == 32 || address_size == 64)
 
-  -- check readability of the first byte
   Check_Logical_Address_Is_Readable segment effective_address 8
-  -- check readability of the last byte
   let fp_image_size : Int := if operand_size == 16 then 14 else 28
   Check_Logical_Address_Is_Readable segment (← Std.Bits.Subtract_int (n := 64) (← Std.Bits.Add_int (n := 64) effective_address fp_image_size) 1) 8
 
@@ -63,7 +61,6 @@ def Instructions.Operations.FLDENV
   modify ({ · with FP87_FCS := fcs })
   modify ({ · with FP87_FOP := fop })
 
--- FLDENV_MEMmem14_0: D9 /4
 def Instructions.FLDENV_MEMmem14_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -90,7 +87,6 @@ def Instructions.FLDENV_MEMmem14_0
 
   Instructions.Operations.FLDENV operand_size address_size segment effective_address
 
--- FLDENV_MEMmem14_1: D9 /4
 def Instructions.FLDENV_MEMmem14_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -114,7 +110,6 @@ def Instructions.FLDENV_MEMmem14_1
 
   Instructions.Operations.FLDENV operand_size address_size segment effective_address
 
--- FLDENV_MEMmem14_2: D9 /4
 def Instructions.FLDENV_MEMmem14_2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -129,7 +124,7 @@ def Instructions.FLDENV_MEMmem14_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if (not (← FP87.Is_Enabled)) then
@@ -141,7 +136,6 @@ def Instructions.FLDENV_MEMmem14_2
 
   Instructions.Operations.FLDENV operand_size address_size segment effective_address
 
--- FLDENV_MEMmem28_0: D9 /4
 def Instructions.FLDENV_MEMmem28_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -165,7 +159,6 @@ def Instructions.FLDENV_MEMmem28_0
 
   Instructions.Operations.FLDENV operand_size address_size segment effective_address
 
--- FLDENV_MEMmem28_1: D9 /4
 def Instructions.FLDENV_MEMmem28_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -192,7 +185,6 @@ def Instructions.FLDENV_MEMmem28_1
 
   Instructions.Operations.FLDENV operand_size address_size segment effective_address
 
--- FLDENV_MEMmem28_2: D9 /4
 def Instructions.FLDENV_MEMmem28_2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -207,7 +199,7 @@ def Instructions.FLDENV_MEMmem28_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   if (not (← FP87.Is_Enabled)) then
@@ -219,7 +211,6 @@ def Instructions.FLDENV_MEMmem28_2
 
   Instructions.Operations.FLDENV operand_size address_size segment effective_address
 
--- FLDENV_MEMmem28_3: D9 /4
 def Instructions.FLDENV_MEMmem28_3
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -234,7 +225,7 @@ def Instructions.FLDENV_MEMmem28_3
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then

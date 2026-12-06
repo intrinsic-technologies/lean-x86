@@ -1,5 +1,4 @@
--- Generated from data/instruction/JMP.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: a18f2c92a1716a0500b3bae32b424069a3f0fe71e197624d6c166521b15663c5
+-- Generated from data/instruction/JMP.xml; do not edit.
 -- Description: data/sdm/JMP.docbook
 -- Transfers program control to a different point in the instruction stream without recording
 -- return information.
@@ -81,6 +80,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.JMP_FAR
@@ -97,11 +97,10 @@ def Instructions.Operations.JMP_FAR
   else
     let mut new_cs : Segment ← Load_Segment_Descriptor segment_selector (← get).CS false
 
-    -- Call-Gate
     let seg_type : Segment_Type ← Get_Segment_Type new_cs
 
     if ((seg_type == Segment_Type.System16Bit_Call_Gate) || (seg_type == Segment_Type.System_Call_Gate)) then
-      if ((← CR4.FRED) == 1 or decide (Unsigned (← Segment_Descriptor.DPL.partial new_cs.descriptor) < (← get).CPL) or decide (Unsigned (← Segment_Descriptor.DPL.partial new_cs.descriptor) < Unsigned (Segment_Selector.RPL new_cs.selector))) then
+      if ((← CR4.FRED) == 0b1 or decide (Unsigned (← Segment_Descriptor.DPL.partial new_cs.descriptor) < (← get).CPL) or decide (Unsigned (← Segment_Descriptor.DPL.partial new_cs.descriptor) < Unsigned (Segment_Selector.RPL new_cs.selector))) then
         liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector new_cs.selector))
 
       let (new_cs_1, new_rip) ← Get_Target_From_Gate new_cs Vectored_Event_Type.Hardware_Exception
@@ -112,12 +111,12 @@ def Instructions.Operations.JMP_FAR
 
       Code_Segment_Checks new_cs
 
-      if ((← Segment_Descriptor.A.partial new_cs.descriptor) == 0) then
+      if ((← Segment_Descriptor.A.partial new_cs.descriptor) == 0b0) then
         new_cs := (← Set_Segment_Access_Bit new_cs false)
 
       Check_New_RIP new_cs new_rip
 
-      new_cs := { new_cs with selector := Segment_Selector.setRPL new_cs.selector (← Runtime.CheckedSlice.read (← get).CPL 0 2) }
+      new_cs := { new_cs with selector := Segment_Selector.setRPL new_cs.selector (Runtime.BitSlice.get (← get).CPL 0 2) }
 
       Branch_Far new_cs new_rip
 
@@ -139,17 +138,17 @@ def Instructions.Operations.JMP_FAR
         Check_New_RIP new_cs new_rip
 
         if (← CET.Is_Shadow_Stack_Enabled (← get).CPL) then
-          if (not (← Is_64Bit_Code_Segment new_cs) and not (← Std.Bits.Is_Zero (size := 32) (← sliceInclusive (← get).SSP 63 32))) then
+          if (not (← Is_64Bit_Code_Segment new_cs) and not (← Std.Bits.Is_Zero (size := 32) (Runtime.sliceInclusive (← get).SSP 63 32))) then
             liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
-        if ((← Segment_Descriptor.A.partial new_cs.descriptor) == 0) then
+        if ((← Segment_Descriptor.A.partial new_cs.descriptor) == 0b0) then
           new_cs := (← Set_Segment_Access_Bit new_cs false)
 
-        new_cs := { new_cs with selector := Segment_Selector.setRPL new_cs.selector (← Runtime.CheckedSlice.read (← get).CPL 0 2) }
+        new_cs := { new_cs with selector := Segment_Selector.setRPL new_cs.selector (Runtime.BitSlice.get (← get).CPL 0 2) }
 
         if ((← In_64Bit_Mode) and not (← Is_64Bit_Code_Segment new_cs)) then
           let mut RSP_target ← RSP
-          RSP_target := (← setSliceChecked RSP_target 32 32 (← Std.Bits.Zero 32))
+          RSP_target := (assignSlice RSP_target 32 32 (← Std.Bits.Zero 32))
           RSP_write RSP_target
 
         Branch_Far new_cs new_rip
@@ -172,10 +171,9 @@ def Instructions.Operations.JMP_NEAR
   Branch_Near new_rip
 
   if (is_indirect and (← Is_End_Branch_Enabled_And_Not_Suppressed (← get).CPL)) then
-    if ((← IA32_CET (← get).CPL).NO_TRACK_EN == 0 or not is_no_track) then
+    if ((← IA32_CET (← get).CPL).NO_TRACK_EN == 0b0 or not is_no_track) then
       CET.Set_Tracker_Status (← get).CPL
 
--- JMP_FAR_PTRp_IMMw: EA ct iw
 def Instructions.JMP_FAR_PTRp_IMMw
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -197,7 +195,6 @@ def Instructions.JMP_FAR_PTRp_IMMw
 
   Instructions.Operations.JMP_FAR operand_size offset segment_selector
 
--- JMP_FAR_MEMp2: FF /5
 def Instructions.JMP_FAR_MEMp2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -217,7 +214,6 @@ def Instructions.JMP_FAR_MEMp2
 
   Instructions.Operations.JMP_FAR operand_size offset segment_selector
 
--- JMP_RELBRd: E9 cd
 def Instructions.JMP_RELBRd
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -237,7 +233,6 @@ def Instructions.JMP_RELBRd
 
   Instructions.Operations.JMP_NEAR operand_size context src is_indirect is_no_track
 
--- JMP_RELBRz: E9 ct
 def Instructions.JMP_RELBRz
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -258,7 +253,6 @@ def Instructions.JMP_RELBRz
 
   Instructions.Operations.JMP_NEAR operand_size context src is_indirect is_no_track
 
--- JMP_RELBRb_0: EB cb
 def Instructions.JMP_RELBRb_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -278,7 +272,6 @@ def Instructions.JMP_RELBRb_0
 
   Instructions.Operations.JMP_NEAR operand_size context src is_indirect is_no_track
 
--- JMP_RELBRb_1: EB cb
 def Instructions.JMP_RELBRb_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -298,7 +291,6 @@ def Instructions.JMP_RELBRb_1
 
   Instructions.Operations.JMP_NEAR operand_size context src is_indirect is_no_track
 
--- JMP_GPRv: FF /4
 def Instructions.JMP_GPRv
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -307,7 +299,7 @@ def Instructions.JMP_GPRv
   let is_indirect : Bool := true
   let is_no_track : Bool := context.no_track_prefix
 
-  let src : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -316,7 +308,6 @@ def Instructions.JMP_GPRv
 
   Instructions.Operations.JMP_NEAR operand_size context src is_indirect is_no_track
 
--- JMP_MEMv: FF /4
 def Instructions.JMP_MEMv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Canonical_Wrt_Max_Size; do not edit.
--- Source SHA256: 4d502aafc47527d6f1a52518c2ce3e3baaf3f8290add27183aad6c44c738b2f2
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Canonical_Wrt_Max_Size)
 import X86.Runtime
 import X86.Helpers.Is_Canonical_Wrt_Position

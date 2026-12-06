@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: 8ce424d64e4846ede6b5ee4c3616c83faa37ba76375eb318bead2c3f91a60eab
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Std.Bits.All_Ones
 import X86.Helpers.Std.Bits.Is_Zero
@@ -59,17 +58,16 @@ def ContextInfinity {E : Int} {N : Int}
   Runtime.assert (0 ≤ E)
   Runtime.assert (0 ≤ N)
 
-  return (← BinaryFloat_Produced E N (BitVec.cast (by omega) (← concatBits (leftSize := ((1 : Int) + E)) (rightSize := ((N - E) - (1 : Int))) (← concatBits (leftSize := 1) (rightSize := E) (← Bit sign) (← Std.Bits.All_Ones E)) (← Std.Bits.Zero (N - E - 1))) : Bits N) false false false false false)
+  return (← BinaryFloat_Produced E N (BitVec.cast (by omega) (concatBits (leftSize := ((1 : Int) + E)) (rightSize := ((N - E) - (1 : Int))) (concatBits (leftSize := 1) (rightSize := E) (← Bit sign) (← Std.Bits.All_Ones E)) (← Std.Bits.Zero (N - E - 1))) : Bits N) false false false false false)
 
--- IEEE binary NaN encoding: all exponent bits set, followed by the quiet bit
--- and the payload. A signaling NaN requires a nonzero payload.
 def IEEE754ContextNan {E : Int} {N : Int}
     (_ctx : RoundingContext E N) (sign quiet : Bool) (payload : Bits ((N - E) - (2 : Int))) :
     Except (Runtime.Error Empty) (UFloat E N) := do
   Runtime.assert (0 ≤ E)
   Runtime.assert (0 ≤ N)
+  Runtime.assert (decide (0 ≤ N - E - 2))
 
   Runtime.assert (quiet or not (← Std.Bits.Is_Zero (size := ((N - E) - (2 : Int))) payload))
-  return (← BinaryFloat_Produced E N (BitVec.cast (by omega) (← concatBits (leftSize := (((1 : Int) + E) + (1 : Int))) (rightSize := ((N - E) - (2 : Int))) (← concatBits (leftSize := ((1 : Int) + E)) (rightSize := 1) (← concatBits (leftSize := 1) (rightSize := E) (← Bit sign) (← Std.Bits.All_Ones E)) (← Bit quiet)) payload) : Bits N) false false false false false)
+  return (← BinaryFloat_Produced E N (BitVec.cast (by omega) (concatBits (leftSize := (((1 : Int) + E) + (1 : Int))) (rightSize := ((N - E) - (2 : Int))) (concatBits (leftSize := ((1 : Int) + E)) (rightSize := 1) (concatBits (leftSize := 1) (rightSize := E) (← Bit sign) (← Std.Bits.All_Ones E)) (← Bit quiet)) payload) : Bits N) false false false false false)
 
 end X86.Helpers

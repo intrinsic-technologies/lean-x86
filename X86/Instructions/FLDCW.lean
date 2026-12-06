@@ -1,5 +1,4 @@
--- Generated from data/instruction/FLDCW.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 7d2e7e38395bab1ff31486e63cf3f7b7f595c991d66bb1e9db8ffa6eb37b407b
+-- Generated from data/instruction/FLDCW.xml; do not edit.
 -- Description: data/sdm/FLDCW.docbook
 -- Loads the 16-bit source operand into the FPU control word.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=FLDCW)
@@ -40,11 +39,12 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.FLDCW (src : Bits 16) : Runtime.SpecM Exception (State σ) Unit := do
   modify ({ · with FP87_Control := src })
-  FP87_Control.setRESERVED_ONE 1
+  FP87_Control.setRESERVED_ONE 0b1
   FP87_Control.setRESERVED_ZERO (← Std.Bits.Zero 4)
 
   FP87_Status.setC0 (← UNSPECIFIED (size := 1))
@@ -54,7 +54,6 @@ def Instructions.Operations.FLDCW (src : Bits 16) : Runtime.SpecM Exception (Sta
 
   FP87.Process_Exceptions (← FP87_Status.Exception_Flags)
 
--- FLDCW_MEMmem16: D9 /5
 def Instructions.FLDCW_MEMmem16
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

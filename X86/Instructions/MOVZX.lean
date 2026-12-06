@@ -1,5 +1,4 @@
--- Generated from data/instruction/MOVZX.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: a8596ade49a6b0ffd3e45ee31d5446237c0670a5b36688e6390ef8e74a04620c
+-- Generated from data/instruction/MOVZX.xml; do not edit.
 -- Description: data/sdm/MOVZX.docbook
 -- Copies the contents of the source operand (register or memory location) to the destination
 -- operand (register) and zero extends the value.
@@ -40,6 +39,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.MOVZX
@@ -51,7 +51,6 @@ def Instructions.Operations.MOVZX
   let result : Bits operand_size ← Std.Bits.Zero_Extend (source_size := src_size) src operand_size
   return result
 
--- MOVZX_GPRv_MEMb_5: F2 0F B6 /r
 def Instructions.MOVZX_GPRv_MEMb_5
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -72,9 +71,8 @@ def Instructions.MOVZX_GPRv_MEMb_5
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPR16_MEMw: 0F B7 /r
 def Instructions.MOVZX_GPR16_MEMw
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -90,7 +88,7 @@ def Instructions.MOVZX_GPR16_MEMw
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   let src : Bits src_size ← Logical_Mem_Read segment effective_address src_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
@@ -98,9 +96,8 @@ def Instructions.MOVZX_GPR16_MEMw
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPR32_MEMw_0: 0F B7 /r
 def Instructions.MOVZX_GPR32_MEMw_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -116,7 +113,7 @@ def Instructions.MOVZX_GPR32_MEMw_0
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -127,9 +124,8 @@ def Instructions.MOVZX_GPR32_MEMw_0
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPR32_MEMw_1: 0F B7 /r
 def Instructions.MOVZX_GPR32_MEMw_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -145,7 +141,7 @@ def Instructions.MOVZX_GPR32_MEMw_1
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -156,9 +152,8 @@ def Instructions.MOVZX_GPR32_MEMw_1
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPR32_MEMw_3: 0F B7 /r
 def Instructions.MOVZX_GPR32_MEMw_3
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -174,7 +169,7 @@ def Instructions.MOVZX_GPR32_MEMw_3
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -185,9 +180,8 @@ def Instructions.MOVZX_GPR32_MEMw_3
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPR64_MEMw_0: 0F B7 /r
 def Instructions.MOVZX_GPR64_MEMw_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -203,7 +197,7 @@ def Instructions.MOVZX_GPR64_MEMw_0
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   let src : Bits src_size ← Logical_Mem_Read segment effective_address src_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
@@ -211,9 +205,8 @@ def Instructions.MOVZX_GPR64_MEMw_0
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPR64_MEMw_1: 0F B7 /r
 def Instructions.MOVZX_GPR64_MEMw_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -229,7 +222,7 @@ def Instructions.MOVZX_GPR64_MEMw_1
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   let src : Bits src_size ← Logical_Mem_Read segment effective_address src_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
@@ -237,9 +230,8 @@ def Instructions.MOVZX_GPR64_MEMw_1
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPR64_MEMw_3: 0F B7 /r
 def Instructions.MOVZX_GPR64_MEMw_3
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -255,7 +247,7 @@ def Instructions.MOVZX_GPR64_MEMw_3
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   let src : Bits src_size ← Logical_Mem_Read segment effective_address src_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
@@ -263,9 +255,8 @@ def Instructions.MOVZX_GPR64_MEMw_3
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPRv_GPR16: 0F B7 /r
 def Instructions.MOVZX_GPRv_GPR16
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -273,7 +264,7 @@ def Instructions.MOVZX_GPRv_GPR16
 
   let src_size : Int := 16
 
-  let src : Bits 16 ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
+  let src : Bits 16 ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -282,9 +273,8 @@ def Instructions.MOVZX_GPRv_GPR16
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPRv_MEMw: 0F B7 /r
 def Instructions.MOVZX_GPRv_MEMw
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -308,9 +298,8 @@ def Instructions.MOVZX_GPRv_MEMw
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPR32_MEMw_2: F2 0F B7 /r
 def Instructions.MOVZX_GPR32_MEMw_2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -326,7 +315,7 @@ def Instructions.MOVZX_GPR32_MEMw_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -337,9 +326,8 @@ def Instructions.MOVZX_GPR32_MEMw_2
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPR64_MEMw_2: F2 0F B7 /r
 def Instructions.MOVZX_GPR64_MEMw_2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -355,7 +343,7 @@ def Instructions.MOVZX_GPR64_MEMw_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   let src : Bits src_size ← Logical_Mem_Read segment effective_address src_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
@@ -363,9 +351,8 @@ def Instructions.MOVZX_GPR64_MEMw_2
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPRv_GPR8: 0F B6 /r
 def Instructions.MOVZX_GPRv_GPR8
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -373,7 +360,7 @@ def Instructions.MOVZX_GPRv_GPR8
 
   let src_size : Int := 8
 
-  let src : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -382,9 +369,8 @@ def Instructions.MOVZX_GPRv_GPR8
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPRv_MEMb_0: 0F B6 /r
 def Instructions.MOVZX_GPRv_MEMb_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -408,9 +394,8 @@ def Instructions.MOVZX_GPRv_MEMb_0
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPRv_MEMb_1: 0F B6 /r
 def Instructions.MOVZX_GPRv_MEMb_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -431,9 +416,8 @@ def Instructions.MOVZX_GPRv_MEMb_1
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPRv_MEMb_2: 0F B6 /r
 def Instructions.MOVZX_GPRv_MEMb_2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -454,9 +438,8 @@ def Instructions.MOVZX_GPRv_MEMb_2
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPRv_MEMb_3: 0F B6 /r
 def Instructions.MOVZX_GPRv_MEMb_3
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -477,9 +460,8 @@ def Instructions.MOVZX_GPRv_MEMb_3
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- MOVZX_GPRv_MEMb_4: 0F B6 /r
 def Instructions.MOVZX_GPRv_MEMb_4
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -500,6 +482,6 @@ def Instructions.MOVZX_GPRv_MEMb_4
 
   let result : Bits operand_size ← Instructions.Operations.MOVZX src_size operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
 end X86

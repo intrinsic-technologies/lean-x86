@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Stack_Address_Size; do not edit.
--- Source SHA256: 0b0cf689c2644d4602b430608294badc996e4bbf40e48e34232ad6da883ea1d9
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Stack_Address_Size)
 import X86.Runtime
 import X86.Helpers.In_64Bit_Mode
@@ -18,6 +17,9 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+
 def Stack_Address_Size (segment : Segment) : Runtime.SpecM Exception (State σ) (Int) := do
   Runtime.assert (← Runtime.readInitialized segment.is_stack)
 
@@ -25,7 +27,7 @@ def Stack_Address_Size (segment : Segment) : Runtime.SpecM Exception (State σ) 
     if (← In_64Bit_Mode) then
       pure 64
     else
-      if (← Segment_Descriptor.D.partial segment.descriptor) == 1 then
+      if (← Segment_Descriptor.D.partial segment.descriptor) == 0b1 then
         pure 32
       else
         pure 16

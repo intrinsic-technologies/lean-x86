@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_IO_Breakpoint; do not edit.
--- Source SHA256: b721eb3a8ee466ab08670ab6f7bfc710c17a03b09578ae7bfe6437298af1cbb4
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_IO_Breakpoint)
 import X86.Runtime
 import X86.Helpers.BP
@@ -25,7 +24,7 @@ def Check_IO_Breakpoint
     Runtime.SpecM Exception (State σ) Unit := do
   let io_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := 32) port 64
 
-  if ((← CR4.DE) == 0) then
+  if ((← CR4.DE) == 0b0) then
     return ()
 
   for i in intRange (0 : Int) (Num_Debug_Breakpoints - 1) do
@@ -34,7 +33,9 @@ def Check_IO_Breakpoint
     if (bp_enabled and bp_cond == BP_IOReadOrWrite) then
       if (← Is_Breakpoint_Address_Match bp_address bp_length io_address num_bytes) then
         modify ({ · with Debug_Breakpoint_Trap_Detected := true })
-        Runtime.assert (decide (i < 4))
-        Debug_Breakpoints_Matched.setSlice i 1 (1 : Runtime.Bit)
+        Runtime.assert (i < 4)
+        let original := (← get).Debug_Breakpoints_Matched
+        let updated := assignSlice original i 1 (0b1 : Runtime.Bit)
+        modify ({ · with Debug_Breakpoints_Matched := updated })
 
 end X86.Helpers

@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/CMOVcc.xml; do not edit.
+-- Generated from data/instruction/CMOVcc.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,69 +6,37 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.CMOVcc where
-  -- CMOVBE_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVBE_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVBE_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVBE_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVB_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVB_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVB_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVB_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVLE_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVLE_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVLE_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVLE_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVL_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVL_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVL_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVL_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVNBE_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVNBE_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVNBE_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVNBE_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVNB_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVNB_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVNB_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVNB_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVNLE_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVNLE_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVNLE_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVNLE_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVNL_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVNL_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVNL_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVNL_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVNO_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVNO_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVNO_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVNO_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVNP_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVNP_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVNP_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVNP_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVNS_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVNS_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVNS_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVNS_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVNZ_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVNZ_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVNZ_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVNZ_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVO_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVO_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVO_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVO_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVP_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVP_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVP_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVP_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVS_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVS_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVS_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVS_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMOVZ_GPRv_GPRv: REG0=GPRv_R():cw REG1=GPRv_B():r
   | CMOVZ_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMOVZ_GPRv_MEMv: REG0=GPRv_R():cw MEM0:r:v
   | CMOVZ_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
   deriving Repr, BEq, Inhabited
 

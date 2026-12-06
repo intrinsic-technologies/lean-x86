@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: 3ad6abe1741c2012a01205da349c3166914bd48ffb289c94e138d1a145599c90
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Emulate_Memory.Is_MSR_Address
 import X86.State
@@ -13,44 +12,34 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Other_MSR_Read_Allowed.Binding (σ : Type) where
   call (address : Int) :
     Runtime.SpecM Empty (State σ) (Bool)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Other_MSR_Read_Allowed.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Other_MSR_Write_Allowed.Binding (σ : Type) where
   call (address : Int) (value : Bits 64) :
     Runtime.SpecM Empty (State σ) (Bool)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Other_MSR_Write_Allowed.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Other_MSR_Read.Binding (σ : Type) where
   call (address : Int) :
     Runtime.SpecM Empty (State σ) (Bits 64)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Other_MSR_Read.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Other_MSR_Write_Behavior.Binding (σ : Type) where
   call (address : Int) (value : Bits 64) :
     Runtime.SpecM Exception (State σ) (Bits 64)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Other_MSR_Write_Behavior.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Other_MSR_Commit.Binding (σ : Type) where
   call (address : Int) (value : Bits 64) :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Other_MSR_Commit.Binding
 
 variable {σ : Type}
@@ -66,8 +55,6 @@ variable
   [X86.Invalidate_All_Translation_Caches.Binding σ]
   [X86.Config.Value.Max_Physical_Address]
 
--- Addresses outside the local memory-register inventory use the caller's MSR
--- inventory, permissions and effects. Validation and commit order stay in WRMSR.
 def Other_MSR_Read_Allowed (address : Int) : Runtime.SpecM Exception (State σ) (Bool) := do
   Runtime.liftNoSourceException (Other_MSR_Read_Allowed.Binding.call address)
 

@@ -1,5 +1,4 @@
--- Generated from data/instruction/CVTPI2PD.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 410ced44c34b4c99f2f27968d134c3a02ab8c75a6e1ac3e982de8e2e524b8a2f
+-- Generated from data/instruction/CVTPI2PD.xml; do not edit.
 -- Description: data/sdm/CVTPI2PD.docbook
 -- Converts two packed signed doubleword integers in the source operand (second operand) to two
 -- packed double precision floating-point values in the destination operand (first operand).
@@ -41,10 +40,9 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
--- CVTPI2PD_XMMpd_MEMq: 66 0F 2A /r
--- CPUID group: SSE2
 def Instructions.CVTPI2PD_XMMpd_MEMq
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -65,13 +63,13 @@ def Instructions.CVTPI2PD_XMMpd_MEMq
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   let src : Bits register_size ← Logical_Mem_Read segment effective_address register_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
@@ -79,10 +77,8 @@ def Instructions.CVTPI2PD_XMMpd_MEMq
 
   let result : Bits result_size ← Instructions.Operations.CVTi2Pf element_size register_size result_element_size result_size src context mod
 
-  Write_XMM (size := result_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := result_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- CVTPI2PD_XMMpd_MMXq: 66 0F 2A /r
--- CPUID group: SSE2
 def Instructions.CVTPI2PD_XMMpd_MMXq
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -91,9 +87,7 @@ def Instructions.CVTPI2PD_XMMpd_MMXq
   let element_size : Int := 32
   let result_element_size : Int := 64
 
-  let src : Bits register_size ← do
-    Runtime.assert (decide (register_size ≤ 64))
-    pure (← Runtime.CheckedSlice.read (← Read_MMX rm) 0 register_size)
+  let src : Bits register_size := Runtime.BitSlice.get (← Read_MMX rm) 0 register_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -101,23 +95,23 @@ def Instructions.CVTPI2PD_XMMpd_MMXq
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
 
-  FP87_Status.setTOP 0
+  FP87_Status.setTOP 0b000
   FP87_Tag_Word.assign (← Std.Bits.Zero 16)
   modify ({ · with Next_IP := ip })
 
   let result : Bits result_size ← Instructions.Operations.CVTi2Pf element_size register_size result_element_size result_size src context mod
 
-  Write_XMM (size := result_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := result_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
 end X86

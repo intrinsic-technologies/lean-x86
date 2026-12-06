@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Logical_Mem_Read; do not edit.
--- Source SHA256: d9226136c3c0f819c7561422d0bdc99bc177b2da361b7a3e34af4bc6a3221a71
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Logical_Mem_Read)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -39,6 +38,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Logical_Mem_Read
     (segment : Segment) (offset : Bits 64) (size : Int) (access_type : Memory_Access_Type := Memory_Access_Type.Memory_Read) (alignment_type : Memory_Alignment_Type := Memory_Alignment_Type.Normal_Alignment) (acquire_lock : Bool := false) :
@@ -62,13 +62,11 @@ def Logical_Mem_Read
   if acquire_lock then
     Runtime.assert (access_type == Memory_Access_Type.Memory_Read_Modify_Write)
 
-    -- todo: what about translation2?
     Check_UC_Lock physical.translation1.memory_type
     Check_Split_Lock physical.translation1.physical_address size
     Check_Bus_Lock_Trap physical.translation1.physical_address size physical.translation1.memory_type
 
     if (not (← Is_Aligned (n := 64) physical.translation1.physical_address (← Std.Integer.Positive_Divide size 8))) then
-      -- can't handle locks split across pages at the moment
       Unimplemented_Feature "LockedMemRead" true false
 
     Unimplemented_Feature "Logical_Mem_Read(acquire_lock=>True)" true false

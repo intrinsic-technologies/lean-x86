@@ -1,5 +1,4 @@
--- Generated from data/instruction/MOVDQ2Q.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 42b729b048798338cc7351b8787b027d65c699d69fa40053ce61d2b9ea177d8f
+-- Generated from data/instruction/MOVDQ2Q.xml; do not edit.
 -- Description: data/sdm/MOVDQ2Q.docbook
 -- Moves the low quadword from the source operand (second operand) to the destination operand
 -- (first operand).
@@ -29,9 +28,8 @@ variable {σ : Type}
 
 variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
--- MOVDQ2Q_MMXq_XMMq: F2 0F D6 /r
--- CPUID group: SSE2
 def Instructions.MOVDQ2Q_MMXq_XMMq
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -42,18 +40,18 @@ def Instructions.MOVDQ2Q_MMXq_XMMq
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
 
-  FP87_Status.setTOP 0
+  FP87_Status.setTOP 0b000
   modify ({ · with Next_IP := ip })
 
   let result : Bits operand_size ← Instructions.Operations.MOV operand_size src

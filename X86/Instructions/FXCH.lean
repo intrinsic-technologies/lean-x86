@@ -1,5 +1,4 @@
--- Generated from data/instruction/FXCH.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 56318c924df85a9e1bda4ce7eb5d4aca8b07ad93500bc87c16f7b212c1502779
+-- Generated from data/instruction/FXCH.xml; do not edit.
 -- Description: data/sdm/FXCH.docbook
 -- Exchanges the contents of registers ST(0) and ST(i).
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=FXCH)
@@ -36,6 +35,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.FXCH
     (src1 src2 : F80_Type) (src2_index : Bits 3) :
@@ -45,13 +45,13 @@ def Instructions.Operations.FXCH
   let mut exceptions : FP_Exception_Flags_Type ← Std.Bits.Zero 6
 
   FP87_Status.setC0 (← UNSPECIFIED (size := 1))
-  FP87_Status.setC1 0
+  FP87_Status.setC1 0b0
   FP87_Status.setC2 (← UNSPECIFIED (size := 1))
   FP87_Status.setC3 (← UNSPECIFIED (size := 1))
 
   if ((← FP87.Is_STi_Empty 0) or (← FP87.Is_STi_Empty (Unsigned src2_index))) then
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
-    FP87_Status.setSF 1
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
+    FP87_Status.setSF 0b1
 
     if (← FP87.Is_STi_Empty 0) then
       result2 := (← FP87.QNaN_Indefinite)
@@ -63,11 +63,10 @@ def Instructions.Operations.FXCH
   FP87.Process_Exceptions exceptions
   return (result1, result2, write_result)
 
--- FXCH_ST0_X87: D9 C8+i
 def Instructions.FXCH_ST0_X87
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let src2_index : Bits 3 ← rm[2:0]
+  let src2_index : Bits 3 := rm[2:0]
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -86,13 +85,12 @@ def Instructions.FXCH_ST0_X87
   if write_result then
     ST_write (Unsigned rm) result2
     ST_write 0 result1
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
--- FXCH_ST0_X87_DDC1: DD C8+i
 def Instructions.FXCH_ST0_X87_DDC1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let src2_index : Bits 3 ← rm[2:0]
+  let src2_index : Bits 3 := rm[2:0]
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -111,13 +109,12 @@ def Instructions.FXCH_ST0_X87_DDC1
   if write_result then
     ST_write (Unsigned rm) result2
     ST_write 0 result1
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
--- FXCH_ST0_X87_DFC1: DF C8+i
 def Instructions.FXCH_ST0_X87_DFC1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let src2_index : Bits 3 ← rm[2:0]
+  let src2_index : Bits 3 := rm[2:0]
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -136,6 +133,6 @@ def Instructions.FXCH_ST0_X87_DFC1
   if write_result then
     ST_write (Unsigned rm) result2
     ST_write 0 result1
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
 end X86

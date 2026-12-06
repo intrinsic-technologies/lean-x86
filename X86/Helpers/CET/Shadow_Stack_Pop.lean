@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: CET::Shadow_Stack_Pop; do not edit.
--- Source SHA256: b4eb8debdb3672033e75a7ad9e02c9d3a58e782284f2848a88236e400643e9ad
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=CET%3A%3AShadow_Stack_Pop)
 import X86.Runtime
 import X86.Helpers.CET.Shadow_Stack_Read

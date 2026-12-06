@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Read_DR; do not edit.
--- Source SHA256: 29ed6c01f9728ea30dabf3f52105e6a2a4296ca0585a4c0ec2256336e191e8cb
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Read_DR)
 import X86.Runtime
 import X86.Helpers.Report_Invalid_Opcode
@@ -18,11 +17,11 @@ variable {σ : Type}
 
 def Read_DR (rrrrr : Bits 5) : Runtime.SpecM Exception (State σ) (Bits 64) := do
   let index : Bits 5 ← do
-    if (← CR4.DE) == 0 and rrrrr == 4 then
-      pure 6
+    if (← CR4.DE) == 0b0 and rrrrr == 0b00100 then
+      pure 0b00110
     else
-      if (← CR4.DE) == 0 and rrrrr == 5 then
-        pure 7
+      if (← CR4.DE) == 0b0 and rrrrr == 0b00101 then
+        pure 0b00111
       else
         pure rrrrr
 

@@ -1,5 +1,4 @@
--- Generated from data/instruction/LMSW.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: eb9d84cba210f0934470d6b67f8b0880885c1e16409fea8574c78e6786913865
+-- Generated from data/instruction/LMSW.xml; do not edit.
 -- Description: data/sdm/LMSW.docbook
 -- Loads the source operand into the machine status word, bits 0 through 15 of register CR0.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=LMSW)
@@ -49,38 +48,36 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.LMSW (src : Bits 16) : Runtime.SpecM Exception (State σ) Unit := do
   Serialize_Instructions
 
-  let mut new_cr0 : CR0_Type ← concatBits (leftSize := 60) (rightSize := 4) (← sliceInclusive (← get).CR0 63 4) (← src[3:0])
+  let mut new_cr0 : CR0_Type := concatBits (leftSize := 60) (rightSize := 4) (Runtime.sliceInclusive (← get).CR0 63 4) src[3:0]
 
   if ((← get).VMX_Operation_Mode != VMX_Operation_Type.Outside_VMX_Operation) then
     if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
       let cr0_guest_host_mask : CR0_Type ← CR0_Guest_Host_Mask (← get).Current_VMCS_Pointer
       let cr0_read_shadow : CR0_Type ← CR0_Read_Shadow (← get).Current_VMCS_Pointer
 
-      if (CR0_Type.PE cr0_guest_host_mask == 1 and CR0_Type.PE new_cr0 == 1 and CR0_Type.PE cr0_read_shadow == 0) then
+      if (CR0_Type.PE cr0_guest_host_mask == 0b1 and CR0_Type.PE new_cr0 == 0b1 and CR0_Type.PE cr0_read_shadow == 0b0) then
         VM_Exit VMX_EXIT_CR_ACCESS
 
-      if (not (← Std.Bits.Is_Zero (size := 3) ((← cr0_guest_host_mask[3:1]) and ((← new_cr0[3:1]) xor (← cr0_read_shadow[3:1]))))) then
+      if (not (← Std.Bits.Is_Zero (size := 3) (cr0_guest_host_mask[3:1] and (new_cr0[3:1] xor cr0_read_shadow[3:1])))) then
         VM_Exit VMX_EXIT_CR_ACCESS
 
     VMX.Check_CR0_Fixed_Bits new_cr0
 
-  if ((← CR0.PE) == 1) then
-    -- While in protected mode, the LMSW instruction cannot be used to clear CR0.PE and
-    -- force a switch back to real-address mode."
-    new_cr0 := CR0_Type.setPE new_cr0 (1 : Runtime.Bit)
+  if ((← CR0.PE) == 0b1) then
+    new_cr0 := CR0_Type.setPE new_cr0 (0b1 : Runtime.Bit)
 
   modify ({ · with CR0 := new_cr0 })
 
--- LMSW_GPR16: 0F 01 /6
 def Instructions.LMSW_GPR16
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let src : Bits 16 ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
+  let src : Bits 16 ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -95,7 +92,6 @@ def Instructions.LMSW_GPR16
 
   Instructions.Operations.LMSW src
 
--- LMSW_MEMw: 0F 01 /6
 def Instructions.LMSW_MEMw
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

@@ -18,24 +18,34 @@ scoped syntax:50 (name := rangeMembership)
 scoped macro_rules (kind := rangeMembership)
   | `($value in {$lo..$hi}) => `(X86.Runtime.inRange $value $lo $hi)
 
--- Intel bit and slice notation denotes the same checked monadic operation.
--- Keep its scope explicit: ordinary Lean indexing still has its usual meaning.
-scoped syntax:max (name := checkedInclusiveSlice)
+-- Intel's bitslice notation: `x[…]` is the slice, `require x[…]` checks its requirement first.
+-- Keep its scope explicit: ordinary Lean indexing still has its usual meaning. `x[hi:lo]` takes
+-- priority over Lean's subarray `xs[i:j]` here; write a subarray as `xs.toSubarray i j`.
+scoped syntax:max (name := sliceInclusiveSyntax) (priority := high)
   term:max noWs "[" term ":" term "]" : term
-scoped syntax:max (name := checkedSlice)
+scoped syntax:max (name := sliceLowSyntax)
   term:max noWs "[" term " +: " term "]" : term
-scoped syntax:max (name := checkedHighSlice)
+scoped syntax:max (name := sliceHighSyntax)
   term:max noWs "[" term " -: " term "]" : term
-scoped syntax:max (name := checkedElement)
+scoped syntax:max (name := sliceElementSyntax)
   term:max noWs "[" term " *: " term "]" : term
+-- `require` takes the whole slice term, so that the slice parses as above.
+scoped syntax:max (name := requireSliceSyntax) "require " term:max : term
 
-scoped macro_rules (kind := checkedInclusiveSlice)
+scoped macro_rules (kind := sliceInclusiveSyntax)
   | `($x[$hi : $lo]) => `(X86.Runtime.sliceInclusive $x $hi $lo)
-scoped macro_rules (kind := checkedSlice)
-  | `($x[$lo +: $width]) => `(X86.Runtime.CheckedSlice.read $x $lo $width)
-scoped macro_rules (kind := checkedHighSlice)
+scoped macro_rules (kind := sliceLowSyntax)
+  | `($x[$lo +: $width]) => `(X86.Runtime.BitSlice.get $x $lo $width)
+scoped macro_rules (kind := sliceHighSyntax)
   | `($x[$hi -: $width]) => `(X86.Runtime.sliceHigh $x $hi $width)
-scoped macro_rules (kind := checkedElement)
+scoped macro_rules (kind := sliceElementSyntax)
   | `($x[$index *: $width]) => `(X86.Runtime.sliceElement $x $width $index)
+
+scoped macro_rules (kind := requireSliceSyntax)
+  | `(require $x[$hi : $lo]) => `(X86.Runtime.requireSliceInclusive $x $hi $lo)
+  | `(require $x[$lo +: $width]) => `(X86.Runtime.requireSliceLow $x $lo $width)
+  | `(require $x[$hi -: $width]) => `(X86.Runtime.requireSliceHigh $x $hi $width)
+  | `(require $x[$index *: $width]) => `(X86.Runtime.requireSliceElement $x $width $index)
+  | `(require $x) => Lean.Macro.throwErrorAt x "`require` expects an Intel bitslice `x[…]`"
 
 end X86.Runtime.Syntax

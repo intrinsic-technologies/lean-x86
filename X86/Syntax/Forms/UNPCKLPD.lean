@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/UNPCKLPD.xml; do not edit.
+-- Generated from data/instruction/UNPCKLPD.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,9 +6,7 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.UNPCKLPD where
-  -- UNPCKLPD_XMMpd_MEMdq: REG0=XMM_R():rw:pd MEM0:r:dq
   | UNPCKLPD_XMMpd_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- UNPCKLPD_XMMpd_XMMq: REG0=XMM_R():rw:pd REG1=XMM_B():r:q
   | UNPCKLPD_XMMpd_XMMq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
   deriving Repr, BEq, Inhabited
 

@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: c5a532f2f7c802c4fc9ba1e5802e5e776f4de8ffdc43d7b44610ba6e3ab9e662
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Config
 import X86.Cpuid
@@ -17,12 +16,10 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Get_Cache_Disabled_Memory_Type.Binding (σ : Type) where
   call (inputs : Memory_Type_Inputs) (address : Bits 64) (pat_pcd_pwt : Bits 3) :
     ReaderT (State σ) (Except (Runtime.Error Empty)) (Memory_Type)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Get_Cache_Disabled_Memory_Type.Binding
 
 variable {σ : Type}
@@ -34,7 +31,6 @@ variable
   [X86.__Implements_Processor_Type.Binding]
   [X86.Config.Value.Max_Physical_Address]
 
--- The generated selector delegates only unresolved cache-disabled queries.
 def Get_Cache_Disabled_Memory_Type
     (inputs : Memory_Type_Inputs) (address : Bits 64) (pat_pcd_pwt : Bits 3) :
     Runtime.SpecM Empty (State σ) (Memory_Type) := do
@@ -50,17 +46,16 @@ def Resolve_Memory_Type
     return (← Emulate_Memory.Supported_Type inputs.IA32_MTRRCAP result)
   return selection.Known_Type
 
--- A derived view; the registers remain in State and CPUID has one external owner.
 def Emulate_Memory.Read_Type_Inputs  : Runtime.SpecM Empty (State σ) (Memory_Type_Inputs) := do
   let is_atom : Bool ← __Implements_Processor_Type __Processor_Type.Atom
   let cap : Bits 64 ← IA32_MTRRCAP
   let physical_address_bits : Int ← Config.Read.Max_Physical_Address (exception := Empty)
-  let mut eax : Bits 32 := 0
-  let mut ebx : Bits 32 := 0
-  let mut ecx : Bits 32 := 0
-  let mut edx : Bits 32 := 0
-  if (← CPUID_Leaf_Available 1 0) then
-    let (reported_eax, reported_ebx, reported_ecx, reported_edx) ← Get_CPUID_Value 1 0
+  let mut eax : Bits 32 := 0x00000000
+  let mut ebx : Bits 32 := 0x00000000
+  let mut ecx : Bits 32 := 0x00000000
+  let mut edx : Bits 32 := 0x00000000
+  if (← CPUID_Leaf_Available 0x00000001 0x00000000) then
+    let (reported_eax, reported_ebx, reported_ecx, reported_edx) ← Get_CPUID_Value 0x00000001 0x00000000
     eax := reported_eax
     ebx := reported_ebx
     ecx := reported_ecx

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Masked_Vector_Mem_Write; do not edit.
--- Source SHA256: c726a0ae6d14d50cea522d70b00caf58f1bf41f045b0303d785b3ffcd1b69ff7
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Masked_Vector_Mem_Write)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -40,6 +39,7 @@ variable
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Masked_Vector_Mem_Write
     (size element_size : Int) (k : Bits 64) (ea_segment : Segment) (effective_address : Bits 64) (value : Bits size) (fault_suppression : Bool) :
@@ -50,26 +50,21 @@ def Masked_Vector_Mem_Write
   Runtime.assert ((element_size == (8 : Int)) || (element_size == (16 : Int)) || (element_size == (32 : Int)) || (element_size == (64 : Int)))
   let elements : Int ← Std.Integer.Positive_Divide size element_size
 
-  if (not (← Std.Bits.Is_Zero (size := elements) (← k[0 +: elements])) or not fault_suppression) then
-    -- ensure that all unmasked values are writable before performing any of the writes
-    -- this is done by checking the lowest byte of the lowest unmasked element and the
-    -- highest byte of the highest unmasked element before beginning any of the writes
-    let lowest_unmasked_byte : Int := (← Std.Bits.Count_Trailing_Zero_Bits (size := elements) (← k[0 +: elements])) * (← Std.Integer.Positive_Divide element_size 8)
-    Check_Logical_Address_Is_Writable ea_segment (effective_address + (← lowest_unmasked_byte[0 +: 64])) 8 Memory_Alignment_Type.Normal_Alignment
-    let highest_unmasked_bit : Int := elements - 1 - (← Std.Bits.Count_Leading_Zero_Bits (size := elements) (← k[0 +: elements]))
+  if (not (← Std.Bits.Is_Zero (size := elements) (← require k[0 +: elements])) or not fault_suppression) then
+    let lowest_unmasked_byte : Int := (← Std.Bits.Count_Trailing_Zero_Bits (size := elements) (← require k[0 +: elements])) * (← Std.Integer.Positive_Divide element_size 8)
+    Check_Logical_Address_Is_Writable ea_segment (effective_address + lowest_unmasked_byte[0 +: 64]) 8 Memory_Alignment_Type.Normal_Alignment
+    let highest_unmasked_bit : Int := elements - 1 - (← Std.Bits.Count_Leading_Zero_Bits (size := elements) (← require k[0 +: elements]))
     let highest_unmasked_byte : Int := highest_unmasked_bit * (← Std.Integer.Positive_Divide element_size 8) + (← Std.Integer.Positive_Divide element_size 8) - 1
-    Check_Logical_Address_Is_Writable ea_segment (effective_address + (← highest_unmasked_byte[0 +: 64])) 8 Memory_Alignment_Type.Normal_Alignment
+    Check_Logical_Address_Is_Writable ea_segment (effective_address + highest_unmasked_byte[0 +: 64]) 8 Memory_Alignment_Type.Normal_Alignment
 
     if ((← Is_Alignment_Checking_Enabled) and decide (size ≤ 64)) then
-      -- check alignment on the memory size, not the element size
       Check_Alignment (← Compute_Linear_Address ea_segment effective_address (← get).CS) (← Std.Integer.Positive_Divide size 8)
 
     for i in intRange (0 : Int) (elements - 1) do
-      if ((← k[i +: 1]) == 1) then
-        Logical_Mem_Write (size := element_size) ea_segment (← Std.Bits.Add_int (n := 64) effective_address (i * (← Std.Integer.Positive_Divide element_size 8))) (← (do Runtime.assert (decide (i * element_size ≤ size - element_size)); Runtime.assert (decide (0 ≤ element_size)); pure (← value[i *: element_size]))) Memory_Alignment_Type.Explicitly_Unaligned false false Memory_Type.Memory_Type_Unknown false
+      if ((← require k[i +: 1]) == 0b1) then
+        Logical_Mem_Write (size := element_size) ea_segment (← Std.Bits.Add_int (n := 64) effective_address (i * (← Std.Integer.Positive_Divide element_size 8))) (← (do Runtime.assert (i * element_size ≤ size - element_size); pure (← require value[i *: element_size]))) Memory_Alignment_Type.Explicitly_Unaligned false false Memory_Type.Memory_Type_Unknown false
       else
         if (not fault_suppression) then
-          -- perform the address translation, but do not store to the address
           let logical : Address_Translation ← Create_Logical_Address ea_segment (← Std.Bits.Add_int (n := 64) effective_address (i * (← Std.Integer.Positive_Divide element_size 8))) element_size
           let linear : Address_Translation ← Translate_Logical_To_Linear logical Memory_Alignment_Type.Explicitly_Unaligned (← get).CS false
           Check_Data_Write_Breakpoint linear.linear_address linear.num_bytes

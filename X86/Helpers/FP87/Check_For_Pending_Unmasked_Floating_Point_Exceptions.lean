@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: 31b78b3f3af16c58b2c27adf2a6dc25e9c72a6b21573a514b07757ed1ecfa32c
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Exception_Info
 import X86.Helpers.Exception_Vector_Numbers
@@ -26,11 +25,15 @@ variable
 def FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
      :
     Runtime.SpecM Exception (State σ) Unit := do
-  if ((← FP87_Status.ES) == 0) then
+  if ((← FP87_Status.ES) == 0b0) then
     return ()
-  if ((← CR0.NE) == 0) then
+  if ((← CR0.NE) == 0b0) then
     Unimplemented_Feature "pending x87 exception requires legacy FERR#/IGNNE# signaling" false true
     return ()
-  throw (.raised (↑({ vector := MF_Exception, linear_address := 0, error_code := 0 } : Exception_Info) : Exception))
+  throw (.raised (↑({
+    vector := MF_Exception,
+    linear_address := 0x0000000000000000,
+    error_code := 0x00000000
+  } : Exception_Info) : Exception))
 
 end X86.Helpers

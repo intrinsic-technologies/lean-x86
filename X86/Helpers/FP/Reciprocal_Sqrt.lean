@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::Reciprocal_Sqrt; do not edit.
--- Source SHA256: 194de5bee6337cbe2931f75c51696ff75f11bb2f67e06a79d7d6c60b34b2c118
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3AReciprocal_Sqrt)
 import X86.Runtime
 import X86.Helpers.Emulate_RCPSS
@@ -37,8 +36,6 @@ def FP.Reciprocal_Sqrt {N : Int} (x : Bits N) : Runtime.SpecM Exception (State �
   Runtime.assert ((N == (16 : Int)) || (N == (32 : Int)))
   let E : Int := if N == 16 then 5 else 8
   let ctx : RoundingContext E N ← FP.Rounding_Context E N Rounding_Mode.Rounding_Mode_RNE true
-  -- denormals will be handled separately below, due the special behavior
-  -- for half-precision (N=16) negative denormals
   let ux : UFloat E N ← FP.Unpack (size := N) x E false
   let mut ur : Option (UFloat E N) := none
 
@@ -58,7 +55,6 @@ def FP.Reciprocal_Sqrt {N : Int} (x : Bits N) : Runtime.SpecM Exception (State �
     ur := some (← ContextZero (E := E) (N := N) ctx ux.sign)
 
   | UFloatClass_Type.UFLOAT_CLASS_NEGATIVE_ZERO | UFloatClass_Type.UFLOAT_CLASS_POSITIVE_ZERO => do
-    -- denormal input treated as zero
     ur := some (← ContextInfinity (E := E) (N := N) ctx ux.sign)
 
   | UFloatClass_Type.UFLOAT_CLASS_NEGATIVE_SUBNORMAL => do
@@ -76,9 +72,8 @@ def FP.Reciprocal_Sqrt {N : Int} (x : Bits N) : Runtime.SpecM Exception (State �
 
   | UFloatClass_Type.UFLOAT_CLASS_NEGATIVE_NORMAL | UFloatClass_Type.UFLOAT_CLASS_POSITIVE_NORMAL => do
     if (N == 32) then
-      let r : Bits 32 ← Emulate_RSQRTSS (← x[0 +: 32])
-      Runtime.assert (decide (N ≤ 32))
-      return (← r[0 +: N])
+      let r : Bits 32 ← Emulate_RSQRTSS (← require x[0 +: 32])
+      return r[0 +: N]
     else
       Unimplemented_Feature "FP::Reciprocal_Sqrt 16-bit" false true
       return (← Std.Bits.Zero N)

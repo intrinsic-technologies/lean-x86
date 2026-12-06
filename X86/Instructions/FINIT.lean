@@ -1,5 +1,4 @@
--- Generated from data/instruction/FINIT-FNINIT.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: f6ab33a96aed5d1fb26a61484963bc8ea2900af10c32863c8897e3283e16ee89
+-- Generated from data/instruction/FINIT-FNINIT.xml; do not edit.
 -- Description: data/sdm/FINIT-FNINIT.docbook
 -- Sets the FPU control, status, tag, instruction pointer, and data pointer registers to their
 -- default states.
@@ -25,19 +24,22 @@ namespace X86
 variable {σ : Type}
 
 def Instructions.Operations.FNINIT  : Runtime.SpecM Exception (State σ) Unit := do
-  -- Note: does not check for pending FP exceptions
 
-  FP87_Control.setIM 1
-  FP87_Control.setDM 1
-  FP87_Control.setZM 1
-  FP87_Control.setOM 1
-  FP87_Control.setUM 1
-  FP87_Control.setPM 1
-  FP87_Control.setSlice 6 2 (1 : Bits 2)
-  FP87_Control.setPC 3
-  FP87_Control.setRC 0
-  FP87_Control.setX 0
-  FP87_Control.setSlice 13 3 (0 : Bits 3)
+  FP87_Control.setIM 0b1
+  FP87_Control.setDM 0b1
+  FP87_Control.setZM 0b1
+  FP87_Control.setOM 0b1
+  FP87_Control.setUM 0b1
+  FP87_Control.setPM 0b1
+  let original := (← get).FP87_Control
+  let updated := assignSlice original 6 2 (0b01 : Bits 2)
+  modify ({ · with FP87_Control := updated })
+  FP87_Control.setPC 0b11
+  FP87_Control.setRC 0b00
+  FP87_Control.setX 0b0
+  let original_1 := (← get).FP87_Control
+  let updated_1 := assignSlice original_1 13 3 (0b000 : Bits 3)
+  modify ({ · with FP87_Control := updated_1 })
 
   FP87_Status.assign (← Std.Bits.Zero 16)
   FP87_Tag_Word.assign (← Std.Bits.All_Ones 16)
@@ -47,7 +49,6 @@ def Instructions.Operations.FNINIT  : Runtime.SpecM Exception (State σ) Unit :=
   FP87_FDS.assign (← Std.Bits.Zero 16)
   FP87_FOP.assign (← Std.Bits.Zero 11)
 
--- FNINIT: DB E3
 def Instructions.FNINIT
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

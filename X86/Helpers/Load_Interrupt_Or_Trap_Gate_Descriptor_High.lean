@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Load_Interrupt_Or_Trap_Gate_Descriptor_High; do not edit.
--- Source SHA256: 0cb4a1439bbd82ff389b8e99fa1e535aec23ffe4f9d446f48cf59ecf8b2ecfb4
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Load_Interrupt_Or_Trap_Gate_Descriptor_High)
 import X86.Runtime
 import X86.Helpers.Current_Mode
@@ -36,6 +35,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Physical_Mem_Read.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Load_Interrupt_Or_Trap_Gate_Descriptor_High
     (selector : Segment_Selector) (event_type : Vectored_Event_Type := Vectored_Event_Type.Hardware_Exception) (vector : Int := 0) (use_idt_error_code : Bool := false) :

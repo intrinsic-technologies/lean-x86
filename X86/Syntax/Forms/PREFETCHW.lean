@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/PREFETCHW.xml; do not edit.
+-- Generated from data/instruction/PREFETCHW.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,9 +6,7 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.PREFETCHW where
-  -- PREFETCHW_0F0Dr1: MEM0:r:mprefetch
   | PREFETCHW_0F0Dr1 (mem0 : MemoryOperand)
-  -- PREFETCHW_0F0Dr3: MEM0:r:mprefetch
   | PREFETCHW_0F0Dr3 (mem0 : MemoryOperand)
   deriving Repr, BEq, Inhabited
 

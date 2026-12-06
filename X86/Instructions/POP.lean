@@ -1,5 +1,4 @@
--- Generated from data/instruction/POP.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 4cf4c97bf5071853e7cb9e2db9a99aea6bbb31a5fb5c58b51b485d1e0a607af6
+-- Generated from data/instruction/POP.xml; do not edit.
 -- Description: data/sdm/POP.docbook
 -- Loads the value from the top of the stack to the location specified with the destination operand
 -- (or explicit opcode) and then increments the stack pointer.
@@ -46,6 +45,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.POP_SEG
@@ -54,7 +54,6 @@ def Instructions.Operations.POP_SEG
   Runtime.assert (operand_size == 16 || operand_size == 32 || operand_size == 64)
 
   let (result, new_rsp) ← Pop_Stack (← get).SS (← RSP) 16 operand_size
-  -- Updating the segment register may cause a fault and must be done before updating RSP
   return (result, new_rsp)
 
 def Instructions.Operations.POP
@@ -65,7 +64,6 @@ def Instructions.Operations.POP
   let (result, new_rsp) ← Pop_Stack (← get).SS (← RSP) operand_size operand_size
   return (result, new_rsp)
 
--- POP_ES: 07
 def Instructions.POP_ES
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -84,10 +82,9 @@ def Instructions.POP_ES
 
   let (result, new_rsp) ← Instructions.Operations.POP_SEG operand_size
 
-  ES.assign (← Load_Data_Segment (← result[0 +: 16]) (← get).ES (← get).RFLAGS false)
+  ES.assign (← Load_Data_Segment result[0 +: 16] (← get).ES (← get).RFLAGS false)
   Update_Stack_Pointer (← get).SS new_rsp
 
--- POP_SS: 17
 def Instructions.POP_SS
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -106,11 +103,10 @@ def Instructions.POP_SS
 
   let (result, new_rsp) ← Instructions.Operations.POP_SEG operand_size
 
-  SS.assign (← Load_Stack_Segment (← result[0 +: 16]) (← get).SS (← get).CPL (← get).RFLAGS true)
+  SS.assign (← Load_Stack_Segment result[0 +: 16] (← get).SS (← get).CPL (← get).RFLAGS true)
   Event_Blocked.setMOVSS_BLOCKING true
   Update_Stack_Pointer (← get).SS new_rsp
 
--- POP_DS: 1F
 def Instructions.POP_DS
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -129,14 +125,13 @@ def Instructions.POP_DS
 
   let (result, new_rsp) ← Instructions.Operations.POP_SEG operand_size
 
-  DS.assign (← Load_Data_Segment (← result[0 +: 16]) (← get).DS (← get).RFLAGS false)
+  DS.assign (← Load_Data_Segment result[0 +: 16] (← get).DS (← get).RFLAGS false)
   Update_Stack_Pointer (← get).SS new_rsp
 
--- POP_FS: 0F A1
 def Instructions.POP_FS
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -145,14 +140,13 @@ def Instructions.POP_FS
 
   let (result, new_rsp) ← Instructions.Operations.POP_SEG operand_size
 
-  FS.assign (← Load_Data_Segment (← result[0 +: 16]) (← get).FS (← get).RFLAGS false)
+  FS.assign (← Load_Data_Segment result[0 +: 16] (← get).FS (← get).RFLAGS false)
   Update_Stack_Pointer (← get).SS new_rsp
 
--- POP_GS: 0F A9
 def Instructions.POP_GS
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -161,14 +155,13 @@ def Instructions.POP_GS
 
   let (result, new_rsp) ← Instructions.Operations.POP_SEG operand_size
 
-  GS.assign (← Load_Data_Segment (← result[0 +: 16]) (← get).GS (← get).RFLAGS false)
+  GS.assign (← Load_Data_Segment result[0 +: 16] (← get).GS (← get).RFLAGS false)
   Update_Stack_Pointer (← get).SS new_rsp
 
--- POP_GPRv_58_0: 58+r
 def Instructions.POP_GPRv_58_0
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -178,18 +171,17 @@ def Instructions.POP_GPRv_58_0
   let (result, new_rsp) ← Instructions.Operations.POP operand_size
 
   Write_RSP (size := 64) new_rsp
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) (← opcode[2:0])) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) opcode[2:0]) result
 
--- POP_GPRv_58_1: 58+r
 def Instructions.POP_GPRv_58_1
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })
@@ -197,13 +189,12 @@ def Instructions.POP_GPRv_58_1
   let (result, new_rsp) ← Instructions.Operations.POP operand_size
 
   Write_RSP (size := 64) new_rsp
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) (← opcode[2:0])) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) opcode[2:0]) result
 
--- POP_GPRv_8F: 8F /0
 def Instructions.POP_GPRv_8F
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -213,13 +204,12 @@ def Instructions.POP_GPRv_8F
   let (result, new_rsp) ← Instructions.Operations.POP operand_size
 
   Write_RSP (size := 64) new_rsp
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- POP_MEMv: 8F /0
 def Instructions.POP_MEMv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 1 then 64 else if context.osz_prefix_present then 16 else 64
+  let operand_size : Int := if not context.is_mode64 then context.operand_size else if context.rex_w == 0b1 then 64 else if context.osz_prefix_present then 16 else 64
   let address_size : Int := context.address_size
 
   let disp8n : Int := 1
@@ -236,7 +226,7 @@ def Instructions.POP_MEMv
   let pop_rsp_delta : Bits 64 := new_rsp - (← RSP)
   let pop_ea : Bits 64 ← do
     if base_uses_rsp then
-      Std.Bits.Zero_Extend (source_size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← (effective_address + pop_rsp_delta)[0 +: address_size]))) 64
+      Std.Bits.Zero_Extend (source_size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (effective_address + pop_rsp_delta)[0 +: address_size])) 64
     else
       pure effective_address
   Logical_Mem_Write (size := operand_size) segment pop_ea result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false

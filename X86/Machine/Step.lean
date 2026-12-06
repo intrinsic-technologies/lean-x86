@@ -14,14 +14,23 @@ inductive StepResult (σ : Type) where
 
 variable [Bindings] {σ : Type} [PhysicalMemory σ]
 
-/-- The accelerated helpers the step runs, with `translation` and `events`: Intel's bodies by
-default, or implementations proved equal to them. -/
-structure Accelerators (translation : X86.Helpers.Translate_Linear_To_Physical.Semantics σ)
-    (events : X86.Helpers.Handle_Vectored_Event.Semantics σ) where
+/-- The accelerated helpers whose types depend on `codeSegment64`, the `Is_64Bit_Code_Segment`
+implementation. One structure holding both elaborates too slowly. -/
+structure Accelerators.Dependent
+    (translation : X86.Helpers.Translate_Linear_To_Physical.Semantics σ)
+    (events : X86.Helpers.Handle_Vectored_Event.Semantics σ)
+    (codeSegment64 : X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))) where
   fetch : letI := translation; X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ)) := ⟨_, rfl⟩
   debugTraps : X86.Accelerate (X86.Helpers.Check_Debug_Traps.source (σ := σ)) := ⟨_, rfl⟩
   asynchronousEvent : letI := translation; letI := events
     X86.Accelerate (X86.Helpers.Handle_Asynchronous_Event.source (σ := σ)) := ⟨_, rfl⟩
+
+/-- The accelerated helpers the step runs, with `translation` and `events`: Intel's bodies by
+default, or implementations proved equal to them. -/
+structure Accelerators (translation : X86.Helpers.Translate_Linear_To_Physical.Semantics σ)
+    (events : X86.Helpers.Handle_Vectored_Event.Semantics σ) where
+  codeSegment64 : X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ)) := ⟨_, rfl⟩
+  dependent : Accelerators.Dependent translation events codeSegment64 := {}
 
 /--
 Execute the generated step, including event handling, fetch and exceptions.
@@ -48,9 +57,10 @@ def step (state : X86.State σ)
     (accelerators : Accelerators translation events := {}) : Option (StepResult σ) :=
   letI := translation
   letI := events
-  letI := accelerators.fetch
-  letI := accelerators.debugTraps
-  letI := accelerators.asynchronousEvent
+  letI := accelerators.codeSegment64
+  letI := accelerators.dependent.fetch
+  letI := accelerators.dependent.debugTraps
+  letI := accelerators.dependent.asynchronousEvent
   letI := Bindings.cpuidBinding (σ := σ)
   letI := Bindings.numerical (σ := σ)
   letI := Bindings.remainderReduction (σ := σ)

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Instruction_Map; do not edit.
--- Source SHA256: bcbd87b859aa60ab1c07490cf06ad1dbfe211b618afb65736263989e44f99abe
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Instruction_Map)
 import X86.Runtime
 

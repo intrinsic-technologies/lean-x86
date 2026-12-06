@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Report_Alignment_Check_Exception; do not edit.
--- Source SHA256: 72dcce08b8dee31f8d63a6b98d5109191e109bcf4268a3005cda440cf80c45c6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Report_Alignment_Check_Exception)
 import X86.Runtime
 import X86.Helpers.Exception_Info
@@ -16,7 +15,6 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- This procedure never returns normally; its result type is unrestricted.
 def Report_Alignment_Check_Exception {α : Type} (error_code : Bits 32) : Result α := do
   throw (.raised (↑({
     vector := AC_Exception,

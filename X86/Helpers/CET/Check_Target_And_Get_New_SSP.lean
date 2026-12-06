@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: CET::Check_Target_And_Get_New_SSP; do not edit.
--- Source SHA256: fef3f9500ed0d2c8ff8b8093885ee58f1b44aead025b8c7ea2ef40a05ab7c525
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=CET%3A%3ACheck_Target_And_Get_New_SSP)
 import X86.Runtime
 import X86.Helpers.CET.Check_Expected_Target
@@ -24,6 +23,7 @@ variable {σ : Type}
 variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.CET.Shadow_Stack_Read.Binding σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def CET.Check_Target_And_Get_New_SSP
     (new_cs : Segment) (new_rip : Bits 64) :

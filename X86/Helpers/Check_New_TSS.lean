@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_New_TSS; do not edit.
--- Source SHA256: f1ed042736c46d4636db815c68a3c81dde375aa5af6297dbc321a06a9e7cf033
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_New_TSS)
 import X86.Runtime
 import X86.Helpers.Segment
@@ -15,12 +14,10 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Check_New_TSS.Binding (σ : Type) where
   call (new_task : Segment) (initiator : Task_Switch_Initiator) :
     Runtime.SpecM Exception (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Check_New_TSS.Binding
 
 variable {σ : Type}

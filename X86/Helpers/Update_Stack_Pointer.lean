@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Update_Stack_Pointer; do not edit.
--- Source SHA256: 686ce8dc6838955247342fe6b790951762f97239a5f373a0a2bf02bac1dc5ccb
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Update_Stack_Pointer)
 import X86.Runtime
 import X86.Helpers.Registers
@@ -18,6 +17,9 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+
 def Update_Stack_Pointer
     (new_ss : Segment) (new_rsp : Bits 64) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -25,7 +27,7 @@ def Update_Stack_Pointer
   modify ({ · with SS := new_ss })
   if ((← Stack_Address_Size new_ss) == 16) then
     let mut RSP_target ← RSP
-    RSP_target := (← setSliceChecked RSP_target 0 16 (← new_rsp[0 +: 16]))
+    RSP_target := (assignSlice RSP_target 0 16 new_rsp[0 +: 16])
     RSP_write RSP_target
   else
     RSP_write new_rsp

@@ -13,6 +13,9 @@ inputs:
     description: Ordered fallback key prefixes
     required: false
     default: ''
+  lookup-only:
+    description: Check cache availability without downloading it
+    default: 'false'
   fail-on-cache-miss:
     description: Fail when the retry also restores nothing
     required: false
@@ -36,6 +39,7 @@ runs:
         path: ${{ inputs.path }}
         key: ${{ inputs.key }}
         restore-keys: ${{ inputs.restore-keys }}
+        lookup-only: ${{ inputs.lookup-only }}
     - id: retry
       if: steps.first.outputs.cache-matched-key == ''
       uses: actions/cache/restore@v6.1.0
@@ -43,4 +47,5 @@ runs:
         path: ${{ inputs.path }}
         key: ${{ inputs.key }}
         restore-keys: ${{ inputs.restore-keys }}
+        lookup-only: ${{ inputs.lookup-only }}
         fail-on-cache-miss: ${{ inputs.fail-on-cache-miss }}

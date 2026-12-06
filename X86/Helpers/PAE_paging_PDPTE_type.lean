@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: PAE_paging_PDPTE_type; do not edit.
--- Source SHA256: f06fe54dd6159efefdbcf9956234775fce3c2947dfc9a133e9584eda96906f47
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=PAE_paging_PDPTE_type)
 import X86.Runtime
 

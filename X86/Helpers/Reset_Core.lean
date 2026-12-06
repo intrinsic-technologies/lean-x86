@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Reset_Core; do not edit.
--- Source SHA256: d06871b5d09ec9341fd81d0e10af4df159dec33385f0579995425f95533a35b1
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Reset_Core)
 import X86.Runtime
 import X86.Helpers.Clear_Debug_Traps
@@ -28,16 +27,16 @@ variable
   [X86.Reset_Registers.Binding σ]
 
 def Reset_Core (is_cold_reset : Bool) : Runtime.SpecM Exception (State σ) Unit := do
-  modify ({ · with RIP := (65520 : Bits 64) })
+  modify ({ · with RIP := (0x000000000000FFF0 : Bits 64) })
 
-  CS.setselector (61440 : Bits 16)
+  CS.setselector (0xF000 : Bits 16)
   CS.setdescriptor (Runtime.InitializedBits.ofValue (← Std.Bits.Zero 64))
-  CS.assign (← Set_Segment_Base 4294901760 (← get).CS)
-  CS.setdescriptor (← Segment_Descriptor.setLimit.partial (← get).CS.descriptor (65535 : Bits 20))
-  CS.setdescriptor (← Segment_Descriptor.setA.partial (← get).CS.descriptor (1 : Runtime.Bit))
-  CS.setdescriptor (← Segment_Descriptor.setR.partial (← get).CS.descriptor (1 : Runtime.Bit))
-  CS.setdescriptor (← Segment_Descriptor.setS.partial (← get).CS.descriptor (1 : Runtime.Bit))
-  CS.setdescriptor (← Segment_Descriptor.setP.partial (← get).CS.descriptor (1 : Runtime.Bit))
+  CS.assign (← Set_Segment_Base 0x00000000FFFF0000 (← get).CS)
+  CS.setdescriptor (← Segment_Descriptor.setLimit.partial (← get).CS.descriptor (0x0FFFF : Bits 20))
+  CS.setdescriptor (← Segment_Descriptor.setA.partial (← get).CS.descriptor (0b1 : Runtime.Bit))
+  CS.setdescriptor (← Segment_Descriptor.setR.partial (← get).CS.descriptor (0b1 : Runtime.Bit))
+  CS.setdescriptor (← Segment_Descriptor.setS.partial (← get).CS.descriptor (0b1 : Runtime.Bit))
+  CS.setdescriptor (← Segment_Descriptor.setP.partial (← get).CS.descriptor (0b1 : Runtime.Bit))
   CS.setdescriptor_valid (some true)
   CS.setis_code (some true)
 
@@ -50,33 +49,31 @@ def Reset_Core (is_cold_reset : Bool) : Runtime.SpecM Exception (State σ) Unit 
   SS.assign (← Get_Init_Segment_Value)
   SS.setis_stack (some true)
 
-  -- todo:
-  -- EDX := 000n06xxH
-  -- Where “n” is the Extended Model Value for the respective processor, and “xx” := don’t care.
-
   GDTR.setbase (← Std.Bits.Zero 64)
-  GDTR.setlimit (65535 : Bits 16)
+  GDTR.setlimit (0xFFFF : Bits 16)
 
   IDTR.setbase (← Std.Bits.Zero 64)
-  IDTR.setlimit (65535 : Bits 16)
+  IDTR.setlimit (0xFFFF : Bits 16)
 
   LDTR.setselector (← Std.Bits.Zero 16)
   LDTR.assign (← Set_Segment_Base (← Std.Bits.Zero 64) (← get).LDTR)
   LDTR.setdescriptor (Runtime.InitializedBits.ofValue (← Std.Bits.Zero 64))
-  LDTR.setdescriptor (← Segment_Descriptor.setLimit.partial (← get).LDTR.descriptor (65535 : Bits 20))
-  LDTR.setdescriptor (← Segment_Descriptor.setType.partial (← get).LDTR.descriptor (2 : Bits 4))
-  LDTR.setdescriptor (← Segment_Descriptor.setP.partial (← get).LDTR.descriptor (1 : Runtime.Bit))
+  LDTR.setdescriptor (← Segment_Descriptor.setLimit.partial (← get).LDTR.descriptor (0x0FFFF : Bits 20))
+  LDTR.setdescriptor (← Segment_Descriptor.setType.partial (← get).LDTR.descriptor (0b0010 : Bits 4))
+  LDTR.setdescriptor (← Segment_Descriptor.setP.partial (← get).LDTR.descriptor (0b1 : Runtime.Bit))
   LDTR.setdescriptor_valid (some true)
 
   TR.setselector (← Std.Bits.Zero 16)
   TR.assign (← Set_Segment_Base (← Std.Bits.Zero 64) (← get).TR)
   TR.setdescriptor (Runtime.InitializedBits.ofValue (← Std.Bits.Zero 64))
-  TR.setdescriptor (← Segment_Descriptor.setLimit.partial (← get).TR.descriptor (65535 : Bits 20))
-  TR.setdescriptor (← Segment_Descriptor.setType.partial (← get).TR.descriptor (11 : Bits 4))
-  TR.setdescriptor (← Segment_Descriptor.setP.partial (← get).TR.descriptor (1 : Runtime.Bit))
+  TR.setdescriptor (← Segment_Descriptor.setLimit.partial (← get).TR.descriptor (0x0FFFF : Bits 20))
+  TR.setdescriptor (← Segment_Descriptor.setType.partial (← get).TR.descriptor (0b1011 : Bits 4))
+  TR.setdescriptor (← Segment_Descriptor.setP.partial (← get).TR.descriptor (0b1 : Runtime.Bit))
   TR.setdescriptor_valid (some true)
 
-  XINIT_BV.setSlice 0 1 (1 : Runtime.Bit)
+  let original := (← get).XINIT_BV
+  let updated := assignSlice original 0 1 (0b1 : Runtime.Bit)
+  modify ({ · with XINIT_BV := updated })
 
   Reset_Registers is_cold_reset
   Reset_MSRs is_cold_reset
@@ -97,13 +94,11 @@ def Reset_Core (is_cold_reset : Bool) : Runtime.SpecM Exception (State σ) Unit 
   modify ({ · with «TSX::HLE_Active» := false })
   modify ({ · with «TSX::HLE_Nest_Count» := (0 : Int) })
   «TSX::HLE_Restart_RIP».assign (← Std.Bits.Zero 64)
-  -- this is implementation dependent, not sure where this value comes from yet
   modify ({ · with «TSX::MAX_HLE_NEST_COUNT» := (7 : Int) })
 
   modify ({ · with «TSX::RTM_Nest_Count» := (0 : Int) })
   modify ({ · with «TSX::RTM_Active» := false })
   «TSX::RTM_Fallback_RIP».assign (← Std.Bits.Zero 64)
-  -- this is implementation dependent, not sure where this value comes from yet
   modify ({ · with «TSX::MAX_RTM_NEST_COUNT» := (7 : Int) })
 
   modify ({ · with «TSX::SUSLDTRK_Active» := false })

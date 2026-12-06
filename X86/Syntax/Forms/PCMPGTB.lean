@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/PCMPGTB-PCMPGTW-PCMPGTD.xml; do not edit.
+-- Generated from data/instruction/PCMPGTB-PCMPGTW-PCMPGTD.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,29 +6,17 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.PCMPGTB where
-  -- PCMPGTB_MMXq_MEMq: REG0=MMX_R():rw:q:i8 MEM0:r:q:i8
   | PCMPGTB_MMXq_MEMq (reg0 : Registers.MMX) (mem0 : MemoryOperand)
-  -- PCMPGTB_MMXq_MMXq: REG0=MMX_R():rw:q:i8 REG1=MMX_B():r:q:i8
   | PCMPGTB_MMXq_MMXq (reg0 : Registers.MMX) (reg1 : Registers.MMX)
-  -- PCMPGTB_XMMdq_MEMdq: REG0=XMM_R():rw:dq:i8 MEM0:r:dq:i8
   | PCMPGTB_XMMdq_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- PCMPGTB_XMMdq_XMMdq: REG0=XMM_R():rw:dq:i8 REG1=XMM_B():r:dq:i8
   | PCMPGTB_XMMdq_XMMdq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
-  -- PCMPGTD_MMXq_MEMq: REG0=MMX_R():rw:q:i32 MEM0:r:q:i32
   | PCMPGTD_MMXq_MEMq (reg0 : Registers.MMX) (mem0 : MemoryOperand)
-  -- PCMPGTD_MMXq_MMXq: REG0=MMX_R():rw:q:i32 REG1=MMX_B():r:q:i32
   | PCMPGTD_MMXq_MMXq (reg0 : Registers.MMX) (reg1 : Registers.MMX)
-  -- PCMPGTD_XMMdq_MEMdq: REG0=XMM_R():rw:dq:i32 MEM0:r:dq:i32
   | PCMPGTD_XMMdq_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- PCMPGTD_XMMdq_XMMdq: REG0=XMM_R():rw:dq:i32 REG1=XMM_B():r:dq:i32
   | PCMPGTD_XMMdq_XMMdq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
-  -- PCMPGTW_MMXq_MEMq: REG0=MMX_R():rw:q:i16 MEM0:r:q:i16
   | PCMPGTW_MMXq_MEMq (reg0 : Registers.MMX) (mem0 : MemoryOperand)
-  -- PCMPGTW_MMXq_MMXq: REG0=MMX_R():rw:q:i16 REG1=MMX_B():r:q:i16
   | PCMPGTW_MMXq_MMXq (reg0 : Registers.MMX) (reg1 : Registers.MMX)
-  -- PCMPGTW_XMMdq_MEMdq: REG0=XMM_R():rw:dq:i16 MEM0:r:dq:i16
   | PCMPGTW_XMMdq_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- PCMPGTW_XMMdq_XMMdq: REG0=XMM_R():rw:dq:i16 REG1=XMM_B():r:dq:i16
   | PCMPGTW_XMMdq_XMMdq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
   deriving Repr, BEq, Inhabited
 

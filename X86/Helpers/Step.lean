@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction; do not edit.
--- Source SHA256: b7d447e99fd846ce2902a922fb1467a28512ddf8c42318f4d1749b45ae7acaed
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
 import X86.Helpers.Check_Debug_Traps
 import X86.Helpers.Clear_Debug_Traps
@@ -113,6 +112,7 @@ variable
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
   [X86.Config.Value.Feature_Ingore_FCS_FDS_Deprecation]
   [X86.Config.Value.Feature_LAM_Moffs_Displacement]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Check_Debug_Traps.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Handle_Asynchronous_Event.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
@@ -136,7 +136,7 @@ def Step  : Runtime.PartialSpecM Exception (State σ) Unit := do
     if (not (← Runtime.liftTotal (Handle_Asynchronous_Event))) then
       match (← get).Thread_Status with
       | Thread_Status_Type.THREAD_ACTIVE => do
-        if (((← Runtime.liftTotal (In_PVI_Mode)) or (← Runtime.liftTotal (In_VME_Mode))) and (← Runtime.liftTotal (RFLAGS.VIF)) == 1 and (← Runtime.liftTotal (RFLAGS.VIP)) == 1) then
+        if (((← Runtime.liftTotal (In_PVI_Mode)) or (← Runtime.liftTotal (In_VME_Mode))) and (← Runtime.liftTotal (RFLAGS.VIF)) == 0b1 and (← Runtime.liftTotal (RFLAGS.VIP)) == 0b1) then
           liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
         Runtime.liftTotal (Check_Debug_Traps branch_taken_on_previous_step)
@@ -144,8 +144,7 @@ def Step  : Runtime.PartialSpecM Exception (State σ) Unit := do
         -- SDM, Volume 3B, section 18.3.1.1 "Instruction-Breakpoint Exception Condition", "The RF Flag
         -- is cleared at the start of the instruction after the check for code breakpoint, CS limit
         -- violation and FP exceptions".
-        -- We currently don't have the granularity to clear this in the appropriate place...
-        Runtime.liftTotal (RFLAGS.setRF 0)
+        Runtime.liftTotal (RFLAGS.setRF 0b0)
         modify ({ · with Repeat_String_RF_Pending := false })
 
         Fetch_And_Execute
@@ -156,7 +155,9 @@ def Step  : Runtime.PartialSpecM Exception (State σ) Unit := do
         if (not (← get).Branch_Taken and not (← get).Repeat_String_Operation and not (← get).«MSRLIST::In_Process») then
           Runtime.liftTotal (RIP.assign (← get).Next_IP)
           if (not (← Runtime.liftTotal (In_64Bit_Mode))) then
-            Runtime.liftTotal (RIP.setSlice 32 32 (← Std.Bits.Zero 32))
+            let original := (← get).RIP
+            let updated := assignSlice original 32 32 (← Std.Bits.Zero 32)
+            modify ({ · with RIP := updated })
 
       | Thread_Status_Type.THREAD_HALTED => do
         Runtime.liftTotal (Check_Debug_Traps false)

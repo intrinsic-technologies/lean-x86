@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/CVTDQ2PD.xml; do not edit.
+-- Generated from data/instruction/CVTDQ2PD.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,9 +6,7 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.CVTDQ2PD where
-  -- CVTDQ2PD_XMMpd_MEMq: REG0=XMM_R():w:pd:f64 MEM0:r:q:i32
   | CVTDQ2PD_XMMpd_MEMq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- CVTDQ2PD_XMMpd_XMMq: REG0=XMM_R():w:pd:f64 REG1=XMM_B():r:q:i32
   | CVTDQ2PD_XMMpd_XMMq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
   deriving Repr, BEq, Inhabited
 

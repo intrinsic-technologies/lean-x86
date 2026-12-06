@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: CET::Is_Allowed_By_Legacy_Compatibility_Treatment; do not edit.
--- Source SHA256: 19b97d856129451a780effc1d9aae17a4aba6964f82ebb0a266234fda07e7c1e
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=CET%3A%3AIs_Allowed_By_Legacy_Compatibility_Treatment)
 import X86.Runtime
 import X86.Helpers.Compute_Linear_Address
@@ -25,6 +24,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Physical_Mem_Read.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def CET.Is_Allowed_By_Legacy_Compatibility_Treatment
     (cpl : Int) :
@@ -33,24 +33,22 @@ def CET.Is_Allowed_By_Legacy_Compatibility_Treatment
 
   let cet_msr : IA32_U_CET_Type ← IA32_CET cpl
 
-  if (cet_msr.LEG_IW_EN == 1) then
-    let bitmap_base_address : Bits 64 ← concatBits (leftSize := 52) (rightSize := 12) cet_msr.EB_LEG_BITMAP_BASE (← Std.Bits.Zero 12)
+  if (cet_msr.LEG_IW_EN == 0b1) then
+    let bitmap_base_address : Bits 64 := concatBits (leftSize := 52) (rightSize := 12) cet_msr.EB_LEG_BITMAP_BASE (← Std.Bits.Zero 12)
     let linear_address : Bits 64 ← Compute_Linear_Address (← get).CS (← get).RIP (← get).CS
-
-    -- todo: adjust for SGX elrange base when in an enclave
 
     let bitmap_linear_address : Bits 64 ← do
       if not (← In_64Bit_Mode) then
-        pure (bitmap_base_address + (← Std.Bits.Zero_Extend (source_size := 17) (← linear_address[31:15]) 64))
+        pure (bitmap_base_address + (← Std.Bits.Zero_Extend (source_size := 17) linear_address[31:15] 64))
       else
-        if (← CR4.LA57) == 0 then
-          pure (bitmap_base_address + (← Std.Bits.Zero_Extend (source_size := 33) (← sliceInclusive (← get).RIP 47 15) 64))
+        if (← CR4.LA57) == 0b0 then
+          pure (bitmap_base_address + (← Std.Bits.Zero_Extend (source_size := 33) (Runtime.sliceInclusive (← get).RIP 47 15) 64))
         else
-          pure (bitmap_base_address + (← Std.Bits.Zero_Extend (source_size := 42) (← sliceInclusive (← get).RIP 56 15) 64))
+          pure (bitmap_base_address + (← Std.Bits.Zero_Extend (source_size := 42) (Runtime.sliceInclusive (← get).RIP 56 15) 64))
 
     let bitmap_byte : Bits 8 ← Linear_Mem_Read bitmap_linear_address 8 true
 
-    return (← Runtime.invalidOperands (result := Runtime.Bit) (bitmap_byte, (← linear_address[14:12]))) == 1
+    return (← Runtime.invalidOperands (result := Runtime.Bit) (bitmap_byte, linear_address[14:12])) == 0b1
 
   return false
 

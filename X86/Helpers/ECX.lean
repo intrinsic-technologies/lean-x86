@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: ECX; do not edit.
--- Source SHA256: 0ea82ce3a6a86af0859bee6dd1f3a68a1a03c45e59be35166cfc25bf8bf43ccb
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=ECX)
 import X86.Runtime
 import X86.Helpers.Registers
@@ -17,6 +16,6 @@ namespace X86.Helpers
 variable {σ : Type}
 
 def ECX  : Runtime.SpecM Exception (State σ) (Bits 32) := do
-  return (← sliceInclusive (← RCX) 31 0)
+  return Runtime.sliceInclusive (← RCX) 31 0
 
 end X86.Helpers

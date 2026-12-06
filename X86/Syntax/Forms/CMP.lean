@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/CMP.xml; do not edit.
+-- Generated from data/instruction/CMP.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,37 +6,21 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.CMP where
-  -- CMP_AL_IMMb: REG0=XED_REG_AL:r:IMPL IMM0:r:b:i8
   | CMP_AL_IMMb (imm0 : Immediate)
-  -- CMP_GPR8_GPR8_38: REG0=GPR8_B():r REG1=GPR8_R():r
   | CMP_GPR8_GPR8_38 (reg0 : Registers.GPR8) (reg1 : Registers.GPR8)
-  -- CMP_GPR8_GPR8_3A: REG0=GPR8_R():r REG1=GPR8_B():r
   | CMP_GPR8_GPR8_3A (reg0 : Registers.GPR8) (reg1 : Registers.GPR8)
-  -- CMP_GPR8_IMMb_80r7: REG0=GPR8_B():r IMM0:r:b:i8
   | CMP_GPR8_IMMb_80r7 (reg0 : Registers.GPR8) (imm0 : Immediate)
-  -- CMP_GPR8_MEMb: REG0=GPR8_R():r MEM0:r:b
   | CMP_GPR8_MEMb (reg0 : Registers.GPR8) (mem0 : MemoryOperand)
-  -- CMP_GPRv_GPRv_39: REG0=GPRv_B():r REG1=GPRv_R():r
   | CMP_GPRv_GPRv_39 (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMP_GPRv_GPRv_3B: REG0=GPRv_R():r REG1=GPRv_B():r
   | CMP_GPRv_GPRv_3B (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- CMP_GPRv_IMMb: REG0=GPRv_B():r IMM0:r:b:i8
   | CMP_GPRv_IMMb (reg0 : Registers.GPRv) (imm0 : Immediate)
-  -- CMP_GPRv_IMMz: REG0=GPRv_B():r IMM0:r:z
   | CMP_GPRv_IMMz (reg0 : Registers.GPRv) (imm0 : Immediate)
-  -- CMP_GPRv_MEMv: REG0=GPRv_R():r MEM0:r:v
   | CMP_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- CMP_MEMb_GPR8: MEM0:r:b REG0=GPR8_R():r
   | CMP_MEMb_GPR8 (mem0 : MemoryOperand) (reg0 : Registers.GPR8)
-  -- CMP_MEMb_IMMb_80r7: MEM0:r:b IMM0:r:b:i8
   | CMP_MEMb_IMMb_80r7 (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- CMP_MEMv_GPRv: MEM0:r:v REG0=GPRv_R():r
   | CMP_MEMv_GPRv (mem0 : MemoryOperand) (reg0 : Registers.GPRv)
-  -- CMP_MEMv_IMMb: MEM0:r:v IMM0:r:b:i8
   | CMP_MEMv_IMMb (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- CMP_MEMv_IMMz: MEM0:r:v IMM0:r:z
   | CMP_MEMv_IMMz (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- CMP_OrAX_IMMz: REG0=OrAX():r:IMPL IMM0:r:z
   | CMP_OrAX_IMMz (reg0 : Registers.OrAX) (imm0 : Immediate)
   deriving Repr, BEq, Inhabited
 

@@ -1,5 +1,4 @@
--- Generated from data/instruction/INVD.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: b60ab9c69dd0f8aed440e6b13077b78166c98f7055e08a92062cce326bd1eae8
+-- Generated from data/instruction/INVD.xml; do not edit.
 -- Description: data/sdm/INVD.docbook
 -- Invalidates (flushes) the processor’s internal caches and issues a special-function bus cycle
 -- that directs external caches to also flush themselves.
@@ -33,12 +32,11 @@ variable
   [X86.Helpers.VM_Exit.Binding σ]
 
 def Instructions.Operations.INVD  : Runtime.SpecM Exception (State σ) Unit := do
-  if ((← CPUID_INVD_DISABLE_POST_BIOS_DONE) and (← get).BIOS_DONE.ENABLE_IA_UNTRUSTED == 1 or (← get).PRMRR_PHYS_MASK.VALID == 1) then
+  if ((← CPUID_INVD_DISABLE_POST_BIOS_DONE) and (← get).BIOS_DONE.ENABLE_IA_UNTRUSTED == 0b1 or (← get).PRMRR_PHYS_MASK.VALID == 0b1) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   Cache.Invalidate
 
--- INVD: 0F 08
 def Instructions.INVD
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

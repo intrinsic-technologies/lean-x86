@@ -1,6 +1,4 @@
--- Generated from isa-tools/stdlib/stdlib.isa: reachable source declarations; do not edit.
--- Source SHA256: 66aec8f980e353fe6e414bbdfb61bf9090ceed715efe3847f0bb240fd0ce35fb
--- [isa-tools standard library](https://github.com/IntelLabs/isa-tools/blob/16260979137c38339743a04b7fd5d9f0fa8a6ee5/stdlib.isa)
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Std.Bits.All_Ones
 import X86.Helpers.Std.Bits.Shift_Right_Arithmetic_Restricted
@@ -24,7 +22,7 @@ def Std.Bits.Shift_Right_Arithmetic {size : Int}
   if (decide (amount < size)) then
     return (← Std.Bits.Shift_Right_Arithmetic_Restricted (size := size) x amount)
   else
-    if ((← x[size - 1 +: 1]) == 0) then
+    if ((← require x[size - 1 +: 1]) == 0b0) then
       return (← Std.Bits.Zero size)
     else
       return (← Std.Bits.All_Ones size)

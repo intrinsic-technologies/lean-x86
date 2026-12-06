@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Direct_Memory_Offset; do not edit.
--- Source SHA256: d7ce74b635cb0c96ba03561442c50c8b9814db3160f53997cfc5845033b4f951
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Direct_Memory_Offset)
 import X86.Runtime
 import X86.Cpuid
@@ -31,6 +30,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Config.Value.Feature_LAM_Moffs_Displacement]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Direct_Memory_Offset

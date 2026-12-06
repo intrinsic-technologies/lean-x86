@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 5f621c2fd510e513fd0e6c28e703fbdccbabd579b131a470ecc155d8ca13d1d4
+-- Generated; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=STR)
 import X86.Runtime
 import X86.Helpers.Current_Mode
@@ -42,11 +41,10 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 -- The executable XML omits STR. SDM Vol. 2, STR stores the task-register selector.
--- Register destinations are zero-extended; memory destinations are always 16 bits.
--- The VM-exit interface remains explicit, as in the supplied SLDT implementation.
 def Instructions.Operations.STR
     (width : Int) :
     Runtime.SpecM Exception (State σ) (Bits width) := do
@@ -62,9 +60,9 @@ def Check_STR (context : Instruction_Context) : Runtime.SpecM Exception (State �
     pure ((__check450 == Execution_Mode.Real_Address_Mode) || (__check450 == Execution_Mode.Virtual_8086_Mode)))) then
     liftM (Report_Invalid_Opcode)
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_LDTR_TR
-  if ((← CR4.UMIP) == 1 and (← get).CPL != 0) then
+  if ((← CR4.UMIP) == 0b1 and (← get).CPL != 0) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
 def Instructions.STR_GPRv
@@ -73,7 +71,7 @@ def Instructions.STR_GPRv
   Check_STR context
   modify ({ · with Next_IP := ip })
   let result : Bits context.operand_size ← Instructions.Operations.STR context.operand_size
-  Write_GPR (size := context.operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := context.operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
 def Instructions.STR_MEMw
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :

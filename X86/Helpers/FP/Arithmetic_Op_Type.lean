@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::Arithmetic_Op_Type; do not edit.
--- Source SHA256: c132463817382017392eb94fbc07da1da2cb5b6b44193a7973ef6b880831f473
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3AArithmetic_Op_Type)
 import X86.Runtime
 

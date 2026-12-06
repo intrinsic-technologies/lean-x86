@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::Rounding_Context; do not edit.
--- Source SHA256: 623ab36dbe420e0f5eb3fa11a5ba078d77642bdc5696119693bc6f83011417b6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3ARounding_Context)
 import X86.Runtime
 import X86.Helpers.Rounding_Mode

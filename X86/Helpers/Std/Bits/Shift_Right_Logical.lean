@@ -1,6 +1,4 @@
--- Generated from isa-tools/stdlib/stdlib.isa: reachable source declarations; do not edit.
--- Source SHA256: e5bacc96460538fab567ab63faee4bd09ca10dd1216b50eaea31128394563b12
--- [isa-tools standard library](https://github.com/IntelLabs/isa-tools/blob/16260979137c38339743a04b7fd5d9f0fa8a6ee5/stdlib.isa)
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Std.Bits.Shift_Right_Logical_Restricted
 import X86.Helpers.Std.Bits.Zero

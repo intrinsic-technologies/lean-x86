@@ -1,6 +1,4 @@
--- Generated from isa-tools/stdlib/stdlib.isa: reachable source declarations; do not edit.
--- Source SHA256: bf2d1b812a3a482b566438ae347bab33a99b8e16dad06bcbfd9acdeadb318e2e
--- [isa-tools standard library](https://github.com/IntelLabs/isa-tools/blob/16260979137c38339743a04b7fd5d9f0fa8a6ee5/stdlib.isa)
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Std.Integer.Exp
 import X86.State
@@ -27,6 +25,6 @@ def Std.Bits.Signed_Saturate
         pure (- (← (2 : Int) ** (size - 1)))
       else
         pure x
-  return (← r[0 +: size])
+  return r[0 +: size]
 
 end X86.Helpers

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Is_Unmasked_Exception; do not edit.
--- Source SHA256: 0460786aebcf87d5ba011baf25358f07f24c8eebb78e4ab359885700d4711126
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3AIs_Unmasked_Exception)
 import X86.Runtime
 import X86.Helpers.FP_Exception_Flags_Type

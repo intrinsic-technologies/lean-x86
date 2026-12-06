@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Level_5_Or_4_Paging_PML4E_Type; do not edit.
--- Source SHA256: 3221e0334be432137ac151a26395bc47ba5ff6dba2b66f1c085084d76c72ec5e
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Level_5_Or_4_Paging_PML4E_Type)
 import X86.Runtime
 

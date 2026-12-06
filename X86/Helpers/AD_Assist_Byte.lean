@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: AD_Assist_Byte; do not edit.
--- Source SHA256: 9db7ebca44b3334556fe263b462a4acd4e5d18e4dece0cf79b2ffbe4bf4b6499
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=AD_Assist_Byte)
 import X86.Runtime
 

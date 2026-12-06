@@ -1,5 +1,4 @@
--- Generated from Intel XML instruction-form metadata and XED encoding tables; generated selection and dispatch, not an Intel decoder body; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; reserved-encoding bounds: datafiles/amd/xed-amd-3dnow.txt, datafiles/amd/xed-amd-base.txt, datafiles/amd/xed-amd-clzero.txt, datafiles/amd/xed-amd-invlpgb.txt, datafiles/amd/xed-amd-mcommit.txt, datafiles/amd/xed-amd-monitorx.txt, datafiles/amd/xed-amd-rdpru.txt, datafiles/amd/xed-amd-snp.txt, datafiles/amd/xed-amd-sse4a.txt, datafiles/amd/xed-amd-svm.txt, datafiles/apx-f/apx-ppx-isa.xed.txt, datafiles/bdw/adox-adcx-isa.xed.txt, datafiles/cldemote/cldemote-isa.xed.txt, datafiles/clflushopt/clflushopt.xed.txt, datafiles/clwb/clwb.xed.txt, datafiles/enqcmd/enqcmd-isa.xed.txt, datafiles/fred/fred-isa.xed.txt, datafiles/fsgsbase/fsgsbase-isa.xed.txt, datafiles/gfni-vaes-vpcl/gfni-sse-isa.xed.txt, datafiles/hreset/hreset-isa.xed.txt, datafiles/hsw/invpcid-isa.xed.txt, datafiles/hsw/rtm-isa.xed.txt, datafiles/hsw/vmfunc-isa.xed.txt, datafiles/hswbmi/tzcnt-isa.xed.txt, datafiles/ibhf/ibhf-isa.xed.txt, datafiles/iprefetch/iprefetch-isa.xed.txt, datafiles/keylocker/keylocker-isa.xed.txt, datafiles/movdir/movdir-isa.xed.txt, datafiles/mpx/mpx-isa.txt, datafiles/msrlist/msrlist-isa.xed.txt, datafiles/pbndkb/pbndkb-isa.xed.txt, datafiles/pconfig/pconfig-isa.xed.txt, datafiles/pku/pku-isa.xed.txt, datafiles/pt/intelpt-isa.xed.txt, datafiles/rao-int/rao-int-isa.xed.txt, datafiles/rdpid/rdpid-isa.xed.txt, datafiles/rdrand/rdrand-isa.xed.txt, datafiles/rdseed/rdseed-isa.xed.txt, datafiles/serialize/serialize-isa.xed.txt, datafiles/sgx-enclv/sgx-enclv-isa.xed.txt, datafiles/sgx/sgx-isa.xed.txt, datafiles/sha/sha-isa.xed.txt, datafiles/smap/smap-isa.xed.txt, datafiles/tdx/tdx-isa.xed.txt, datafiles/tsx-ldtrk/tsx-ldtrk-isa.xed.txt, datafiles/uintr/uintr-isa.xed.txt, datafiles/waitpkg/waitpkg-isa.xed.txt, datafiles/wbnoinvd/wbnoinvd-isa.xed.txt, datafiles/wrmsrns/wrmsrns-isa.xed.txt, datafiles/xsavec/xsavec-isa.txt, datafiles/xsaveopt/xsaveopt-isa.txt, datafiles/xsaves/xsaves-isa.txt; do not edit.
--- Source SHA256: 5ca53602832653f946918404c9de2424b0374f4f0cc65a1ca46ac888f55bd9e0
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Cpuid
 import X86.Helpers.In_64Bit_Mode
@@ -277,2153 +276,2154 @@ variable
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Max_Linear_Address]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Select_Legacy_1_Opcode_00
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _reg == 4 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _reg == 0b100 and _mode64) then
     return 1
-  if (_mod != 3 and _reg == 4 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b100 and _mode64) then
     return 2
-  if (_mod == 3 and _reg == 5 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b101 and _mode64) then
     return 3
-  if (_mod != 3 and _reg == 5 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b101 and _mode64) then
     return 4
-  if (_mod == 3 and _reg == 2 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b010 and _mode64) then
     return 5
-  if (_mod != 3 and _reg == 2 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b010 and _mode64) then
     return 6
-  if (_mod == 3 and _reg == 0 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b000 and _mode64) then
     return 7
-  if (_mod != 3 and _reg == 0 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b000 and _mode64) then
     return 8
-  if (_mod == 3 and _reg == 1 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b001 and _mode64) then
     return 9
-  if (_mod != 3 and _reg == 1 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b001 and _mode64) then
     return 10
-  if (_mod == 3 and _reg == 3 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b011 and _mode64) then
     return 11
-  if (_mod != 3 and _reg == 3 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b011 and _mode64) then
     return 12
   return 0
 
 def Select_Legacy_1_Opcode_01
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _reg == 6 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _reg == 0b110 and _mode64) then
     return 1
-  if (_mod != 3 and _reg == 6 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b110 and _mode64) then
     return 2
-  if (_mod != 3 and _reg == 2 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b010 and _mode64) then
     return 3
-  if (_mod != 3 and _reg == 3 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b011 and _mode64) then
     return 4
-  if (_mod != 3 and _reg == 0 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b000 and _mode64) then
     return 5
-  if (_mod != 3 and _reg == 1 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b001 and _mode64) then
     return 6
-  if (_mod == 3 and _reg == 7 and _rm == 0 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b111 and _rm == 0b000 and _mode64) then
     return 7
-  if (_mod == 3 and _reg == 4 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b100 and _mode64) then
     return 8
-  if (_mod != 3 and _reg == 4 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b100 and _mode64) then
     return 9
-  if (_mod != 3 and _reg == 7 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b111 and _mode64) then
     return 10
   return 0
 
 def Select_Legacy_1_Opcode_02
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_03
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_05
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_06
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_07
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  if (_mode64 and _context.rex_w == 0) then
+  if (_mode64 and _context.rex_w == 0b0) then
     return 1
-  if (_mode64 and _context.rex_w == 1) then
+  if (_mode64 and _context.rex_w == 0b1) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_08
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_09
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_0B
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_0D
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _reg == 1 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _reg == 0b001 and _mode64) then
     return 1
-  if (_mod != 3 and _reg == 3 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b011 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_10
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_11
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_12
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
   return 0
 
 def Select_Legacy_1_Opcode_13
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_14
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_15
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_16
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
   return 0
 
 def Select_Legacy_1_Opcode_17
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_18
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _reg == 0 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _reg == 0b000 and _mode64) then
     return 1
-  if (_mod != 3 and _reg == 1 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b001 and _mode64) then
     return 2
-  if (_mod != 3 and _reg == 2 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b010 and _mode64) then
     return 3
-  if (_mod != 3 and _reg == 3 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b011 and _mode64) then
     return 4
-  if (_mod == 3 and _reg == 0 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b000 and _mode64) then
     return 5
-  if (_mod == 3 and _reg == 1 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b001 and _mode64) then
     return 6
-  if (_mod == 3 and _reg == 2 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b010 and _mode64) then
     return 7
-  if (_mod == 3 and _reg == 3 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b011 and _mode64) then
     return 8
-  if (_mod == 3 and _reg == 4 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b100 and _mode64) then
     return 9
-  if (_mod == 3 and _reg == 5 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b101 and _mode64) then
     return 10
-  if (_mod == 3 and _reg == 6 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b110 and _mode64) then
     return 11
-  if (_mod == 3 and _reg == 7 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b111 and _mode64) then
     return 12
-  if (_mod != 3 and _reg == 4 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b100 and _mode64) then
     return 13
-  if (_mod != 3 and _reg == 5 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b101 and _mode64) then
     return 14
-  if (_mod != 3 and _reg == 6 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b110 and _mode64) then
     return 15
-  if (_mod != 3 and _reg == 7 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b111 and _mode64) then
     return 16
   return 0
 
 def Select_Legacy_1_Opcode_19
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _mode64) then
     return 1
-  if (_mod == 3 and _mode64) then
+  if (_mod == 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_1A
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _mode64) then
     return 1
-  if (_mod == 3 and _mode64) then
+  if (_mod == 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_1B
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _mode64) then
     return 1
-  if (_mod == 3 and _mode64) then
+  if (_mod == 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_1C
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _mode64) then
     return 1
-  if (_mod == 3 and _mode64) then
+  if (_mod == 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_1D
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _mode64) then
     return 1
-  if (_mod == 3 and _mode64) then
+  if (_mod == 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_1E
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_CET_SS : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _reg == 7 and _rm == 2 and (_mode64 and _context.rep_prefix == 243 and _feature_CPUID_CET_SS)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _reg == 0b111 and _rm == 0b010 and (_mode64 and _context.rep_prefix == 243 and _feature_CPUID_CET_SS)) then
     if (not _feature_CPUID_CET_SS) then
       return - 1
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
-  if (_mod == 3 and (_mode64 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     return 3
-  if (_mod == 3 and _reg == 0 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b000 and (_mode64 and _context.rep_prefix == 243)) then
     return 4
-  if (_mod == 3 and _reg == 2 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b010 and (_mode64 and _context.rep_prefix == 243)) then
     return 5
-  if (_mod == 3 and _reg == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b011 and (_mode64 and _context.rep_prefix == 243)) then
     return 6
-  if (_mod == 3 and _reg == 4 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b100 and (_mode64 and _context.rep_prefix == 243)) then
     return 7
-  if (_mod == 3 and _reg == 5 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b101 and (_mode64 and _context.rep_prefix == 243)) then
     return 8
-  if (_mod == 3 and _reg == 7 and _rm == 1 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b111 and _rm == 0b001 and (_mode64 and _context.rep_prefix == 243)) then
     return 9
-  if (_mod == 3 and _reg == 7 and _rm == 5 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b111 and _rm == 0b101 and (_mode64 and _context.rep_prefix == 243)) then
     return 10
-  if (_mod == 3 and _reg == 7 and _rm == 6 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b111 and _rm == 0b110 and (_mode64 and _context.rep_prefix == 243)) then
     return 11
-  if (_mod == 3 and _reg == 7 and _rm == 7 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b111 and _rm == 0b111 and (_mode64 and _context.rep_prefix == 243)) then
     return 12
-  if (_mod == 3 and _reg == 6 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b110 and (_mode64 and _context.rep_prefix == 243)) then
     return 13
-  if (_mod == 3 and _reg == 7 and _rm == 0 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b111 and _rm == 0b000 and (_mode64 and _context.rep_prefix == 243)) then
     return 14
-  if (_mod == 3 and _reg == 7 and _rm == 4 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and _reg == 0b111 and _rm == 0b100 and (_mode64 and _context.rep_prefix == 243)) then
     return 15
-  if (_mod == 3 and _reg == 7 and _rm == 2 and (_mode64 and _context.rep_prefix == 243 and not _feature_CPUID_CET_SS)) then
+  if (_mod == 0b11 and _reg == 0b111 and _rm == 0b010 and (_mode64 and _context.rep_prefix == 243 and not _feature_CPUID_CET_SS)) then
     return 16
-  if (_mod == 3 and _reg == 7 and _rm == 3 and (_mode64 and _context.rep_prefix == 243 and not _feature_CPUID_CET_SS)) then
+  if (_mod == 0b11 and _reg == 0b111 and _rm == 0b011 and (_mode64 and _context.rep_prefix == 243 and not _feature_CPUID_CET_SS)) then
     return 17
-  if (_mod == 3 and _reg == 1 and (_mode64 and _context.rep_prefix == 243 and not _feature_CPUID_CET_SS)) then
+  if (_mod == 0b11 and _reg == 0b001 and (_mode64 and _context.rep_prefix == 243 and not _feature_CPUID_CET_SS)) then
     return 18
   return 0
 
 def Select_Legacy_1_Opcode_1F
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _reg == 0 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _reg == 0b000 and _mode64) then
     return 1
-  if (_mod != 3 and _reg == 0 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b000 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_20
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_21
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_22
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_23
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_28
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_29
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_2A
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 243)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod != 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
-  if (_mod == 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod != 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 9
     return 9
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 10
     return 10
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 11
     return 11
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 12
     return 12
   return 0
 
 def Select_Legacy_1_Opcode_2B
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_2C
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 8
     return 8
-  if (_mod != 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 9
     return 9
-  if (_mod == 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 10
     return 10
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 11
     return 11
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 12
     return 12
   return 0
 
 def Select_Legacy_1_Opcode_2D
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 243)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rex_w == 0 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b0 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.rex_w == 1 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rex_w == 0b1 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 9
     return 9
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 10
     return 10
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 11
     return 11
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 12
     return 12
   return 0
 
 def Select_Legacy_1_Opcode_2E
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_2F
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_30
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_31
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_32
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_40
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_41
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_42
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_43
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_44
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_45
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_46
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_47
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_48
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_49
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_4A
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_4B
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_4C
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_4D
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_4E
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_4F
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_50
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_51
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_52
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
+  if (_mod == 0b11 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_53
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
+  if (_mod == 0b11 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_54
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_55
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_56
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_57
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_58
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_59
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_5A
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_5B
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
   return 0
 
 def Select_Legacy_1_Opcode_5C
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_5D
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_5E
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_5F
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_60
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_61
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_62
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_63
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_64
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_65
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_66
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_67
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_68
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_69
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_6A
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_6B
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_6C
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_6D
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_6E
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b0)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b0)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 1)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b1)) then
     if (not _feature_CPUID_MMX) then
       return - 3
     return 3
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 1)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b1)) then
     if (not _feature_CPUID_MMX) then
       return - 4
     return 4
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0b0)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0b0)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 1)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0b1)) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 1)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0b1)) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_6F
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_MMX) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_MMX) then
       return - 6
     return 6
   return 0
 
 def Select_Legacy_1_Opcode_70
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_71
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _reg == 6 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _reg == 0b110 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and _reg == 6 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b110 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod == 3 and _reg == 2 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b010 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 3
     return 3
-  if (_mod == 3 and _reg == 2 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b010 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod == 3 and _reg == 4 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b100 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 5
     return 5
-  if (_mod == 3 and _reg == 4 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b100 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
   return 0
 
 def Select_Legacy_1_Opcode_72
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _reg == 6 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _reg == 0b110 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and _reg == 6 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b110 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod == 3 and _reg == 2 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b010 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 3
     return 3
-  if (_mod == 3 and _reg == 2 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b010 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod == 3 and _reg == 4 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b100 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 5
     return 5
-  if (_mod == 3 and _reg == 4 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b100 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
   return 0
 
 def Select_Legacy_1_Opcode_73
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _reg == 6 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _reg == 0b110 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and _reg == 6 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b110 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod == 3 and _reg == 2 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b010 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 3
     return 3
-  if (_mod == 3 and _reg == 2 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b010 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod == 3 and _reg == 7 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b111 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and _reg == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and _reg == 0b011 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
   return 0
 
 def Select_Legacy_1_Opcode_74
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_75
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_76
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_77
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if (_mode64 and (not _context.osz_prefix_present or _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_MMX) then
@@ -2432,2061 +2432,2061 @@ def Select_Legacy_1_Opcode_77
   return 0
 
 def Select_Legacy_1_Opcode_7E
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b0 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_MMX) then
       return - 3
     return 3
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b0 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_MMX) then
       return - 4
     return 4
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 1 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b1 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_MMX) then
       return - 5
     return 5
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 1 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b1 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_MMX) then
       return - 6
     return 6
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0b0 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0b0 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 1 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0b1 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 9
     return 9
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 1 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0b1 and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 10
     return 10
   return 0
 
 def Select_Legacy_1_Opcode_7F
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_MMX) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242))) then
     if (not _feature_CPUID_MMX) then
       return - 6
     return 6
   return 0
 
 def Select_Legacy_1_Opcode_80
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_81
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_82
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_83
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_84
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_85
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_86
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_87
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_88
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_89
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_8A
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_8B
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_8C
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_8D
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_8E
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_8F
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_90
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_91
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_92
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_93
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_94
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_95
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_96
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_97
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_98
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_99
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_9A
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_9B
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_9C
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_9D
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_9E
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_9F
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_A0
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_A1
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_A2
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_A3
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_A4
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_A5
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_A8
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_A9
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_AB
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and (_mode64 and not _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.lock_prefix_present)) then
     return 2
-  if (_mod != 3 and (_mode64 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.lock_prefix_present)) then
     return 3
   return 0
 
 def Select_Legacy_1_Opcode_AC
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_AD
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_AE
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _reg == 2 and (_mode64 and (not _context.osz_prefix_present or _context.osz_prefix_present and _context.rep_prefix == 0))) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _reg == 0b010 and (_mode64 and (not _context.osz_prefix_present or _context.osz_prefix_present and _context.rep_prefix == 0))) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod != 3 and _reg == 3 and (_mode64 and (not _context.osz_prefix_present or _context.osz_prefix_present and _context.rep_prefix == 0))) then
+  if (_mod != 0b11 and _reg == 0b011 and (_mode64 and (not _context.osz_prefix_present or _context.osz_prefix_present and _context.rep_prefix == 0))) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and _reg == 7 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and _reg == 0b111 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     return 3
-  if (_mod == 3 and _reg == 5 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
+  if (_mod == 0b11 and _reg == 0b101 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod == 3 and _reg == 7 and (_mode64 and (not _context.osz_prefix_present or _context.osz_prefix_present and _context.rep_prefix == 0))) then
+  if (_mod == 0b11 and _reg == 0b111 and (_mode64 and (not _context.osz_prefix_present or _context.osz_prefix_present and _context.rep_prefix == 0))) then
     if (not _feature_CPUID_SSE) then
       return - 5
     return 5
-  if (_mod == 3 and _reg == 6 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
+  if (_mod == 0b11 and _reg == 0b110 and (_mode64 and (not _context.osz_prefix_present and (_context.rep_prefix == 0 or _context.rep_prefix == 242) or _context.osz_prefix_present and _context.rep_prefix == 0))) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
-  if (_mod != 3 and _reg == 1 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0)) then
+  if (_mod != 0b11 and _reg == 0b001 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b0)) then
     return 7
-  if (_mod != 3 and _reg == 1 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 1)) then
+  if (_mod != 0b11 and _reg == 0b001 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b1)) then
     return 8
-  if (_mod != 3 and _reg == 0 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0 and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and _reg == 0b000 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b0 and _context.rep_prefix == 0)) then
     return 9
-  if (_mod != 3 and _reg == 0 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 1 and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and _reg == 0b000 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b1 and _context.rep_prefix == 0)) then
     return 10
   return 0
 
 def Select_Legacy_1_Opcode_AF
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_B0
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and (_mode64 and not _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.lock_prefix_present)) then
     return 2
-  if (_mod != 3 and (_mode64 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.lock_prefix_present)) then
     return 3
   return 0
 
 def Select_Legacy_1_Opcode_B1
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and (_mode64 and not _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.lock_prefix_present)) then
     return 2
-  if (_mod != 3 and (_mode64 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.lock_prefix_present)) then
     return 3
   return 0
 
 def Select_Legacy_1_Opcode_B2
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _mode64) then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_B3
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and (_mode64 and not _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.lock_prefix_present)) then
     return 2
-  if (_mod != 3 and (_mode64 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.lock_prefix_present)) then
     return 3
   return 0
 
 def Select_Legacy_1_Opcode_B4
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _mode64) then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_B5
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _mode64) then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_B6
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_B7
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0b0)) then
     return 1
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b0)) then
     return 2
-  if (_mod != 3 and (_mode64 and _context.rex_w == 1)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b1)) then
     return 3
-  if (_mod == 3 and _mode64) then
+  if (_mod == 0b11 and _mode64) then
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_B9
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_BA
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _reg == 5 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _reg == 0b101 and _mode64) then
     return 1
-  if (_mod != 3 and _reg == 5 and (_mode64 and not _context.lock_prefix_present)) then
+  if (_mod != 0b11 and _reg == 0b101 and (_mode64 and not _context.lock_prefix_present)) then
     return 2
-  if (_mod != 3 and _reg == 5 and (_mode64 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and _reg == 0b101 and (_mode64 and _context.lock_prefix_present)) then
     return 3
-  if (_mod == 3 and _reg == 6 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b110 and _mode64) then
     return 4
-  if (_mod != 3 and _reg == 6 and (_mode64 and not _context.lock_prefix_present)) then
+  if (_mod != 0b11 and _reg == 0b110 and (_mode64 and not _context.lock_prefix_present)) then
     return 5
-  if (_mod != 3 and _reg == 6 and (_mode64 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and _reg == 0b110 and (_mode64 and _context.lock_prefix_present)) then
     return 6
-  if (_mod == 3 and _reg == 7 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b111 and _mode64) then
     return 7
-  if (_mod != 3 and _reg == 7 and (_mode64 and not _context.lock_prefix_present)) then
+  if (_mod != 0b11 and _reg == 0b111 and (_mode64 and not _context.lock_prefix_present)) then
     return 8
-  if (_mod != 3 and _reg == 7 and (_mode64 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and _reg == 0b111 and (_mode64 and _context.lock_prefix_present)) then
     return 9
-  if (_mod == 3 and _reg == 4 and _mode64) then
+  if (_mod == 0b11 and _reg == 0b100 and _mode64) then
     return 10
-  if (_mod != 3 and _reg == 4 and _mode64) then
+  if (_mod != 0b11 and _reg == 0b100 and _mode64) then
     return 11
   return 0
 
 def Select_Legacy_1_Opcode_BB
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and (_mode64 and not _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.lock_prefix_present)) then
     return 2
-  if (_mod != 3 and (_mode64 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.lock_prefix_present)) then
     return 3
   return 0
 
 def Select_Legacy_1_Opcode_BC
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_BD
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243 and _feature_CPUID_LZCNT)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243 and _feature_CPUID_LZCNT)) then
     if (not _feature_CPUID_LZCNT) then
       return - 1
     return 1
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243 and _feature_CPUID_LZCNT)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243 and _feature_CPUID_LZCNT)) then
     if (not _feature_CPUID_LZCNT) then
       return - 2
     return 2
-  if (_mod == 3 and (_mode64 and (_context.rep_prefix == 0 or _context.rep_prefix == 242 or _context.rep_prefix == 243 and not _feature_CPUID_LZCNT))) then
+  if (_mod == 0b11 and (_mode64 and (_context.rep_prefix == 0 or _context.rep_prefix == 242 or _context.rep_prefix == 243 and not _feature_CPUID_LZCNT))) then
     return 3
-  if (_mod != 3 and (_mode64 and (_context.rep_prefix == 0 or _context.rep_prefix == 242 or _context.rep_prefix == 243 and not _feature_CPUID_LZCNT))) then
+  if (_mod != 0b11 and (_mode64 and (_context.rep_prefix == 0 or _context.rep_prefix == 242 or _context.rep_prefix == 243 and not _feature_CPUID_LZCNT))) then
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_BE
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_BF
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rex_w == 0b0)) then
     return 1
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rex_w == 0b0)) then
     return 2
-  if (_mod != 3 and (_mode64 and _context.rex_w == 1)) then
+  if (_mod != 0b11 and (_mode64 and _context.rex_w == 0b1)) then
     return 3
-  if (_mod == 3 and _mode64) then
+  if (_mod == 0b11 and _mode64) then
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_C0
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and (_mode64 and not _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.lock_prefix_present)) then
     return 2
-  if (_mod != 3 and (_mode64 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.lock_prefix_present)) then
     return 3
   return 0
 
 def Select_Legacy_1_Opcode_C1
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and (_mode64 and not _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.lock_prefix_present)) then
     return 2
-  if (_mod != 3 and (_mode64 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.lock_prefix_present)) then
     return 3
   return 0
 
 def Select_Legacy_1_Opcode_C2
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE) then
       return - 6
     return 6
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 7
     return 7
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 8
     return 8
   return 0
 
 def Select_Legacy_1_Opcode_C3
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and (not _context.osz_prefix_present and _context.rex_w == 0 or _context.osz_prefix_present and _context.rex_w == 0 and _context.rep_prefix == 0))) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and (not _context.osz_prefix_present and _context.rex_w == 0b0 or _context.osz_prefix_present and _context.rex_w == 0b0 and _context.rep_prefix == 0))) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod != 3 and (_mode64 and (not _context.osz_prefix_present and _context.rex_w == 1 or _context.osz_prefix_present and _context.rex_w == 1 and _context.rep_prefix == 0))) then
+  if (_mod != 0b11 and (_mode64 and (not _context.osz_prefix_present and _context.rex_w == 0b1 or _context.osz_prefix_present and _context.rex_w == 0b1 and _context.rep_prefix == 0))) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_C4
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_C5
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_C6
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_C7
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and _reg == 1 and (_mode64 and _context.rex_w == 1 and not _context.lock_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and _reg == 0b001 and (_mode64 and _context.rex_w == 0b1 and not _context.lock_prefix_present)) then
     if (not _feature_CPUID_CMPXCHG16B) then
       return - 1
     return 1
-  if (_mod != 3 and _reg == 1 and (_mode64 and _context.rex_w == 0 and not _context.lock_prefix_present)) then
+  if (_mod != 0b11 and _reg == 0b001 and (_mode64 and _context.rex_w == 0b0 and not _context.lock_prefix_present)) then
     return 2
-  if (_mod != 3 and _reg == 1 and (_mode64 and _context.rex_w == 1 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and _reg == 0b001 and (_mode64 and _context.rex_w == 0b1 and _context.lock_prefix_present)) then
     if (not _feature_CPUID_CMPXCHG16B) then
       return - 3
     return 3
-  if (_mod != 3 and _reg == 1 and (_mode64 and _context.rex_w == 0 and _context.lock_prefix_present)) then
+  if (_mod != 0b11 and _reg == 0b001 and (_mode64 and _context.rex_w == 0b0 and _context.lock_prefix_present)) then
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_C8
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_C9
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_CA
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_CB
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_CC
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_CD
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_CE
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_CF
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
   if _mode64 then
     return 1
   return 0
 
 def Select_Legacy_1_Opcode_D1
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_D2
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_D3
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_D4
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not (_feature_CPUID_SSE2 and _feature_CPUID_MMX)) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not (_feature_CPUID_SSE2 and _feature_CPUID_MMX)) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_D5
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_D6
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_D7
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_D8
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_D9
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_DA
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_DB
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_DC
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_DD
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_DE
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_DF
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_E0
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_E1
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_E2
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_E3
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_E4
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_E5
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_E6
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 243)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 243)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 243)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present and _context.rep_prefix == 0)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
-  if (_mod != 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod != 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 5
     return 5
-  if (_mod == 3 and (_mode64 and _context.rep_prefix == 242)) then
+  if (_mod == 0b11 and (_mode64 and _context.rep_prefix == 242)) then
     if (not _feature_CPUID_SSE2) then
       return - 6
     return 6
   return 0
 
 def Select_Legacy_1_Opcode_E7
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 1
     return 1
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_E8
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_E9
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_EA
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_EB
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_EC
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_ED
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_EE
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_EF
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_F1
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_F2
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_F3
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_F4
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not (_feature_CPUID_SSE2 and _feature_CPUID_MMX)) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not (_feature_CPUID_SSE2 and _feature_CPUID_MMX)) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_F5
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_F6
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_F7
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 2
     return 2
   return 0
 
 def Select_Legacy_1_Opcode_F8
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_F9
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_FA
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_FB
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not (_feature_CPUID_SSE2 and _feature_CPUID_MMX)) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not (_feature_CPUID_SSE2 and _feature_CPUID_MMX)) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_FC
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_FD
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_FE
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod != 3 and (_mode64 and not _context.osz_prefix_present)) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod != 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 1
     return 1
-  if (_mod == 3 and (_mode64 and not _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and not _context.osz_prefix_present)) then
     if (not _feature_CPUID_MMX) then
       return - 2
     return 2
-  if (_mod != 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod != 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 3
     return 3
-  if (_mod == 3 and (_mode64 and _context.osz_prefix_present)) then
+  if (_mod == 0b11 and (_mode64 and _context.osz_prefix_present)) then
     if (not _feature_CPUID_SSE2) then
       return - 4
     return 4
   return 0
 
 def Select_Legacy_1_Opcode_FF
-    (_context : Instruction_Context) (_mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B : Bool) (_modrm : Bits 8) :
+    (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
-  let _mod : Bits 2 ← _modrm[7:6]
-  let _reg : Bits 3 ← _modrm[5:3]
-  let _rm : Bits 3 ← _modrm[2:0]
-  if (_mod == 3 and _mode64) then
+  let _mod : Bits 2 := _modrm[7:6]
+  let _reg : Bits 3 := _modrm[5:3]
+  let _rm : Bits 3 := _modrm[2:0]
+  if (_mod == 0b11 and _mode64) then
     return 1
-  if (_mod != 3 and _mode64) then
+  if (_mod != 0b11 and _mode64) then
     return 2
   return 0
 
@@ -4495,9 +4495,9 @@ def Decode_Legacy_1_Opcode_00
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_00 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_00 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.VERR_GPR16 (← Std.Bits.Add_int (n := 64) ip 2) context rm
     return ()
@@ -4535,9 +4535,9 @@ def Decode_Legacy_1_Opcode_00
     Instructions.LTR_MEMw (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 243))) then
+  if (modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 7 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b111 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -4546,9 +4546,9 @@ def Decode_Legacy_1_Opcode_01
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_01 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_01 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.LMSW_GPR16 (← Std.Bits.Add_int (n := 64) ip 2) context rm
     return ()
@@ -4580,79 +4580,79 @@ def Decode_Legacy_1_Opcode_01
     Instructions.INVLPG_MEMb (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 0 and (← modrm[2:0]) == 0 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b000 and modrm[2:0] == 0b000 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 0 and (← modrm[2:0]) == 1 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b000 and modrm[2:0] == 0b001 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 0 and (← modrm[2:0]) == 2 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b000 and modrm[2:0] == 0b010 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 0 and (← modrm[2:0]) == 3 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b000 and modrm[2:0] == 0b011 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 0 and (← modrm[2:0]) == 4 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b000 and modrm[2:0] == 0b100 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 0 and (← modrm[2:0]) == 5 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b000 and modrm[2:0] == 0b101 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 0 and (← modrm[2:0]) == 6 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b000 and modrm[2:0] == 0b110 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 0 and (← modrm[2:0]) == 7 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b000 and modrm[2:0] == 0b111 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and (← modrm[2:0]) == 0 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 0 and context.address_size == 16 or (context.rep_prefix == 242 or context.rep_prefix == 243) and context.lock_prefix_present) or context.osz_prefix_present and context.lock_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and modrm[2:0] == 0b000 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 0 and context.address_size == 16 or (context.rep_prefix == 242 or context.rep_prefix == 243) and context.lock_prefix_present) or context.osz_prefix_present and context.lock_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and (← modrm[2:0]) == 1 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) and context.lock_prefix_present or context.osz_prefix_present and context.lock_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and modrm[2:0] == 0b001 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) and context.lock_prefix_present or context.osz_prefix_present and context.lock_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and (← modrm[2:0]) == 2 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and modrm[2:0] == 0b010 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and (← modrm[2:0]) == 3 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and modrm[2:0] == 0b011 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and (← modrm[2:0]) == 4 and ((← In_64Bit_Mode) and (not context.osz_prefix_present or context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243)))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and modrm[2:0] == 0b100 and ((← In_64Bit_Mode) and (not context.osz_prefix_present or context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243)))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and (← modrm[2:0]) == 5 and ((← In_64Bit_Mode) and (not context.osz_prefix_present or context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243)))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and modrm[2:0] == 0b101 and ((← In_64Bit_Mode) and (not context.osz_prefix_present or context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243)))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and (← modrm[2:0]) == 6 and ((← In_64Bit_Mode) and (not context.osz_prefix_present or context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243)))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and modrm[2:0] == 0b110 and ((← In_64Bit_Mode) and (not context.osz_prefix_present or context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243)))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and (← modrm[2:0]) == 7 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and modrm[2:0] == 0b111 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 2 and (← modrm[2:0]) == 0 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b010 and modrm[2:0] == 0b000 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 2 and (← modrm[2:0]) == 1 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b010 and modrm[2:0] == 0b001 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 2 and (← modrm[2:0]) == 2 and (← In_64Bit_Mode)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b010 and modrm[2:0] == 0b010 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 2 and (← modrm[2:0]) == 3 and (← In_64Bit_Mode)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b010 and modrm[2:0] == 0b011 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 2 and (← modrm[2:0]) == 4 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b010 and modrm[2:0] == 0b100 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 2 and (← modrm[2:0]) == 5 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b010 and modrm[2:0] == 0b101 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 2 and (← modrm[2:0]) == 6 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b010 and modrm[2:0] == 0b110 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 2 and (← modrm[2:0]) == 7 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b010 and modrm[2:0] == 0b111 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 5 and (← modrm[2:0]) == 0 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b101 and modrm[2:0] == 0b000 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 5 and (← modrm[2:0]) == 1 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 243))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b101 and modrm[2:0] == 0b001 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 5 and (← modrm[2:0]) == 2 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 242))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b101 and modrm[2:0] == 0b010 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 242))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 5 and (← modrm[2:0]) == 3 and (← In_64Bit_Mode)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b101 and modrm[2:0] == 0b011 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 5 and (← modrm[2:0]) == 4 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 242))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b101 and modrm[2:0] == 0b100 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 242))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 5 and (← modrm[2:0]) == 5 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 242))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b101 and modrm[2:0] == 0b101 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 242))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 5 and (← modrm[2:0]) == 6 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b101 and modrm[2:0] == 0b110 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 5 and (← modrm[2:0]) == 7 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b101 and modrm[2:0] == 0b111 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 7 and (← modrm[2:0]) == 2 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 0 and context.address_size == 16 or context.rep_prefix == 242) or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b111 and modrm[2:0] == 0b010 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 0 and context.address_size == 16 or context.rep_prefix == 242) or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 7 and (← modrm[2:0]) == 3 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b111 and modrm[2:0] == 0b011 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 7 and (← modrm[2:0]) == 6 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 0 and context.address_size == 16 or context.osz_prefix_present and context.rep_prefix == 0))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b111 and modrm[2:0] == 0b110 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 0 and context.address_size == 16 or context.osz_prefix_present and context.rep_prefix == 0))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 7 and (← modrm[2:0]) == 7 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b111 and modrm[2:0] == 0b111 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 5 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 242))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b101 and ((← In_64Bit_Mode) and (context.rep_prefix == 0 or context.rep_prefix == 242))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -4661,10 +4661,10 @@ def Decode_Legacy_1_Opcode_02
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_02 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_02 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.LAR_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -4678,10 +4678,10 @@ def Decode_Legacy_1_Opcode_03
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_03 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_03 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.LSL_GPRv_GPRz (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -4694,7 +4694,7 @@ def Decode_Legacy_1_Opcode_03
 def Decode_Legacy_1_Opcode_05
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_05 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_05 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.SYSCALL (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -4704,7 +4704,7 @@ def Decode_Legacy_1_Opcode_05
 def Decode_Legacy_1_Opcode_06
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_06 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_06 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.CLTS (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -4714,7 +4714,7 @@ def Decode_Legacy_1_Opcode_06
 def Decode_Legacy_1_Opcode_07
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_07 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_07 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.SYSRET (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -4727,7 +4727,7 @@ def Decode_Legacy_1_Opcode_07
 def Decode_Legacy_1_Opcode_08
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_08 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_08 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.INVD (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -4737,7 +4737,7 @@ def Decode_Legacy_1_Opcode_08
 def Decode_Legacy_1_Opcode_09
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_09 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_09 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.WBINVD_1 (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -4747,7 +4747,7 @@ def Decode_Legacy_1_Opcode_09
 def Decode_Legacy_1_Opcode_0B
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_0B context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_0B context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.UD2 (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -4758,9 +4758,9 @@ def Decode_Legacy_1_Opcode_0D
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_0D context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_0D context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.PREFETCHW_0F0Dr1 (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
@@ -4774,10 +4774,10 @@ def Decode_Legacy_1_Opcode_10
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_10 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_10 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVSD_XMM_XMMdq_MEMsd_1 (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -4833,10 +4833,10 @@ def Decode_Legacy_1_Opcode_11
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_11 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_11 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVSD_XMM_XMMsd_XMMsd_0F11 (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -4892,10 +4892,10 @@ def Decode_Legacy_1_Opcode_12
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_12 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_12 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVLPS_XMMq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -4915,7 +4915,7 @@ def Decode_Legacy_1_Opcode_12
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   -- Intel SDM 325462-093, MOVLPD Vol.2B4-80 (PDF1369)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -4924,10 +4924,10 @@ def Decode_Legacy_1_Opcode_13
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_13 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_13 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVLPS_MEMq_XMMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -4941,13 +4941,13 @@ def Decode_Legacy_1_Opcode_13
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   -- Intel SDM 325462-093, MOVLPS Vol.2B4-82 (PDF1371)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, MOVLPD Vol.2B4-80 (PDF1369)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -4956,10 +4956,10 @@ def Decode_Legacy_1_Opcode_14
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_14 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_14 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.UNPCKLPS_XMMps_MEMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -4991,10 +4991,10 @@ def Decode_Legacy_1_Opcode_15
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_15 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_15 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.UNPCKHPD_XMMpd_MEMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -5026,10 +5026,10 @@ def Decode_Legacy_1_Opcode_16
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_16 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_16 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVHPS_XMMq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -5049,10 +5049,10 @@ def Decode_Legacy_1_Opcode_16
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   -- Intel SDM 325462-093, MOVHPD Vol.2B4-74 (PDF1363)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 242)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 242)) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -5061,10 +5061,10 @@ def Decode_Legacy_1_Opcode_17
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_17 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_17 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVHPS_MEMq_XMMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -5078,13 +5078,13 @@ def Decode_Legacy_1_Opcode_17
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   -- Intel SDM 325462-093, MOVHPS Vol.2B4-76 (PDF1365)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, MOVHPD Vol.2B4-74 (PDF1363)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -5093,9 +5093,9 @@ def Decode_Legacy_1_Opcode_18
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_18 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_18 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.PREFETCHNTA_MEMmprefetch (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
@@ -5151,9 +5151,9 @@ def Decode_Legacy_1_Opcode_19
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_19 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_19 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.NOP_MEMv_GPRv_0F19 (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
@@ -5167,9 +5167,9 @@ def Decode_Legacy_1_Opcode_1A
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1A context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1A context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.NOP_MEMv_GPRv_0F1A (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
@@ -5183,9 +5183,9 @@ def Decode_Legacy_1_Opcode_1B
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1B context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1B context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.NOP_MEMv_GPRv_0F1B (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
@@ -5199,9 +5199,9 @@ def Decode_Legacy_1_Opcode_1C
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1C context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1C context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.NOP_MEMv_GPRv_0F1C (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
@@ -5215,9 +5215,9 @@ def Decode_Legacy_1_Opcode_1D
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1D context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1D context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.NOP_MEMv_GPRv_0F1D (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
@@ -5231,9 +5231,9 @@ def Decode_Legacy_1_Opcode_1E
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1E context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1E context (← In_64Bit_Mode) (← CPUID_CET_SS) modrm
   if (decoder_form_index == 1) then
     Instructions.ENDBR64 (← Std.Bits.Add_int (n := 64) ip 2) context
     return ()
@@ -5298,9 +5298,9 @@ def Decode_Legacy_1_Opcode_1F
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1F context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_1F context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.NOP_GPRv_0F1F (← Std.Bits.Add_int (n := 64) ip 2) context
     return ()
@@ -5314,9 +5314,9 @@ def Decode_Legacy_1_Opcode_20
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_20 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_20 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.MOV_CR_GPR64_CR (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -5327,9 +5327,9 @@ def Decode_Legacy_1_Opcode_21
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_21 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_21 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.MOV_DR_GPR64_DR (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -5340,9 +5340,9 @@ def Decode_Legacy_1_Opcode_22
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_22 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_22 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.MOV_CR_CR_GPR64 (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -5353,9 +5353,9 @@ def Decode_Legacy_1_Opcode_23
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_23 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_23 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.MOV_DR_DR_GPR64 (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -5366,10 +5366,10 @@ def Decode_Legacy_1_Opcode_28
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_28 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_28 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVAPS_XMMps_MEMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -5401,10 +5401,10 @@ def Decode_Legacy_1_Opcode_29
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_29 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_29 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVAPS_MEMps_XMMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -5436,10 +5436,10 @@ def Decode_Legacy_1_Opcode_2A
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2A context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2A context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.CVTSI2SS_XMMss_GPR32d (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -5519,10 +5519,10 @@ def Decode_Legacy_1_Opcode_2B
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2B context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2B context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVNTPD_MEMdq_XMMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -5536,191 +5536,191 @@ def Decode_Legacy_1_Opcode_2B
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   -- Intel SDM 325462-093, MOVNTPD Vol.2B4-94 (PDF1383)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, MOVNTPS Vol.2B4-96 (PDF1385)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
 @[noinline, nospecialize]
 def Decode_Legacy_1_Opcode_2C
     (ip : Bits 64) (context : Instruction_Context) :
-    Runtime.PartialSpecM Exception (State σ) Unit := do
-  let modrm : Bits 8 ← Runtime.liftTotal (Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8)
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2C context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_LZCNT)) (← Runtime.liftTotal (CPUID_MMX)) (← Runtime.liftTotal (CPUID_SSE)) (← Runtime.liftTotal (CPUID_SSE2)) (← Runtime.liftTotal (CPUID_CET_SS)) (← Runtime.liftTotal (CPUID_CMPXCHG16B)) modrm
+    Runtime.SpecM Exception (State σ) Unit := do
+  let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2C context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.CVTTPD2PI_MMXq_MEMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -1) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 2) then
     Instructions.CVTTPD2PI_MMXq_XMMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -2) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 3) then
     Instructions.CVTTSD2SI_GPR32d_MEMsd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -3) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 4) then
     Instructions.CVTTSD2SI_GPR32d_XMMsd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -4) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 5) then
     Instructions.CVTTSD2SI_GPR64q_MEMsd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -5) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 6) then
     Instructions.CVTTSD2SI_GPR64q_XMMsd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -6) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 7) then
     Instructions.CVTTSS2SI_GPR32d_MEMss (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -7) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   if (decoder_form_index == 8) then
     Instructions.CVTTSS2SI_GPR32d_XMMss (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -8) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   if (decoder_form_index == 9) then
     Instructions.CVTTSS2SI_GPR64q_MEMss (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -9) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   if (decoder_form_index == 10) then
     Instructions.CVTTSS2SI_GPR64q_XMMss (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -10) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   if (decoder_form_index == 11) then
     Instructions.CVTTPS2PI_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -11) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   if (decoder_form_index == 12) then
     Instructions.CVTTPS2PI_MMXq_XMMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -12) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
-  Runtime.liftTotal (Unimplemented_Feature "unselected instruction form" false true)
+  Unimplemented_Feature "unselected instruction form" false true
 
 @[noinline, nospecialize]
 def Decode_Legacy_1_Opcode_2D
     (ip : Bits 64) (context : Instruction_Context) :
-    Runtime.PartialSpecM Exception (State σ) Unit := do
-  let modrm : Bits 8 ← Runtime.liftTotal (Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8)
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2D context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_LZCNT)) (← Runtime.liftTotal (CPUID_MMX)) (← Runtime.liftTotal (CPUID_SSE)) (← Runtime.liftTotal (CPUID_SSE2)) (← Runtime.liftTotal (CPUID_CET_SS)) (← Runtime.liftTotal (CPUID_CMPXCHG16B)) modrm
+    Runtime.SpecM Exception (State σ) Unit := do
+  let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2D context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.CVTSS2SI_GPR32d_MEMss (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -1) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   if (decoder_form_index == 2) then
     Instructions.CVTSS2SI_GPR32d_XMMss (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -2) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   if (decoder_form_index == 3) then
     Instructions.CVTSS2SI_GPR64q_MEMss (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -3) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   if (decoder_form_index == 4) then
     Instructions.CVTSS2SI_GPR64q_XMMss (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -4) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   if (decoder_form_index == 5) then
     Instructions.CVTSD2SI_GPR32d_MEMsd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -5) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 6) then
     Instructions.CVTSD2SI_GPR32d_XMMsd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -6) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 7) then
     Instructions.CVTSD2SI_GPR64q_MEMsd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -7) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 8) then
     Instructions.CVTSD2SI_GPR64q_XMMsd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -8) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 9) then
     Instructions.CVTPS2PI_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -9) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   if (decoder_form_index == 10) then
     Instructions.CVTPS2PI_MMXq_XMMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -10) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE" false true
     return ()
   if (decoder_form_index == 11) then
     Instructions.CVTPD2PI_MMXq_MEMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -11) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 12) then
     Instructions.CVTPD2PI_MMXq_XMMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -12) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
-  Runtime.liftTotal (Unimplemented_Feature "unselected instruction form" false true)
+  Unimplemented_Feature "unselected instruction form" false true
 
 @[noinline, nospecialize]
 def Decode_Legacy_1_Opcode_2E
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2E context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2E context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.UCOMISS_XMMss_MEMss (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -5752,10 +5752,10 @@ def Decode_Legacy_1_Opcode_2F
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2F context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_2F context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.COMISS_XMMss_MEMss (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -5786,7 +5786,7 @@ def Decode_Legacy_1_Opcode_2F
 def Decode_Legacy_1_Opcode_30
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_30 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_30 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.WRMSR (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -5796,7 +5796,7 @@ def Decode_Legacy_1_Opcode_30
 def Decode_Legacy_1_Opcode_31
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_31 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_31 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.RDTSC (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -5806,7 +5806,7 @@ def Decode_Legacy_1_Opcode_31
 def Decode_Legacy_1_Opcode_32
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_32 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_32 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.RDMSR (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -5817,10 +5817,10 @@ def Decode_Legacy_1_Opcode_40
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_40 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_40 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVO_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -5834,10 +5834,10 @@ def Decode_Legacy_1_Opcode_41
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_41 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_41 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVNO_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -5851,10 +5851,10 @@ def Decode_Legacy_1_Opcode_42
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_42 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_42 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVB_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -5868,10 +5868,10 @@ def Decode_Legacy_1_Opcode_43
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_43 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_43 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVNB_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -5885,10 +5885,10 @@ def Decode_Legacy_1_Opcode_44
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_44 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_44 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVZ_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -5902,10 +5902,10 @@ def Decode_Legacy_1_Opcode_45
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_45 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_45 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVNZ_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -5919,10 +5919,10 @@ def Decode_Legacy_1_Opcode_46
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_46 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_46 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVBE_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -5936,10 +5936,10 @@ def Decode_Legacy_1_Opcode_47
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_47 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_47 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVNBE_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -5953,10 +5953,10 @@ def Decode_Legacy_1_Opcode_48
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_48 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_48 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVS_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -5970,10 +5970,10 @@ def Decode_Legacy_1_Opcode_49
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_49 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_49 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVNS_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -5987,10 +5987,10 @@ def Decode_Legacy_1_Opcode_4A
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4A context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4A context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVP_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -6004,10 +6004,10 @@ def Decode_Legacy_1_Opcode_4B
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4B context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4B context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVNP_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -6021,10 +6021,10 @@ def Decode_Legacy_1_Opcode_4C
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4C context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4C context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVL_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -6038,10 +6038,10 @@ def Decode_Legacy_1_Opcode_4D
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4D context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4D context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVNL_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -6055,10 +6055,10 @@ def Decode_Legacy_1_Opcode_4E
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4E context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4E context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVLE_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -6072,10 +6072,10 @@ def Decode_Legacy_1_Opcode_4F
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4F context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_4F context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMOVNLE_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm opcode
     return ()
@@ -6089,10 +6089,10 @@ def Decode_Legacy_1_Opcode_50
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_50 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_50 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVMSKPS_GPR32_XMMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6106,13 +6106,13 @@ def Decode_Legacy_1_Opcode_50
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   -- Intel SDM 325462-093, MOVMSKPS Vol.2B4-86 (PDF1375)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, MOVMSKPD Vol.2B4-84 (PDF1373)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -6121,10 +6121,10 @@ def Decode_Legacy_1_Opcode_51
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_51 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_51 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.SQRTPS_XMMps_MEMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6180,10 +6180,10 @@ def Decode_Legacy_1_Opcode_52
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_52 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_52 context (← In_64Bit_Mode) (← CPUID_SSE) modrm
   if (decoder_form_index == 1) then
     Instructions.RSQRTPS_XMMps_MEMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6218,10 +6218,10 @@ def Decode_Legacy_1_Opcode_53
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_53 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_53 context (← In_64Bit_Mode) (← CPUID_SSE) modrm
   if (decoder_form_index == 1) then
     Instructions.RCPPS_XMMps_MEMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6256,10 +6256,10 @@ def Decode_Legacy_1_Opcode_54
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_54 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_54 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.ANDPS_XMMxud_MEMxud (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6291,10 +6291,10 @@ def Decode_Legacy_1_Opcode_55
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_55 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_55 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.ANDNPS_XMMxud_MEMxud (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6326,10 +6326,10 @@ def Decode_Legacy_1_Opcode_56
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_56 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_56 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.ORPS_XMMxud_MEMxud (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6361,10 +6361,10 @@ def Decode_Legacy_1_Opcode_57
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_57 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_57 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.XORPS_XMMxud_MEMxud (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6396,10 +6396,10 @@ def Decode_Legacy_1_Opcode_58
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_58 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_58 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.ADDPD_XMMpd_MEMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6455,10 +6455,10 @@ def Decode_Legacy_1_Opcode_59
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_59 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_59 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MULPD_XMMpd_MEMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6514,10 +6514,10 @@ def Decode_Legacy_1_Opcode_5A
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5A context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5A context (← In_64Bit_Mode) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.CVTPS2PD_XMMpd_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6571,59 +6571,59 @@ def Decode_Legacy_1_Opcode_5A
 @[noinline, nospecialize]
 def Decode_Legacy_1_Opcode_5B
     (ip : Bits 64) (context : Instruction_Context) :
-    Runtime.PartialSpecM Exception (State σ) Unit := do
-  let modrm : Bits 8 ← Runtime.liftTotal (Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8)
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5B context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_LZCNT)) (← Runtime.liftTotal (CPUID_MMX)) (← Runtime.liftTotal (CPUID_SSE)) (← Runtime.liftTotal (CPUID_SSE2)) (← Runtime.liftTotal (CPUID_CET_SS)) (← Runtime.liftTotal (CPUID_CMPXCHG16B)) modrm
+    Runtime.SpecM Exception (State σ) Unit := do
+  let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5B context (← In_64Bit_Mode) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
-    Runtime.liftTotal (Instructions.CVTDQ2PS_XMMps_MEMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm)
+    Instructions.CVTDQ2PS_XMMps_MEMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -1) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 2) then
-    Runtime.liftTotal (Instructions.CVTDQ2PS_XMMps_XMMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm)
+    Instructions.CVTDQ2PS_XMMps_XMMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -2) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 3) then
     Instructions.CVTPS2DQ_XMMdq_MEMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -3) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 4) then
     Instructions.CVTPS2DQ_XMMdq_XMMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -4) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 5) then
     Instructions.CVTTPS2DQ_XMMdq_MEMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -5) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 6) then
     Instructions.CVTTPS2DQ_XMMdq_XMMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -6) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
-  Runtime.liftTotal (Unimplemented_Feature "unselected instruction form" false true)
+  Unimplemented_Feature "unselected instruction form" false true
 
 @[noinline, nospecialize]
 def Decode_Legacy_1_Opcode_5C
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5C context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5C context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.SUBSD_XMMsd_MEMsd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6679,10 +6679,10 @@ def Decode_Legacy_1_Opcode_5D
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5D context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5D context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MINPS_XMMps_MEMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6738,10 +6738,10 @@ def Decode_Legacy_1_Opcode_5E
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5E context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5E context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.DIVPD_XMMpd_MEMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6797,10 +6797,10 @@ def Decode_Legacy_1_Opcode_5F
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5F context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_5F context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MAXPS_XMMps_MEMps (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6856,10 +6856,10 @@ def Decode_Legacy_1_Opcode_60
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_60 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_60 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PUNPCKLBW_MMXq_MEMd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6891,10 +6891,10 @@ def Decode_Legacy_1_Opcode_61
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_61 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_61 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PUNPCKLWD_MMXq_MEMd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6926,10 +6926,10 @@ def Decode_Legacy_1_Opcode_62
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_62 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_62 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PUNPCKLDQ_MMXq_MEMd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6961,10 +6961,10 @@ def Decode_Legacy_1_Opcode_63
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_63 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_63 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PACKSSWB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -6996,10 +6996,10 @@ def Decode_Legacy_1_Opcode_64
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_64 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_64 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PCMPGTB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7031,10 +7031,10 @@ def Decode_Legacy_1_Opcode_65
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_65 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_65 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PCMPGTW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7066,10 +7066,10 @@ def Decode_Legacy_1_Opcode_66
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_66 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_66 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PCMPGTD_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7101,10 +7101,10 @@ def Decode_Legacy_1_Opcode_67
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_67 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_67 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PACKUSWB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7136,10 +7136,10 @@ def Decode_Legacy_1_Opcode_68
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_68 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_68 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PUNPCKHBW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7171,10 +7171,10 @@ def Decode_Legacy_1_Opcode_69
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_69 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_69 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PUNPCKHWD_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7206,10 +7206,10 @@ def Decode_Legacy_1_Opcode_6A
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6A context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6A context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PUNPCKHDQ_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7241,10 +7241,10 @@ def Decode_Legacy_1_Opcode_6B
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6B context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6B context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PACKSSDW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7276,10 +7276,10 @@ def Decode_Legacy_1_Opcode_6C
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6C context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6C context (← In_64Bit_Mode) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PUNPCKLQDQ_XMMdq_MEMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7302,10 +7302,10 @@ def Decode_Legacy_1_Opcode_6D
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6D context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6D context (← In_64Bit_Mode) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PUNPCKHQDQ_XMMdq_MEMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7328,10 +7328,10 @@ def Decode_Legacy_1_Opcode_6E
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6E context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6E context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVD_MMXq_GPR32_0 (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -7387,10 +7387,10 @@ def Decode_Legacy_1_Opcode_6F
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6F context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_6F context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVDQU_XMMdq_MEMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7434,10 +7434,10 @@ def Decode_Legacy_1_Opcode_70
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Runtime.liftTotal (Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8)
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_70 context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_LZCNT)) (← Runtime.liftTotal (CPUID_MMX)) (← Runtime.liftTotal (CPUID_SSE)) (← Runtime.liftTotal (CPUID_SSE2)) (← Runtime.liftTotal (CPUID_CET_SS)) (← Runtime.liftTotal (CPUID_CMPXCHG16B)) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_70 context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_MMX)) (← Runtime.liftTotal (CPUID_SSE2)) modrm
   if (decoder_form_index == 1) then
     Instructions.PSHUFW_MMXq_MEMq_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7493,9 +7493,9 @@ def Decode_Legacy_1_Opcode_71
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_71 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_71 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSLLW_MMXq_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context rm
     return ()
@@ -7533,39 +7533,39 @@ def Decode_Legacy_1_Opcode_71
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   -- Intel SDM 325462-093, immediate register operand PDF1732, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1732, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1756, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1756, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1744, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 4 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b100 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1744, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 4 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b100 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[5:3]) == 0 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b000 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 1 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b001 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 3 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b011 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 5 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b101 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 7 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b111 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 4 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b100 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -7574,9 +7574,9 @@ def Decode_Legacy_1_Opcode_72
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_72 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_72 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSLLD_MMXq_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context rm
     return ()
@@ -7614,39 +7614,39 @@ def Decode_Legacy_1_Opcode_72
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   -- Intel SDM 325462-093, immediate register operand PDF1732, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1732, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1756, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1756, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1744, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 4 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b100 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1744, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 4 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b100 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[5:3]) == 0 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b000 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 1 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b001 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 3 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b011 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 5 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b101 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 7 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b111 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 4 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b100 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -7655,9 +7655,9 @@ def Decode_Legacy_1_Opcode_73
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_73 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_73 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSLLQ_MMXq_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context rm
     return ()
@@ -7695,43 +7695,43 @@ def Decode_Legacy_1_Opcode_73
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   -- Intel SDM 325462-093, immediate register operand PDF1732, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1732, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1756, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1756, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1730, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 7 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b111 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, immediate register operand PDF1754, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b011 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[5:3]) == 0 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b000 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 1 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b001 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 3 and ((← In_64Bit_Mode) and not context.osz_prefix_present)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b011 and ((← In_64Bit_Mode) and not context.osz_prefix_present)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 4 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b100 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 5 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b101 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 7 and ((← In_64Bit_Mode) and not context.osz_prefix_present)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b111 and ((← In_64Bit_Mode) and not context.osz_prefix_present)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 3 and ((← In_64Bit_Mode) and (not context.osz_prefix_present or context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243)))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b011 and ((← In_64Bit_Mode) and (not context.osz_prefix_present or context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243)))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 7 and ((← In_64Bit_Mode) and (not context.osz_prefix_present or context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243)))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b111 and ((← In_64Bit_Mode) and (not context.osz_prefix_present or context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243)))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -7740,10 +7740,10 @@ def Decode_Legacy_1_Opcode_74
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_74 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_74 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PCMPEQB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7775,10 +7775,10 @@ def Decode_Legacy_1_Opcode_75
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_75 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_75 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PCMPEQW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7810,10 +7810,10 @@ def Decode_Legacy_1_Opcode_76
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_76 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_76 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PCMPEQD_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7844,7 +7844,7 @@ def Decode_Legacy_1_Opcode_76
 def Decode_Legacy_1_Opcode_77
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_77 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_77 context (← In_64Bit_Mode) (← CPUID_MMX) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.EMMS (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -7861,10 +7861,10 @@ def Decode_Legacy_1_Opcode_7E
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_7E context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_7E context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVQ_XMMdq_MEMq_0F7E_1 (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7932,10 +7932,10 @@ def Decode_Legacy_1_Opcode_7F
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_7F context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_7F context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVDQU_MEMdq_XMMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -7978,7 +7978,7 @@ def Decode_Legacy_1_Opcode_7F
 def Decode_Legacy_1_Opcode_80
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_80 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_80 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JO_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -7988,7 +7988,7 @@ def Decode_Legacy_1_Opcode_80
 def Decode_Legacy_1_Opcode_81
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_81 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_81 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JNO_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -7998,7 +7998,7 @@ def Decode_Legacy_1_Opcode_81
 def Decode_Legacy_1_Opcode_82
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_82 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_82 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JB_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8008,7 +8008,7 @@ def Decode_Legacy_1_Opcode_82
 def Decode_Legacy_1_Opcode_83
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_83 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_83 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JNB_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8018,7 +8018,7 @@ def Decode_Legacy_1_Opcode_83
 def Decode_Legacy_1_Opcode_84
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_84 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_84 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JZ_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8028,7 +8028,7 @@ def Decode_Legacy_1_Opcode_84
 def Decode_Legacy_1_Opcode_85
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_85 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_85 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JNZ_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8038,7 +8038,7 @@ def Decode_Legacy_1_Opcode_85
 def Decode_Legacy_1_Opcode_86
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_86 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_86 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JBE_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8048,7 +8048,7 @@ def Decode_Legacy_1_Opcode_86
 def Decode_Legacy_1_Opcode_87
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_87 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_87 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JNBE_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8058,7 +8058,7 @@ def Decode_Legacy_1_Opcode_87
 def Decode_Legacy_1_Opcode_88
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_88 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_88 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JS_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8068,7 +8068,7 @@ def Decode_Legacy_1_Opcode_88
 def Decode_Legacy_1_Opcode_89
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_89 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_89 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JNS_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8078,7 +8078,7 @@ def Decode_Legacy_1_Opcode_89
 def Decode_Legacy_1_Opcode_8A
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8A context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8A context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JP_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8088,7 +8088,7 @@ def Decode_Legacy_1_Opcode_8A
 def Decode_Legacy_1_Opcode_8B
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8B context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8B context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JNP_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8098,7 +8098,7 @@ def Decode_Legacy_1_Opcode_8B
 def Decode_Legacy_1_Opcode_8C
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8C context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8C context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JL_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8108,7 +8108,7 @@ def Decode_Legacy_1_Opcode_8C
 def Decode_Legacy_1_Opcode_8D
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8D context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8D context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JNL_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8118,7 +8118,7 @@ def Decode_Legacy_1_Opcode_8D
 def Decode_Legacy_1_Opcode_8E
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8E context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8E context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JLE_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8128,7 +8128,7 @@ def Decode_Legacy_1_Opcode_8E
 def Decode_Legacy_1_Opcode_8F
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8F context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_8F context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.JNLE_RELBRd_0 (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -8139,9 +8139,9 @@ def Decode_Legacy_1_Opcode_90
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_90 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_90 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETO_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8155,9 +8155,9 @@ def Decode_Legacy_1_Opcode_91
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_91 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_91 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETNO_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8171,9 +8171,9 @@ def Decode_Legacy_1_Opcode_92
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_92 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_92 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETB_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8187,9 +8187,9 @@ def Decode_Legacy_1_Opcode_93
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_93 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_93 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETNB_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8203,9 +8203,9 @@ def Decode_Legacy_1_Opcode_94
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_94 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_94 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETZ_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8219,9 +8219,9 @@ def Decode_Legacy_1_Opcode_95
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_95 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_95 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETNZ_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8235,9 +8235,9 @@ def Decode_Legacy_1_Opcode_96
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_96 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_96 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETBE_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8251,9 +8251,9 @@ def Decode_Legacy_1_Opcode_97
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_97 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_97 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETNBE_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8267,9 +8267,9 @@ def Decode_Legacy_1_Opcode_98
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_98 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_98 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETS_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8283,9 +8283,9 @@ def Decode_Legacy_1_Opcode_99
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_99 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_99 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETNS_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8299,9 +8299,9 @@ def Decode_Legacy_1_Opcode_9A
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9A context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9A context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETP_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8315,9 +8315,9 @@ def Decode_Legacy_1_Opcode_9B
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9B context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9B context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETNP_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8331,9 +8331,9 @@ def Decode_Legacy_1_Opcode_9C
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9C context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9C context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETL_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8347,9 +8347,9 @@ def Decode_Legacy_1_Opcode_9D
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9D context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9D context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETNL_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8363,9 +8363,9 @@ def Decode_Legacy_1_Opcode_9E
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9E context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9E context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETLE_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8379,9 +8379,9 @@ def Decode_Legacy_1_Opcode_9F
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9F context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_9F context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SETNLE_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context rm opcode
     return ()
@@ -8394,7 +8394,7 @@ def Decode_Legacy_1_Opcode_9F
 def Decode_Legacy_1_Opcode_A0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A0 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A0 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.PUSH_FS (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -8404,7 +8404,7 @@ def Decode_Legacy_1_Opcode_A0
 def Decode_Legacy_1_Opcode_A1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A1 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A1 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.POP_FS (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -8414,7 +8414,7 @@ def Decode_Legacy_1_Opcode_A1
 def Decode_Legacy_1_Opcode_A2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A2 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A2 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.CPUID (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -8425,10 +8425,10 @@ def Decode_Legacy_1_Opcode_A3
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A3 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A3 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.BT_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8442,10 +8442,10 @@ def Decode_Legacy_1_Opcode_A4
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A4 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A4 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SHLD_GPRv_GPRv_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8459,10 +8459,10 @@ def Decode_Legacy_1_Opcode_A5
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A5 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A5 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SHLD_GPRv_GPRv_CL (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8475,7 +8475,7 @@ def Decode_Legacy_1_Opcode_A5
 def Decode_Legacy_1_Opcode_A8
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A8 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A8 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.PUSH_GS (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -8485,7 +8485,7 @@ def Decode_Legacy_1_Opcode_A8
 def Decode_Legacy_1_Opcode_A9
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A9 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_A9 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.POP_GS (← Std.Bits.Add_int (n := 64) ip 1) context
     return ()
@@ -8496,10 +8496,10 @@ def Decode_Legacy_1_Opcode_AB
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_AB context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_AB context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.BTS_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8516,10 +8516,10 @@ def Decode_Legacy_1_Opcode_AC
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_AC context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_AC context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SHRD_GPRv_GPRv_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8533,10 +8533,10 @@ def Decode_Legacy_1_Opcode_AD
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_AD context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_AD context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.SHRD_GPRv_GPRv_CL (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8550,9 +8550,9 @@ def Decode_Legacy_1_Opcode_AE
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_AE context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_AE context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.LDMXCSR_MEMd (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
@@ -8599,53 +8599,53 @@ def Decode_Legacy_1_Opcode_AE
     Instructions.FXSAVE64_MEMmfpxenv (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
   -- Intel SDM 325462-093, LDMXCSR Vol.2A3-539 (PDF1243)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, STMXCSR Vol.2B4-676 (PDF1965)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 3 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b011 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, FXRSTOR Vol.2A3-409 (PDF1113), #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 0 and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 0b0 and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, FXRSTOR Vol.2A3-409 (PDF1113), #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 1 and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 0b1 and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, FXSAVE Vol.2A3-412 (PDF1116), #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 0 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 0 and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b000 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 0b0 and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, FXSAVE Vol.2A3-412 (PDF1116), #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 0 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 1 and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b000 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 0b1 and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 0 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b000 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 3 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b011 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242)))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 4 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b100 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 0 or context.rep_prefix == 242) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 5 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 242)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b101 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 242)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 7 and ((← In_64Bit_Mode) and context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b111 and ((← In_64Bit_Mode) and context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 0 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b000 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 1 and ((← In_64Bit_Mode) and context.osz_prefix_present)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b001 and ((← In_64Bit_Mode) and context.osz_prefix_present)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 2 and ((← In_64Bit_Mode) and context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b010 and ((← In_64Bit_Mode) and context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b011 and ((← In_64Bit_Mode) and context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 4 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b100 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and context.rep_prefix == 242 or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 5 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b101 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and context.rep_prefix == 242)) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and context.rep_prefix == 242)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 7 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b111 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -8654,10 +8654,10 @@ def Decode_Legacy_1_Opcode_AF
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_AF context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_AF context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.IMUL_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8671,10 +8671,10 @@ def Decode_Legacy_1_Opcode_B0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B0 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B0 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMPXCHG_GPR8_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8691,10 +8691,10 @@ def Decode_Legacy_1_Opcode_B1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B1 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B1 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.CMPXCHG_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8711,15 +8711,15 @@ def Decode_Legacy_1_Opcode_B2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B2 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B2 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.LSS_GPRv_MEMp2 (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   -- Intel SDM 325462-093, PDF1247, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and (← In_64Bit_Mode)) then
+  if (modrm[7:6] == 0b11 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -8728,10 +8728,10 @@ def Decode_Legacy_1_Opcode_B3
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B3 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B3 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.BTR_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8748,15 +8748,15 @@ def Decode_Legacy_1_Opcode_B4
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B4 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B4 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.LFS_GPRv_MEMp2 (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   -- Intel SDM 325462-093, PDF1247, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and (← In_64Bit_Mode)) then
+  if (modrm[7:6] == 0b11 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -8765,15 +8765,15 @@ def Decode_Legacy_1_Opcode_B5
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B5 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B5 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.LGS_GPRv_MEMp2 (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   -- Intel SDM 325462-093, PDF1247, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and (← In_64Bit_Mode)) then
+  if (modrm[7:6] == 0b11 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -8782,10 +8782,10 @@ def Decode_Legacy_1_Opcode_B6
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B6 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B6 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVZX_GPRv_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8799,10 +8799,10 @@ def Decode_Legacy_1_Opcode_B7
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B7 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B7 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVZX_GPR16_MEMw (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -8822,10 +8822,10 @@ def Decode_Legacy_1_Opcode_B9
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B9 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_B9 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.UD1_GPR32_GPR32 (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8839,9 +8839,9 @@ def Decode_Legacy_1_Opcode_BA
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BA context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BA context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.BTS_GPRv_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context rm
     return ()
@@ -8876,13 +8876,13 @@ def Decode_Legacy_1_Opcode_BA
     Instructions.BT_MEMv_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[5:3]) == 0 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b000 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 1 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b001 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 2 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b010 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 3 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b011 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -8891,10 +8891,10 @@ def Decode_Legacy_1_Opcode_BB
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BB context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BB context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.BTC_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8911,10 +8911,10 @@ def Decode_Legacy_1_Opcode_BC
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BC context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BC context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.BSF_GPRv_GPRv_0 (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8928,10 +8928,10 @@ def Decode_Legacy_1_Opcode_BD
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BD context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BD context (← In_64Bit_Mode) (← CPUID_LZCNT) modrm
   if (decoder_form_index == 1) then
     Instructions.LZCNT_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8957,10 +8957,10 @@ def Decode_Legacy_1_Opcode_BE
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BE context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BE context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVSX_GPRv_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -8974,10 +8974,10 @@ def Decode_Legacy_1_Opcode_BF
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BF context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_BF context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVSX_GPR16_MEMw (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -8997,10 +8997,10 @@ def Decode_Legacy_1_Opcode_C0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C0 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C0 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.XADD_GPR8_GPR8 (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -9017,10 +9017,10 @@ def Decode_Legacy_1_Opcode_C1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C1 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C1 context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.XADD_GPRv_GPRv (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -9037,10 +9037,10 @@ def Decode_Legacy_1_Opcode_C2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C2 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C2 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.CMPPS_XMMps_MEMps_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9096,10 +9096,10 @@ def Decode_Legacy_1_Opcode_C3
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C3 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C3 context (← In_64Bit_Mode) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVNTI_MEMd_GPR32_1 (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9113,15 +9113,15 @@ def Decode_Legacy_1_Opcode_C3
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   -- Intel SDM 325462-093, MOVNTI Vol.2B4-92 (PDF1381)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 0 and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 0b0 and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, MOVNTI Vol.2B4-92 (PDF1381)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 1 and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rex_w == 0b1 and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -9130,10 +9130,10 @@ def Decode_Legacy_1_Opcode_C4
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Runtime.liftTotal (Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8)
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C4 context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_LZCNT)) (← Runtime.liftTotal (CPUID_MMX)) (← Runtime.liftTotal (CPUID_SSE)) (← Runtime.liftTotal (CPUID_SSE2)) (← Runtime.liftTotal (CPUID_CET_SS)) (← Runtime.liftTotal (CPUID_CMPXCHG16B)) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C4 context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_MMX)) (← Runtime.liftTotal (CPUID_SSE2)) modrm
   if (decoder_form_index == 1) then
     Instructions.PINSRW_MMXq_GPR32_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -9165,10 +9165,10 @@ def Decode_Legacy_1_Opcode_C5
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Runtime.liftTotal (Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8)
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C5 context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_LZCNT)) (← Runtime.liftTotal (CPUID_MMX)) (← Runtime.liftTotal (CPUID_SSE)) (← Runtime.liftTotal (CPUID_SSE2)) (← Runtime.liftTotal (CPUID_CET_SS)) (← Runtime.liftTotal (CPUID_CMPXCHG16B)) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C5 context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_MMX)) (← Runtime.liftTotal (CPUID_SSE2)) modrm
   if (decoder_form_index == 1) then
     Instructions.PEXTRW_GPR32_MMXq_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -9182,13 +9182,13 @@ def Decode_Legacy_1_Opcode_C5
     Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
     return ()
   -- Intel SDM 325462-093, PEXTRW Vol.2B4-289 (PDF1578)
-  if ((← modrm[7:6]) != 3 and ((← Runtime.liftTotal (In_64Bit_Mode)) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and ((← Runtime.liftTotal (In_64Bit_Mode)) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, PEXTRW Vol.2B4-289 (PDF1578)
-  if ((← modrm[7:6]) != 3 and ((← Runtime.liftTotal (In_64Bit_Mode)) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and ((← Runtime.liftTotal (In_64Bit_Mode)) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and ((← Runtime.liftTotal (In_64Bit_Mode)) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and ((← Runtime.liftTotal (In_64Bit_Mode)) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Runtime.liftTotal (Unimplemented_Feature "unselected instruction form" false true)
 
@@ -9197,10 +9197,10 @@ def Decode_Legacy_1_Opcode_C6
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Runtime.liftTotal (Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8)
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C6 context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_LZCNT)) (← Runtime.liftTotal (CPUID_MMX)) (← Runtime.liftTotal (CPUID_SSE)) (← Runtime.liftTotal (CPUID_SSE2)) (← Runtime.liftTotal (CPUID_CET_SS)) (← Runtime.liftTotal (CPUID_CMPXCHG16B)) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C6 context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_SSE)) (← Runtime.liftTotal (CPUID_SSE2)) modrm
   if (decoder_form_index == 1) then
     Instructions.SHUFPD_XMMpd_MEMpd_IMMb (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9232,9 +9232,9 @@ def Decode_Legacy_1_Opcode_C7
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C7 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C7 context (← In_64Bit_Mode) (← CPUID_CMPXCHG16B) modrm
   if (decoder_form_index == 1) then
     Instructions.CMPXCHG16B_MEMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
@@ -9254,35 +9254,35 @@ def Decode_Legacy_1_Opcode_C7
     Instructions.CMPXCHG8B_LOCK_MEMq_1 (← Std.Bits.Add_int (n := 64) ip 2) context mod rm
     return ()
   -- Intel SDM 325462-093, PDF902, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and ((← In_64Bit_Mode) and context.rex_w == 0 and not context.lock_prefix_present)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and ((← In_64Bit_Mode) and context.rex_w == 0b0 and not context.lock_prefix_present)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, PDF902, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and ((← In_64Bit_Mode) and context.rex_w == 0 and context.lock_prefix_present)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and ((← In_64Bit_Mode) and context.rex_w == 0b0 and context.lock_prefix_present)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[5:3]) == 0 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b000 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 1 and ((← In_64Bit_Mode) and context.rex_w == 1)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b001 and ((← In_64Bit_Mode) and context.rex_w == 0b1)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 2 and (← In_64Bit_Mode)) then
+  if (modrm[5:3] == 0b010 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 3 and (← In_64Bit_Mode)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b011 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 4 and (← In_64Bit_Mode)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b100 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 5 and (← In_64Bit_Mode)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b101 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[5:3]) == 6 and ((← In_64Bit_Mode) and context.rep_prefix == 242)) then
+  if (modrm[5:3] == 0b110 and ((← In_64Bit_Mode) and context.rep_prefix == 242)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) == 3 and (← modrm[5:3]) == 7 and ((← In_64Bit_Mode) and context.rep_prefix == 242)) then
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b111 and ((← In_64Bit_Mode) and context.rep_prefix == 242)) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 3 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b011 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 4 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b100 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 5 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b101 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
-  if ((← modrm[7:6]) != 3 and (← modrm[5:3]) == 7 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b111 and ((← In_64Bit_Mode) and (not context.osz_prefix_present and (context.rep_prefix == 242 or context.rep_prefix == 243) or context.osz_prefix_present))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -9290,7 +9290,7 @@ def Decode_Legacy_1_Opcode_C7
 def Decode_Legacy_1_Opcode_C8
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C8 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C8 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.BSWAP_GPRv (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -9300,7 +9300,7 @@ def Decode_Legacy_1_Opcode_C8
 def Decode_Legacy_1_Opcode_C9
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C9 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_C9 context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.BSWAP_GPRv (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -9310,7 +9310,7 @@ def Decode_Legacy_1_Opcode_C9
 def Decode_Legacy_1_Opcode_CA
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CA context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CA context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.BSWAP_GPRv (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -9320,7 +9320,7 @@ def Decode_Legacy_1_Opcode_CA
 def Decode_Legacy_1_Opcode_CB
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CB context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CB context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.BSWAP_GPRv (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -9330,7 +9330,7 @@ def Decode_Legacy_1_Opcode_CB
 def Decode_Legacy_1_Opcode_CC
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CC context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CC context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.BSWAP_GPRv (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -9340,7 +9340,7 @@ def Decode_Legacy_1_Opcode_CC
 def Decode_Legacy_1_Opcode_CD
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CD context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CD context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.BSWAP_GPRv (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -9350,7 +9350,7 @@ def Decode_Legacy_1_Opcode_CD
 def Decode_Legacy_1_Opcode_CE
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CE context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CE context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.BSWAP_GPRv (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -9360,7 +9360,7 @@ def Decode_Legacy_1_Opcode_CE
 def Decode_Legacy_1_Opcode_CF
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CF context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) (← Std.Bits.Zero 8)
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_CF context (← In_64Bit_Mode) (← Std.Bits.Zero 8)
   if (decoder_form_index == 1) then
     Instructions.BSWAP_GPRv (← Std.Bits.Add_int (n := 64) ip 1) context opcode
     return ()
@@ -9371,10 +9371,10 @@ def Decode_Legacy_1_Opcode_D1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D1 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D1 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSRLW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9406,10 +9406,10 @@ def Decode_Legacy_1_Opcode_D2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D2 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D2 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSRLD_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9441,10 +9441,10 @@ def Decode_Legacy_1_Opcode_D3
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D3 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D3 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSRLQ_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9476,10 +9476,10 @@ def Decode_Legacy_1_Opcode_D4
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D4 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D4 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PADDQ_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9511,10 +9511,10 @@ def Decode_Legacy_1_Opcode_D5
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D5 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D5 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PMULLW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9546,10 +9546,10 @@ def Decode_Legacy_1_Opcode_D6
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D6 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D6 context (← In_64Bit_Mode) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVQ_MEMq_XMMq_0FD6_1 (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9575,10 +9575,10 @@ def Decode_Legacy_1_Opcode_D6
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   -- Intel SDM 325462-093, PDF1347, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and context.rep_prefix == 242)) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and context.rep_prefix == 242)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, PDF1391, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and context.rep_prefix == 243)) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and context.rep_prefix == 243)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
   if ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0) then
@@ -9590,10 +9590,10 @@ def Decode_Legacy_1_Opcode_D7
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D7 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D7 context (← In_64Bit_Mode) (← CPUID_SSE) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PMOVMSKB_GPR32_MMXq (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -9607,13 +9607,13 @@ def Decode_Legacy_1_Opcode_D7
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   -- Intel SDM 325462-093, PMOVMSKB Vol.2B4-350 (PDF1639)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, PMOVMSKB Vol.2B4-350 (PDF1639)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -9622,10 +9622,10 @@ def Decode_Legacy_1_Opcode_D8
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D8 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D8 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSUBUSB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9657,10 +9657,10 @@ def Decode_Legacy_1_Opcode_D9
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D9 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_D9 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSUBUSW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9692,10 +9692,10 @@ def Decode_Legacy_1_Opcode_DA
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DA context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DA context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PMINUB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9727,10 +9727,10 @@ def Decode_Legacy_1_Opcode_DB
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DB context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DB context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PAND_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9762,10 +9762,10 @@ def Decode_Legacy_1_Opcode_DC
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DC context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DC context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PADDUSB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9797,10 +9797,10 @@ def Decode_Legacy_1_Opcode_DD
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DD context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DD context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PADDUSW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9832,10 +9832,10 @@ def Decode_Legacy_1_Opcode_DE
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DE context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DE context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PMAXUB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9867,10 +9867,10 @@ def Decode_Legacy_1_Opcode_DF
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DF context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_DF context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PANDN_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9902,10 +9902,10 @@ def Decode_Legacy_1_Opcode_E0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E0 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E0 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PAVGB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9937,10 +9937,10 @@ def Decode_Legacy_1_Opcode_E1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E1 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E1 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSRAW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -9972,10 +9972,10 @@ def Decode_Legacy_1_Opcode_E2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E2 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E2 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSRAD_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10007,10 +10007,10 @@ def Decode_Legacy_1_Opcode_E3
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E3 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E3 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PAVGW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10042,10 +10042,10 @@ def Decode_Legacy_1_Opcode_E4
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E4 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E4 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PMULHUW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10077,10 +10077,10 @@ def Decode_Legacy_1_Opcode_E5
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E5 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E5 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PMULHW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10110,62 +10110,62 @@ def Decode_Legacy_1_Opcode_E5
 @[noinline, nospecialize]
 def Decode_Legacy_1_Opcode_E6
     (ip : Bits 64) (context : Instruction_Context) :
-    Runtime.PartialSpecM Exception (State σ) Unit := do
-  let modrm : Bits 8 ← Runtime.liftTotal (Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8)
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E6 context (← Runtime.liftTotal (In_64Bit_Mode)) (← Runtime.liftTotal (CPUID_LZCNT)) (← Runtime.liftTotal (CPUID_MMX)) (← Runtime.liftTotal (CPUID_SSE)) (← Runtime.liftTotal (CPUID_SSE2)) (← Runtime.liftTotal (CPUID_CET_SS)) (← Runtime.liftTotal (CPUID_CMPXCHG16B)) modrm
+    Runtime.SpecM Exception (State σ) Unit := do
+  let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E6 context (← In_64Bit_Mode) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
-    Runtime.liftTotal (Instructions.CVTDQ2PD_XMMpd_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm)
+    Instructions.CVTDQ2PD_XMMpd_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -1) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 2) then
-    Runtime.liftTotal (Instructions.CVTDQ2PD_XMMpd_XMMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm)
+    Instructions.CVTDQ2PD_XMMpd_XMMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -2) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 3) then
     Instructions.CVTTPD2DQ_XMMdq_MEMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -3) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 4) then
     Instructions.CVTTPD2DQ_XMMdq_XMMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -4) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 5) then
     Instructions.CVTPD2DQ_XMMdq_MEMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -5) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   if (decoder_form_index == 6) then
     Instructions.CVTPD2DQ_XMMdq_XMMpd (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
   if (decoder_form_index == -6) then
-    Runtime.liftTotal (Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true)
+    Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← Runtime.liftTotal (In_64Bit_Mode)) and not context.osz_prefix_present and context.rep_prefix == 0) then
+  if ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0) then
     liftM (Report_Invalid_Opcode)
-  Runtime.liftTotal (Unimplemented_Feature "unselected instruction form" false true)
+  Unimplemented_Feature "unselected instruction form" false true
 
 @[noinline, nospecialize]
 def Decode_Legacy_1_Opcode_E7
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E7 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E7 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MOVNTDQ_MEMdq_XMMdq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10179,13 +10179,13 @@ def Decode_Legacy_1_Opcode_E7
     Unimplemented_Feature "disabled decoder capability: CPUID_MMX" false true
     return ()
   -- Intel SDM 325462-093, MOVNTDQ Vol.2B4-88 (PDF1377)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, MOVNTQ Vol.2B4-98 (PDF1387)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) == 3 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] == 0b11 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -10194,10 +10194,10 @@ def Decode_Legacy_1_Opcode_E8
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E8 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E8 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSUBSB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10229,10 +10229,10 @@ def Decode_Legacy_1_Opcode_E9
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E9 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_E9 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSUBSW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10264,10 +10264,10 @@ def Decode_Legacy_1_Opcode_EA
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_EA context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_EA context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PMINSW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10299,10 +10299,10 @@ def Decode_Legacy_1_Opcode_EB
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_EB context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_EB context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.POR_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10334,10 +10334,10 @@ def Decode_Legacy_1_Opcode_EC
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_EC context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_EC context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PADDSB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10369,10 +10369,10 @@ def Decode_Legacy_1_Opcode_ED
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_ED context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_ED context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PADDSW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10404,10 +10404,10 @@ def Decode_Legacy_1_Opcode_EE
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_EE context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_EE context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PMAXSW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10439,10 +10439,10 @@ def Decode_Legacy_1_Opcode_EF
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_EF context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_EF context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PXOR_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10474,10 +10474,10 @@ def Decode_Legacy_1_Opcode_F1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F1 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F1 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSLLW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10509,10 +10509,10 @@ def Decode_Legacy_1_Opcode_F2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F2 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F2 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSLLD_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10544,10 +10544,10 @@ def Decode_Legacy_1_Opcode_F3
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F3 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F3 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSLLQ_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10579,10 +10579,10 @@ def Decode_Legacy_1_Opcode_F4
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F4 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F4 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PMULUDQ_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10614,10 +10614,10 @@ def Decode_Legacy_1_Opcode_F5
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F5 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F5 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PMADDWD_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10649,10 +10649,10 @@ def Decode_Legacy_1_Opcode_F6
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F6 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F6 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSADBW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10684,10 +10684,10 @@ def Decode_Legacy_1_Opcode_F7
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F7 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F7 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.MASKMOVQ_MMXq_MMXq (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -10701,13 +10701,13 @@ def Decode_Legacy_1_Opcode_F7
     Unimplemented_Feature "disabled decoder capability: CPUID_SSE2" false true
     return ()
   -- Intel SDM 325462-093, PDF1292, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and not context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, PDF1290, invalid operand type #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and context.osz_prefix_present and context.rep_prefix == 0)) then
     liftM (Report_Invalid_Opcode)
   -- Intel SDM 325462-093, blank opcode-map encodings are reserved (PDF2996, PDF3006, PDF3011-3017), reserved opcode #UD Vol.3A7-32 (PDF3382)
-  if ((← modrm[7:6]) != 3 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
+  if (modrm[7:6] != 0b11 and ((← In_64Bit_Mode) and (context.rep_prefix == 242 or context.rep_prefix == 243))) then
     liftM (Report_Invalid_Opcode)
   Unimplemented_Feature "unselected instruction form" false true
 
@@ -10716,10 +10716,10 @@ def Decode_Legacy_1_Opcode_F8
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F8 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F8 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSUBB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10751,10 +10751,10 @@ def Decode_Legacy_1_Opcode_F9
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F9 context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_F9 context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSUBW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10786,10 +10786,10 @@ def Decode_Legacy_1_Opcode_FA
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FA context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FA context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSUBD_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10821,10 +10821,10 @@ def Decode_Legacy_1_Opcode_FB
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FB context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FB context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PSUBQ_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10856,10 +10856,10 @@ def Decode_Legacy_1_Opcode_FC
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FC context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FC context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PADDB_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10891,10 +10891,10 @@ def Decode_Legacy_1_Opcode_FD
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FD context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FD context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PADDW_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10926,10 +10926,10 @@ def Decode_Legacy_1_Opcode_FE
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FE context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FE context (← In_64Bit_Mode) (← CPUID_MMX) (← CPUID_SSE2) modrm
   if (decoder_form_index == 1) then
     Instructions.PADDD_MMXq_MEMq (← Std.Bits.Add_int (n := 64) ip 2) context mod reg rm
     return ()
@@ -10961,10 +10961,10 @@ def Decode_Legacy_1_Opcode_FF
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let modrm : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-  let mod : Bits 2 ← modrm[7:6]
-  let reg : Bits 3 ← modrm[5:3]
-  let rm : Bits 3 ← modrm[2:0]
-  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FF context (← In_64Bit_Mode) (← CPUID_LZCNT) (← CPUID_MMX) (← CPUID_SSE) (← CPUID_SSE2) (← CPUID_CET_SS) (← CPUID_CMPXCHG16B) modrm
+  let mod : Bits 2 := modrm[7:6]
+  let reg : Bits 3 := modrm[5:3]
+  let rm : Bits 3 := modrm[2:0]
+  let decoder_form_index : Int ← Select_Legacy_1_Opcode_FF context (← In_64Bit_Mode) modrm
   if (decoder_form_index == 1) then
     Instructions.UD0_GPR32_GPR32 (← Std.Bits.Add_int (n := 64) ip 2) context reg rm
     return ()
@@ -11351,449 +11351,449 @@ def Select_Legacy_1
     return 0
   match Unsigned opcode with
   | 0b00000000 => do
-    return (← Select_Legacy_1_Opcode_00 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_00 _context _mode64 _modrm)
   | 0b00000001 => do
-    return (← Select_Legacy_1_Opcode_01 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_01 _context _mode64 _modrm)
   | 0b00000010 => do
-    return (← Select_Legacy_1_Opcode_02 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_02 _context _mode64 _modrm)
   | 0b00000011 => do
-    return (← Select_Legacy_1_Opcode_03 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_03 _context _mode64 _modrm)
   | 0b00000101 => do
-    return (← Select_Legacy_1_Opcode_05 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_05 _context _mode64 _modrm)
   | 0b00000110 => do
-    return (← Select_Legacy_1_Opcode_06 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_06 _context _mode64 _modrm)
   | 0b00000111 => do
-    return (← Select_Legacy_1_Opcode_07 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_07 _context _mode64 _modrm)
   | 0b00001000 => do
-    return (← Select_Legacy_1_Opcode_08 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_08 _context _mode64 _modrm)
   | 0b00001001 => do
-    return (← Select_Legacy_1_Opcode_09 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_09 _context _mode64 _modrm)
   | 0b00001011 => do
-    return (← Select_Legacy_1_Opcode_0B _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_0B _context _mode64 _modrm)
   | 0b00001101 => do
-    return (← Select_Legacy_1_Opcode_0D _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_0D _context _mode64 _modrm)
   | 0b00010000 => do
-    return (← Select_Legacy_1_Opcode_10 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_10 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00010001 => do
-    return (← Select_Legacy_1_Opcode_11 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_11 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00010010 => do
-    return (← Select_Legacy_1_Opcode_12 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_12 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00010011 => do
-    return (← Select_Legacy_1_Opcode_13 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_13 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00010100 => do
-    return (← Select_Legacy_1_Opcode_14 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_14 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00010101 => do
-    return (← Select_Legacy_1_Opcode_15 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_15 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00010110 => do
-    return (← Select_Legacy_1_Opcode_16 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_16 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00010111 => do
-    return (← Select_Legacy_1_Opcode_17 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_17 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00011000 => do
-    return (← Select_Legacy_1_Opcode_18 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_18 _context _mode64 _modrm)
   | 0b00011001 => do
-    return (← Select_Legacy_1_Opcode_19 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_19 _context _mode64 _modrm)
   | 0b00011010 => do
-    return (← Select_Legacy_1_Opcode_1A _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_1A _context _mode64 _modrm)
   | 0b00011011 => do
-    return (← Select_Legacy_1_Opcode_1B _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_1B _context _mode64 _modrm)
   | 0b00011100 => do
-    return (← Select_Legacy_1_Opcode_1C _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_1C _context _mode64 _modrm)
   | 0b00011101 => do
-    return (← Select_Legacy_1_Opcode_1D _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_1D _context _mode64 _modrm)
   | 0b00011110 => do
-    return (← Select_Legacy_1_Opcode_1E _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_1E _context _mode64 _feature_CPUID_CET_SS _modrm)
   | 0b00011111 => do
-    return (← Select_Legacy_1_Opcode_1F _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_1F _context _mode64 _modrm)
   | 0b00100000 => do
-    return (← Select_Legacy_1_Opcode_20 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_20 _context _mode64 _modrm)
   | 0b00100001 => do
-    return (← Select_Legacy_1_Opcode_21 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_21 _context _mode64 _modrm)
   | 0b00100010 => do
-    return (← Select_Legacy_1_Opcode_22 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_22 _context _mode64 _modrm)
   | 0b00100011 => do
-    return (← Select_Legacy_1_Opcode_23 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_23 _context _mode64 _modrm)
   | 0b00101000 => do
-    return (← Select_Legacy_1_Opcode_28 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_28 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00101001 => do
-    return (← Select_Legacy_1_Opcode_29 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_29 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00101010 => do
-    return (← Select_Legacy_1_Opcode_2A _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_2A _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00101011 => do
-    return (← Select_Legacy_1_Opcode_2B _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_2B _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00101100 => do
-    return (← Select_Legacy_1_Opcode_2C _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_2C _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00101101 => do
-    return (← Select_Legacy_1_Opcode_2D _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_2D _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00101110 => do
-    return (← Select_Legacy_1_Opcode_2E _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_2E _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00101111 => do
-    return (← Select_Legacy_1_Opcode_2F _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_2F _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b00110000 => do
-    return (← Select_Legacy_1_Opcode_30 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_30 _context _mode64 _modrm)
   | 0b00110001 => do
-    return (← Select_Legacy_1_Opcode_31 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_31 _context _mode64 _modrm)
   | 0b00110010 => do
-    return (← Select_Legacy_1_Opcode_32 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_32 _context _mode64 _modrm)
   | 0b01000000 => do
-    return (← Select_Legacy_1_Opcode_40 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_40 _context _mode64 _modrm)
   | 0b01000001 => do
-    return (← Select_Legacy_1_Opcode_41 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_41 _context _mode64 _modrm)
   | 0b01000010 => do
-    return (← Select_Legacy_1_Opcode_42 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_42 _context _mode64 _modrm)
   | 0b01000011 => do
-    return (← Select_Legacy_1_Opcode_43 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_43 _context _mode64 _modrm)
   | 0b01000100 => do
-    return (← Select_Legacy_1_Opcode_44 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_44 _context _mode64 _modrm)
   | 0b01000101 => do
-    return (← Select_Legacy_1_Opcode_45 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_45 _context _mode64 _modrm)
   | 0b01000110 => do
-    return (← Select_Legacy_1_Opcode_46 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_46 _context _mode64 _modrm)
   | 0b01000111 => do
-    return (← Select_Legacy_1_Opcode_47 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_47 _context _mode64 _modrm)
   | 0b01001000 => do
-    return (← Select_Legacy_1_Opcode_48 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_48 _context _mode64 _modrm)
   | 0b01001001 => do
-    return (← Select_Legacy_1_Opcode_49 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_49 _context _mode64 _modrm)
   | 0b01001010 => do
-    return (← Select_Legacy_1_Opcode_4A _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_4A _context _mode64 _modrm)
   | 0b01001011 => do
-    return (← Select_Legacy_1_Opcode_4B _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_4B _context _mode64 _modrm)
   | 0b01001100 => do
-    return (← Select_Legacy_1_Opcode_4C _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_4C _context _mode64 _modrm)
   | 0b01001101 => do
-    return (← Select_Legacy_1_Opcode_4D _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_4D _context _mode64 _modrm)
   | 0b01001110 => do
-    return (← Select_Legacy_1_Opcode_4E _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_4E _context _mode64 _modrm)
   | 0b01001111 => do
-    return (← Select_Legacy_1_Opcode_4F _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_4F _context _mode64 _modrm)
   | 0b01010000 => do
-    return (← Select_Legacy_1_Opcode_50 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_50 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01010001 => do
-    return (← Select_Legacy_1_Opcode_51 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_51 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01010010 => do
-    return (← Select_Legacy_1_Opcode_52 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_52 _context _mode64 _feature_CPUID_SSE _modrm)
   | 0b01010011 => do
-    return (← Select_Legacy_1_Opcode_53 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_53 _context _mode64 _feature_CPUID_SSE _modrm)
   | 0b01010100 => do
-    return (← Select_Legacy_1_Opcode_54 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_54 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01010101 => do
-    return (← Select_Legacy_1_Opcode_55 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_55 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01010110 => do
-    return (← Select_Legacy_1_Opcode_56 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_56 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01010111 => do
-    return (← Select_Legacy_1_Opcode_57 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_57 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01011000 => do
-    return (← Select_Legacy_1_Opcode_58 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_58 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01011001 => do
-    return (← Select_Legacy_1_Opcode_59 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_59 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01011010 => do
-    return (← Select_Legacy_1_Opcode_5A _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_5A _context _mode64 _feature_CPUID_SSE2 _modrm)
   | 0b01011011 => do
-    return (← Select_Legacy_1_Opcode_5B _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_5B _context _mode64 _feature_CPUID_SSE2 _modrm)
   | 0b01011100 => do
-    return (← Select_Legacy_1_Opcode_5C _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_5C _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01011101 => do
-    return (← Select_Legacy_1_Opcode_5D _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_5D _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01011110 => do
-    return (← Select_Legacy_1_Opcode_5E _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_5E _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01011111 => do
-    return (← Select_Legacy_1_Opcode_5F _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_5F _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b01100000 => do
-    return (← Select_Legacy_1_Opcode_60 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_60 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01100001 => do
-    return (← Select_Legacy_1_Opcode_61 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_61 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01100010 => do
-    return (← Select_Legacy_1_Opcode_62 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_62 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01100011 => do
-    return (← Select_Legacy_1_Opcode_63 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_63 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01100100 => do
-    return (← Select_Legacy_1_Opcode_64 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_64 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01100101 => do
-    return (← Select_Legacy_1_Opcode_65 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_65 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01100110 => do
-    return (← Select_Legacy_1_Opcode_66 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_66 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01100111 => do
-    return (← Select_Legacy_1_Opcode_67 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_67 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01101000 => do
-    return (← Select_Legacy_1_Opcode_68 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_68 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01101001 => do
-    return (← Select_Legacy_1_Opcode_69 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_69 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01101010 => do
-    return (← Select_Legacy_1_Opcode_6A _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_6A _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01101011 => do
-    return (← Select_Legacy_1_Opcode_6B _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_6B _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01101100 => do
-    return (← Select_Legacy_1_Opcode_6C _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_6C _context _mode64 _feature_CPUID_SSE2 _modrm)
   | 0b01101101 => do
-    return (← Select_Legacy_1_Opcode_6D _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_6D _context _mode64 _feature_CPUID_SSE2 _modrm)
   | 0b01101110 => do
-    return (← Select_Legacy_1_Opcode_6E _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_6E _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01101111 => do
-    return (← Select_Legacy_1_Opcode_6F _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_6F _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01110000 => do
-    return (← Select_Legacy_1_Opcode_70 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_70 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01110001 => do
-    return (← Select_Legacy_1_Opcode_71 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_71 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01110010 => do
-    return (← Select_Legacy_1_Opcode_72 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_72 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01110011 => do
-    return (← Select_Legacy_1_Opcode_73 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_73 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01110100 => do
-    return (← Select_Legacy_1_Opcode_74 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_74 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01110101 => do
-    return (← Select_Legacy_1_Opcode_75 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_75 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01110110 => do
-    return (← Select_Legacy_1_Opcode_76 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_76 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01110111 => do
-    return (← Select_Legacy_1_Opcode_77 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_77 _context _mode64 _feature_CPUID_MMX _modrm)
   | 0b01111110 => do
-    return (← Select_Legacy_1_Opcode_7E _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_7E _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b01111111 => do
-    return (← Select_Legacy_1_Opcode_7F _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_7F _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b10000000 => do
-    return (← Select_Legacy_1_Opcode_80 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_80 _context _mode64 _modrm)
   | 0b10000001 => do
-    return (← Select_Legacy_1_Opcode_81 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_81 _context _mode64 _modrm)
   | 0b10000010 => do
-    return (← Select_Legacy_1_Opcode_82 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_82 _context _mode64 _modrm)
   | 0b10000011 => do
-    return (← Select_Legacy_1_Opcode_83 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_83 _context _mode64 _modrm)
   | 0b10000100 => do
-    return (← Select_Legacy_1_Opcode_84 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_84 _context _mode64 _modrm)
   | 0b10000101 => do
-    return (← Select_Legacy_1_Opcode_85 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_85 _context _mode64 _modrm)
   | 0b10000110 => do
-    return (← Select_Legacy_1_Opcode_86 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_86 _context _mode64 _modrm)
   | 0b10000111 => do
-    return (← Select_Legacy_1_Opcode_87 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_87 _context _mode64 _modrm)
   | 0b10001000 => do
-    return (← Select_Legacy_1_Opcode_88 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_88 _context _mode64 _modrm)
   | 0b10001001 => do
-    return (← Select_Legacy_1_Opcode_89 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_89 _context _mode64 _modrm)
   | 0b10001010 => do
-    return (← Select_Legacy_1_Opcode_8A _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_8A _context _mode64 _modrm)
   | 0b10001011 => do
-    return (← Select_Legacy_1_Opcode_8B _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_8B _context _mode64 _modrm)
   | 0b10001100 => do
-    return (← Select_Legacy_1_Opcode_8C _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_8C _context _mode64 _modrm)
   | 0b10001101 => do
-    return (← Select_Legacy_1_Opcode_8D _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_8D _context _mode64 _modrm)
   | 0b10001110 => do
-    return (← Select_Legacy_1_Opcode_8E _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_8E _context _mode64 _modrm)
   | 0b10001111 => do
-    return (← Select_Legacy_1_Opcode_8F _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_8F _context _mode64 _modrm)
   | 0b10010000 => do
-    return (← Select_Legacy_1_Opcode_90 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_90 _context _mode64 _modrm)
   | 0b10010001 => do
-    return (← Select_Legacy_1_Opcode_91 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_91 _context _mode64 _modrm)
   | 0b10010010 => do
-    return (← Select_Legacy_1_Opcode_92 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_92 _context _mode64 _modrm)
   | 0b10010011 => do
-    return (← Select_Legacy_1_Opcode_93 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_93 _context _mode64 _modrm)
   | 0b10010100 => do
-    return (← Select_Legacy_1_Opcode_94 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_94 _context _mode64 _modrm)
   | 0b10010101 => do
-    return (← Select_Legacy_1_Opcode_95 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_95 _context _mode64 _modrm)
   | 0b10010110 => do
-    return (← Select_Legacy_1_Opcode_96 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_96 _context _mode64 _modrm)
   | 0b10010111 => do
-    return (← Select_Legacy_1_Opcode_97 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_97 _context _mode64 _modrm)
   | 0b10011000 => do
-    return (← Select_Legacy_1_Opcode_98 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_98 _context _mode64 _modrm)
   | 0b10011001 => do
-    return (← Select_Legacy_1_Opcode_99 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_99 _context _mode64 _modrm)
   | 0b10011010 => do
-    return (← Select_Legacy_1_Opcode_9A _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_9A _context _mode64 _modrm)
   | 0b10011011 => do
-    return (← Select_Legacy_1_Opcode_9B _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_9B _context _mode64 _modrm)
   | 0b10011100 => do
-    return (← Select_Legacy_1_Opcode_9C _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_9C _context _mode64 _modrm)
   | 0b10011101 => do
-    return (← Select_Legacy_1_Opcode_9D _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_9D _context _mode64 _modrm)
   | 0b10011110 => do
-    return (← Select_Legacy_1_Opcode_9E _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_9E _context _mode64 _modrm)
   | 0b10011111 => do
-    return (← Select_Legacy_1_Opcode_9F _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_9F _context _mode64 _modrm)
   | 0b10100000 => do
-    return (← Select_Legacy_1_Opcode_A0 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_A0 _context _mode64 _modrm)
   | 0b10100001 => do
-    return (← Select_Legacy_1_Opcode_A1 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_A1 _context _mode64 _modrm)
   | 0b10100010 => do
-    return (← Select_Legacy_1_Opcode_A2 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_A2 _context _mode64 _modrm)
   | 0b10100011 => do
-    return (← Select_Legacy_1_Opcode_A3 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_A3 _context _mode64 _modrm)
   | 0b10100100 => do
-    return (← Select_Legacy_1_Opcode_A4 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_A4 _context _mode64 _modrm)
   | 0b10100101 => do
-    return (← Select_Legacy_1_Opcode_A5 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_A5 _context _mode64 _modrm)
   | 0b10101000 => do
-    return (← Select_Legacy_1_Opcode_A8 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_A8 _context _mode64 _modrm)
   | 0b10101001 => do
-    return (← Select_Legacy_1_Opcode_A9 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_A9 _context _mode64 _modrm)
   | 0b10101011 => do
-    return (← Select_Legacy_1_Opcode_AB _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_AB _context _mode64 _modrm)
   | 0b10101100 => do
-    return (← Select_Legacy_1_Opcode_AC _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_AC _context _mode64 _modrm)
   | 0b10101101 => do
-    return (← Select_Legacy_1_Opcode_AD _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_AD _context _mode64 _modrm)
   | 0b10101110 => do
-    return (← Select_Legacy_1_Opcode_AE _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_AE _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b10101111 => do
-    return (← Select_Legacy_1_Opcode_AF _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_AF _context _mode64 _modrm)
   | 0b10110000 => do
-    return (← Select_Legacy_1_Opcode_B0 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_B0 _context _mode64 _modrm)
   | 0b10110001 => do
-    return (← Select_Legacy_1_Opcode_B1 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_B1 _context _mode64 _modrm)
   | 0b10110010 => do
-    return (← Select_Legacy_1_Opcode_B2 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_B2 _context _mode64 _modrm)
   | 0b10110011 => do
-    return (← Select_Legacy_1_Opcode_B3 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_B3 _context _mode64 _modrm)
   | 0b10110100 => do
-    return (← Select_Legacy_1_Opcode_B4 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_B4 _context _mode64 _modrm)
   | 0b10110101 => do
-    return (← Select_Legacy_1_Opcode_B5 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_B5 _context _mode64 _modrm)
   | 0b10110110 => do
-    return (← Select_Legacy_1_Opcode_B6 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_B6 _context _mode64 _modrm)
   | 0b10110111 => do
-    return (← Select_Legacy_1_Opcode_B7 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_B7 _context _mode64 _modrm)
   | 0b10111001 => do
-    return (← Select_Legacy_1_Opcode_B9 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_B9 _context _mode64 _modrm)
   | 0b10111010 => do
-    return (← Select_Legacy_1_Opcode_BA _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_BA _context _mode64 _modrm)
   | 0b10111011 => do
-    return (← Select_Legacy_1_Opcode_BB _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_BB _context _mode64 _modrm)
   | 0b10111100 => do
-    return (← Select_Legacy_1_Opcode_BC _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_BC _context _mode64 _modrm)
   | 0b10111101 => do
-    return (← Select_Legacy_1_Opcode_BD _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_BD _context _mode64 _feature_CPUID_LZCNT _modrm)
   | 0b10111110 => do
-    return (← Select_Legacy_1_Opcode_BE _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_BE _context _mode64 _modrm)
   | 0b10111111 => do
-    return (← Select_Legacy_1_Opcode_BF _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_BF _context _mode64 _modrm)
   | 0b11000000 => do
-    return (← Select_Legacy_1_Opcode_C0 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_C0 _context _mode64 _modrm)
   | 0b11000001 => do
-    return (← Select_Legacy_1_Opcode_C1 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_C1 _context _mode64 _modrm)
   | 0b11000010 => do
-    return (← Select_Legacy_1_Opcode_C2 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_C2 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b11000011 => do
-    return (← Select_Legacy_1_Opcode_C3 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_C3 _context _mode64 _feature_CPUID_SSE2 _modrm)
   | 0b11000100 => do
-    return (← Select_Legacy_1_Opcode_C4 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_C4 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11000101 => do
-    return (← Select_Legacy_1_Opcode_C5 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_C5 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11000110 => do
-    return (← Select_Legacy_1_Opcode_C6 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_C6 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b11000111 => do
-    return (← Select_Legacy_1_Opcode_C7 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_C7 _context _mode64 _feature_CPUID_CMPXCHG16B _modrm)
   | 0b11001000 => do
-    return (← Select_Legacy_1_Opcode_C8 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_C8 _context _mode64 _modrm)
   | 0b11001001 => do
-    return (← Select_Legacy_1_Opcode_C9 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_C9 _context _mode64 _modrm)
   | 0b11001010 => do
-    return (← Select_Legacy_1_Opcode_CA _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_CA _context _mode64 _modrm)
   | 0b11001011 => do
-    return (← Select_Legacy_1_Opcode_CB _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_CB _context _mode64 _modrm)
   | 0b11001100 => do
-    return (← Select_Legacy_1_Opcode_CC _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_CC _context _mode64 _modrm)
   | 0b11001101 => do
-    return (← Select_Legacy_1_Opcode_CD _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_CD _context _mode64 _modrm)
   | 0b11001110 => do
-    return (← Select_Legacy_1_Opcode_CE _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_CE _context _mode64 _modrm)
   | 0b11001111 => do
-    return (← Select_Legacy_1_Opcode_CF _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_CF _context _mode64 _modrm)
   | 0b11010001 => do
-    return (← Select_Legacy_1_Opcode_D1 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_D1 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11010010 => do
-    return (← Select_Legacy_1_Opcode_D2 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_D2 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11010011 => do
-    return (← Select_Legacy_1_Opcode_D3 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_D3 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11010100 => do
-    return (← Select_Legacy_1_Opcode_D4 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_D4 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11010101 => do
-    return (← Select_Legacy_1_Opcode_D5 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_D5 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11010110 => do
-    return (← Select_Legacy_1_Opcode_D6 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_D6 _context _mode64 _feature_CPUID_SSE2 _modrm)
   | 0b11010111 => do
-    return (← Select_Legacy_1_Opcode_D7 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_D7 _context _mode64 _feature_CPUID_SSE _feature_CPUID_SSE2 _modrm)
   | 0b11011000 => do
-    return (← Select_Legacy_1_Opcode_D8 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_D8 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11011001 => do
-    return (← Select_Legacy_1_Opcode_D9 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_D9 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11011010 => do
-    return (← Select_Legacy_1_Opcode_DA _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_DA _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11011011 => do
-    return (← Select_Legacy_1_Opcode_DB _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_DB _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11011100 => do
-    return (← Select_Legacy_1_Opcode_DC _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_DC _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11011101 => do
-    return (← Select_Legacy_1_Opcode_DD _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_DD _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11011110 => do
-    return (← Select_Legacy_1_Opcode_DE _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_DE _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11011111 => do
-    return (← Select_Legacy_1_Opcode_DF _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_DF _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11100000 => do
-    return (← Select_Legacy_1_Opcode_E0 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_E0 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11100001 => do
-    return (← Select_Legacy_1_Opcode_E1 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_E1 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11100010 => do
-    return (← Select_Legacy_1_Opcode_E2 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_E2 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11100011 => do
-    return (← Select_Legacy_1_Opcode_E3 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_E3 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11100100 => do
-    return (← Select_Legacy_1_Opcode_E4 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_E4 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11100101 => do
-    return (← Select_Legacy_1_Opcode_E5 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_E5 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11100110 => do
-    return (← Select_Legacy_1_Opcode_E6 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_E6 _context _mode64 _feature_CPUID_SSE2 _modrm)
   | 0b11100111 => do
-    return (← Select_Legacy_1_Opcode_E7 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_E7 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11101000 => do
-    return (← Select_Legacy_1_Opcode_E8 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_E8 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11101001 => do
-    return (← Select_Legacy_1_Opcode_E9 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_E9 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11101010 => do
-    return (← Select_Legacy_1_Opcode_EA _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_EA _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11101011 => do
-    return (← Select_Legacy_1_Opcode_EB _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_EB _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11101100 => do
-    return (← Select_Legacy_1_Opcode_EC _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_EC _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11101101 => do
-    return (← Select_Legacy_1_Opcode_ED _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_ED _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11101110 => do
-    return (← Select_Legacy_1_Opcode_EE _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_EE _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11101111 => do
-    return (← Select_Legacy_1_Opcode_EF _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_EF _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11110001 => do
-    return (← Select_Legacy_1_Opcode_F1 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_F1 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11110010 => do
-    return (← Select_Legacy_1_Opcode_F2 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_F2 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11110011 => do
-    return (← Select_Legacy_1_Opcode_F3 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_F3 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11110100 => do
-    return (← Select_Legacy_1_Opcode_F4 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_F4 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11110101 => do
-    return (← Select_Legacy_1_Opcode_F5 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_F5 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11110110 => do
-    return (← Select_Legacy_1_Opcode_F6 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_F6 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11110111 => do
-    return (← Select_Legacy_1_Opcode_F7 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_F7 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11111000 => do
-    return (← Select_Legacy_1_Opcode_F8 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_F8 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11111001 => do
-    return (← Select_Legacy_1_Opcode_F9 _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_F9 _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11111010 => do
-    return (← Select_Legacy_1_Opcode_FA _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_FA _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11111011 => do
-    return (← Select_Legacy_1_Opcode_FB _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_FB _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11111100 => do
-    return (← Select_Legacy_1_Opcode_FC _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_FC _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11111101 => do
-    return (← Select_Legacy_1_Opcode_FD _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_FD _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11111110 => do
-    return (← Select_Legacy_1_Opcode_FE _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_FE _context _mode64 _feature_CPUID_MMX _feature_CPUID_SSE2 _modrm)
   | 0b11111111 => do
-    return (← Select_Legacy_1_Opcode_FF _context _mode64 _feature_CPUID_LZCNT _feature_CPUID_MMX _feature_CPUID_SSE _feature_CPUID_SSE2 _feature_CPUID_CET_SS _feature_CPUID_CMPXCHG16B _modrm)
+    return (← Select_Legacy_1_Opcode_FF _context _mode64 _modrm)
   | _ => do
     return 0
 
@@ -14230,52 +14230,53 @@ def Decode_Legacy_1
     Runtime.liftTotal (Unimplemented_Feature "unselected REX2 instruction form" false true)
   else
     let opcode : Bits 8 ← Runtime.liftTotal (Mem_Fetch ip 8)
+    let mode64 : Bool ← Runtime.liftTotal (In_64Bit_Mode)
     -- Intel SDM 325462-093, blank two-byte opcodes are reserved (Table A-3, PDF2997-3000), reserved opcode #UD Vol.3A7-32 (PDF3382)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 4) then
+    if (mode64 and opcode == 0b00000100) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 10) then
+    if (mode64 and opcode == 0b00001010) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 12) then
+    if (mode64 and opcode == 0b00001100) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 36) then
+    if (mode64 and opcode == 0b00100100) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 37) then
+    if (mode64 and opcode == 0b00100101) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 38) then
+    if (mode64 and opcode == 0b00100110) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 39) then
+    if (mode64 and opcode == 0b00100111) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 54) then
+    if (mode64 and opcode == 0b00110110) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 57) then
+    if (mode64 and opcode == 0b00111001) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 59) then
+    if (mode64 and opcode == 0b00111011) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 60) then
+    if (mode64 and opcode == 0b00111100) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 61) then
+    if (mode64 and opcode == 0b00111101) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 62) then
+    if (mode64 and opcode == 0b00111110) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 63) then
+    if (mode64 and opcode == 0b00111111) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 122) then
+    if (mode64 and opcode == 0b01111010) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 123) then
+    if (mode64 and opcode == 0b01111011) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 166) then
+    if (mode64 and opcode == 0b10100110) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 167) then
+    if (mode64 and opcode == 0b10100111) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 124 and not context.osz_prefix_present and context.rep_prefix == 0) then
+    if (mode64 and opcode == 0b01111100 and not context.osz_prefix_present and context.rep_prefix == 0) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 125 and not context.osz_prefix_present and context.rep_prefix == 0) then
+    if (mode64 and opcode == 0b01111101 and not context.osz_prefix_present and context.rep_prefix == 0) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 184 and not context.osz_prefix_present and context.rep_prefix == 0) then
+    if (mode64 and opcode == 0b10111000 and not context.osz_prefix_present and context.rep_prefix == 0) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 208 and not context.osz_prefix_present and context.rep_prefix == 0) then
+    if (mode64 and opcode == 0b11010000 and not context.osz_prefix_present and context.rep_prefix == 0) then
       liftM (Report_Invalid_Opcode)
-    if ((← Runtime.liftTotal (In_64Bit_Mode)) and opcode == 240 and not context.osz_prefix_present and context.rep_prefix == 0) then
+    if (mode64 and opcode == 0b11110000 and not context.osz_prefix_present and context.rep_prefix == 0) then
       liftM (Report_Invalid_Opcode)
     match Unsigned opcode with
     | 0b00000000 => do
@@ -14349,9 +14350,9 @@ def Decode_Legacy_1
     | 0b00101011 => do
       Runtime.liftTotal (Decode_Legacy_1_Opcode_2B ip context)
     | 0b00101100 => do
-      Decode_Legacy_1_Opcode_2C ip context
+      Runtime.liftTotal (Decode_Legacy_1_Opcode_2C ip context)
     | 0b00101101 => do
-      Decode_Legacy_1_Opcode_2D ip context
+      Runtime.liftTotal (Decode_Legacy_1_Opcode_2D ip context)
     | 0b00101110 => do
       Runtime.liftTotal (Decode_Legacy_1_Opcode_2E ip context)
     | 0b00101111 => do
@@ -14417,7 +14418,7 @@ def Decode_Legacy_1
     | 0b01011010 => do
       Runtime.liftTotal (Decode_Legacy_1_Opcode_5A ip context)
     | 0b01011011 => do
-      Decode_Legacy_1_Opcode_5B ip context
+      Runtime.liftTotal (Decode_Legacy_1_Opcode_5B ip context)
     | 0b01011100 => do
       Runtime.liftTotal (Decode_Legacy_1_Opcode_5C ip context)
     | 0b01011101 => do
@@ -14673,7 +14674,7 @@ def Decode_Legacy_1
     | 0b11100101 => do
       Runtime.liftTotal (Decode_Legacy_1_Opcode_E5 ip context)
     | 0b11100110 => do
-      Decode_Legacy_1_Opcode_E6 ip context
+      Runtime.liftTotal (Decode_Legacy_1_Opcode_E6 ip context)
     | 0b11100111 => do
       Runtime.liftTotal (Decode_Legacy_1_Opcode_E7 ip context)
     | 0b11101000 => do

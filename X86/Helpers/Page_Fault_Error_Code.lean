@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Page_Fault_Error_Code; do not edit.
--- Source SHA256: 5a2c636dc3c7aa56e9d34e6e56e2109a88c2e83741c1fb6521c27480aa0a5d30
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Page_Fault_Error_Code)
 import X86.Runtime
 

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: CET::Shadow_Stack_Push; do not edit.
--- Source SHA256: bddd88b4c32b176ea07bf6b92f2a039879f50c4b563084c1ed0a170ec3baa79c
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=CET%3A%3AShadow_Stack_Push)
 import X86.Runtime
 import X86.Helpers.CET.Shadow_Stack_Write

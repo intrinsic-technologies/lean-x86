@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/BTS.xml; do not edit.
+-- Generated from data/instruction/BTS.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,17 +6,11 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.BTS where
-  -- BTS_GPRv_GPRv: REG0=GPRv_B():rw REG1=GPRv_R():r
   | BTS_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- BTS_GPRv_IMMb: REG0=GPRv_B():rw IMM0:r:b
   | BTS_GPRv_IMMb (reg0 : Registers.GPRv) (imm0 : Immediate)
-  -- BTS_LOCK_MEMv_GPRv: MEM0:rw:v REG0=GPRv_R():r
   | BTS_LOCK_MEMv_GPRv (mem0 : MemoryOperand) (reg0 : Registers.GPRv)
-  -- BTS_LOCK_MEMv_IMMb: MEM0:rw:v IMM0:r:b
   | BTS_LOCK_MEMv_IMMb (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- BTS_MEMv_GPRv: MEM0:rw:v REG0=GPRv_R():r
   | BTS_MEMv_GPRv (mem0 : MemoryOperand) (reg0 : Registers.GPRv)
-  -- BTS_MEMv_IMMb: MEM0:rw:v IMM0:r:b
   | BTS_MEMv_IMMb (mem0 : MemoryOperand) (imm0 : Immediate)
   deriving Repr, BEq, Inhabited
 

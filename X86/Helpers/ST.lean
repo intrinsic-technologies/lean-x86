@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: ST; do not edit.
--- Source SHA256: d44abe726f198fd8af18ec481203bb796c491a863b46bb337627c8a5a9e6fb3b
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=ST)
 import X86.Runtime
 import X86.Helpers.F80_Type
@@ -20,24 +19,20 @@ namespace X86.Helpers
 variable {σ : Type}
 
 def ST (i : Int) : Runtime.SpecM Exception (State σ) (F80_Type) := do
-  Runtime.assert (decide (i < 8))
+  Runtime.assert (i < 8)
   let index : Bits 3 ← Std.Bits.Add_int (n := 3) (← FP87_Status.TOP) i
-  let tag : Bits 2 ← do
-    Runtime.assert (decide (Unsigned index * 2 ≤ 14))
-    Runtime.assert (decide (0 ≤ Unsigned index))
-    pure (← sliceElement (← get).FP87_Tag_Word 2 (Unsigned index))
-  if (tag == 3) then
-    FP87_Status.setSF 1
-  return (← (do Runtime.assert (decide (Unsigned index < 8)); Runtime.assert (decide (0 ≤ Unsigned index)); pure (← FP87.get (Unsigned index))))
+  let tag : Bits 2 := Runtime.sliceElement (← get).FP87_Tag_Word 2 (Unsigned index)
+  if (tag == 0b11) then
+    FP87_Status.setSF 0b1
+  return (← FP87.get (Unsigned index))
 
 def ST_write (i : Int) (value : F80_Type) : Runtime.SpecM Exception (State σ) Unit := do
-  Runtime.assert (decide (i < 8))
+  Runtime.assert (i < 8)
   let index : Bits 3 ← Std.Bits.Add_int (n := 3) (← FP87_Status.TOP) i
-  Runtime.assert (decide (Unsigned index * 2 ≤ 14))
-  Runtime.assert (decide (0 ≤ Unsigned index))
-  FP87_Tag_Word.setSlice ((Unsigned index) * (2 : Int)) 2 (← FP87.Get_Tag_Word_Value value)
-  Runtime.assert (decide (Unsigned index < 8))
-  Runtime.assert (decide (0 ≤ Unsigned index))
+  let value_1 ← FP87.Get_Tag_Word_Value value
+  let original := (← get).FP87_Tag_Word
+  let updated := assignSlice original ((Unsigned index) * (2 : Int)) 2 value_1
+  modify ({ · with FP87_Tag_Word := updated })
   FP87.set (Unsigned index) value
 
 end X86.Helpers

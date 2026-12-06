@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Physical_Mem_Write; do not edit.
--- Source SHA256: 59d4d22d43624dd36359f2dc65ba2810a8efed56a7f4f2ce127ec53d3641d9b2
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Physical_Mem_Write)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -14,12 +13,10 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Physical_Mem_Write.Binding (σ : Type) where
   call (physical : Address_Translation) (size : Int) (value : Bits size) :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Physical_Mem_Write.Binding
 
 variable {σ : Type}

@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: d1d67c628126a8b27925be75c6353a3d18c47b6c9dc43ea0c729d4d4cb37bcc9
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.UFloatCompare
 import X86.State
@@ -20,6 +19,6 @@ def FP.Pack {size : Int} {e_size : Int}
   Runtime.assert (e_size == 5 || e_size == 8 || e_size == 11)
 
   Runtime.assert (size == 32 and e_size == 8 or size == 64 and e_size == 11)
-  return (BitVec.cast (by omega) (← concatBits (leftSize := 1) (rightSize := (size - (1 : Int))) (← Bit x.sign) x.magnitude) : Bits size)
+  return (BitVec.cast (by omega) (concatBits (leftSize := 1) (rightSize := (size - (1 : Int))) (← Bit x.sign) x.magnitude) : Bits size)
 
 end X86.Helpers

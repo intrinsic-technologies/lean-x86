@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Write_RBX; do not edit.
--- Source SHA256: de9eea5f0b3c24289fa5f4a8212a1e43f06ad953b6c94d5b24337ea793526230
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Write_RBX)
 import X86.Runtime
 import X86.Helpers.Merge_GPR

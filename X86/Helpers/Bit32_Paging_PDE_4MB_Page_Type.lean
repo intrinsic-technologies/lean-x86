@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Bit32_Paging_PDE_4MB_Page_Type; do not edit.
--- Source SHA256: 1af3526f79e5ae14d74dff5bbb2dd19744904682396fb44f8ff38def27c6508f
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Bit32_Paging_PDE_4MB_Page_Type)
 import X86.Runtime
 

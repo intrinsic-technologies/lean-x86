@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/DIV.xml; do not edit.
+-- Generated from data/instruction/DIV.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,13 +6,9 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.DIV where
-  -- DIV_GPR8: REG0=GPR8_B():r REG1=XED_REG_AX:rw:SUPP
   | DIV_GPR8 (reg0 : Registers.GPR8)
-  -- DIV_GPRv: REG0=GPRv_B():r REG1=OrAX():rw:SUPP REG2=OrDX():rw:SUPP
   | DIV_GPRv (reg0 : Registers.GPRv)
-  -- DIV_MEMb: MEM0:r:b REG0=XED_REG_AX:rw:SUPP
   | DIV_MEMb (mem0 : MemoryOperand)
-  -- DIV_MEMv: MEM0:r:v REG0=OrAX():rw:SUPP REG1=OrDX():rw:SUPP
   | DIV_MEMv (mem0 : MemoryOperand)
   deriving Repr, BEq, Inhabited
 

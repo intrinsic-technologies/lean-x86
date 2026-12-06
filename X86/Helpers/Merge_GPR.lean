@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Merge_GPR; do not edit.
--- Source SHA256: f102683de393a8da99d31810a5e47f45943db6eb83a64c540e969daf76d009bf
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Merge_GPR)
 import X86.Runtime
 import X86.Helpers.Std.Bits.Zero_Extend
@@ -22,10 +21,8 @@ def Merge_GPR {size : Int}
   if (size == 32) then
     return (← Std.Bits.Zero_Extend (source_size := size) value 64)
   else
-    -- Merge value into bottom size bits of old_gpr
     let mut new_gpr : Bits 64 := old_gpr
-    Runtime.assert (decide (size ≤ 64))
-    new_gpr := (← setSliceChecked new_gpr 0 size value)
+    new_gpr := (assignSlice new_gpr 0 size value)
     return new_gpr
 
 end X86.Helpers

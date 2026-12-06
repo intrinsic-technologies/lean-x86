@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: LAM_Canonicalize_Effective_Address; do not edit.
--- Source SHA256: 2c8f270660ac5fc4eadef4ef0ad4ad5415d90d63e698a05f466ce77bd76a2c09
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=LAM_Canonicalize_Effective_Address)
 import X86.Runtime
 import X86.Helpers.Is_Canonical_Wrt_Position
@@ -20,8 +19,8 @@ def LAM_Canonicalize_Effective_Address
     Except (Runtime.Error Empty) (Bits 64) := do
   let mut ea : Bits 64 := orig_ea
   if (not (← Is_Canonical_Wrt_Position orig_ea 49)) then
-    ea := (← setSliceChecked ea 49 1 (~~~ (← orig_ea[48 +: 1])))
-    ea := (← Std.Bits.Sign_Extend (source_size := 50) (← ea[0 +: 50]) 64)
+    ea := (assignSlice ea 49 1 (~~~ orig_ea[48 +: 1]))
+    ea := (← Std.Bits.Sign_Extend (source_size := 50) ea[0 +: 50] 64)
 
   return ea
 

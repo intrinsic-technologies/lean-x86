@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: EBX; do not edit.
--- Source SHA256: d148e252ea79e12add9be4e53589ddaea3ebb3d6b1ccc425fac8312ef5ecb699
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=EBX)
 import X86.Runtime
 import X86.Helpers.Registers
@@ -17,6 +16,6 @@ namespace X86.Helpers
 variable {σ : Type}
 
 def EBX  : Runtime.SpecM Exception (State σ) (Bits 32) := do
-  return (← sliceInclusive (← RBX) 31 0)
+  return Runtime.sliceInclusive (← RBX) 31 0
 
 end X86.Helpers

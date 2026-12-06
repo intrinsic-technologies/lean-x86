@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Set_New_Task_Busy_Bit; do not edit.
--- Source SHA256: 83353f23b987724372cf9ca91c1f0e827579a7fa1b7bd9b63010e93772a37b35
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Set_New_Task_Busy_Bit)
 import X86.Runtime
 import X86.Helpers.Load_Segment_Descriptor
@@ -25,14 +24,14 @@ variable
   [X86.Helpers.Physical_Mem_Read.Binding σ]
   [X86.Helpers.Physical_Mem_Write.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Set_New_Task_Busy_Bit
     (selector : Segment_Selector) :
     Runtime.SpecM Exception (State σ) (Segment) := do
-  -- todo: The read-modify-write action in this function should be atomic
   let mut task : Segment ← Load_Segment_Descriptor selector (← get).TR true
-  if ((← Segment_Descriptor.R.partial task.descriptor) == 0) then
-    task := { task with descriptor := (← Segment_Descriptor.setR.partial task.descriptor (1 : Runtime.Bit)) }
+  if ((← Segment_Descriptor.R.partial task.descriptor) == 0b0) then
+    task := { task with descriptor := (← Segment_Descriptor.setR.partial task.descriptor (0b1 : Runtime.Bit)) }
     Store_Segment_Descriptor task true
   return task
 
