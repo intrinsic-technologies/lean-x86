@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Task_Switch; do not edit.
--- Source SHA256: 1403a6965b7e37182e2afe38c6339c5caaa028c4b31aab4df0f9629cae463e1d
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Task_Switch)
 import X86.Runtime
 import X86.Helpers.CET.Check_Expected_Target
@@ -66,12 +65,13 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Task_Switch
     (new_task : Segment) (initiator : Task_Switch_Initiator) (old_tss_flags : RFLAGS_Type) (return_ip : Bits 64) (push_error_code : Bool) (error_code : Bits 32) :
     Runtime.SpecM Exception (State σ) Unit := do
 
-  if ((← get).IA32_EFER.LMA == 1) then
+  if ((← get).IA32_EFER.LMA == 0b1) then
     liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector new_task.selector))
 
   Check_New_TSS new_task initiator
@@ -91,18 +91,11 @@ def Task_Switch
 
   let old_task : Segment := (← get).TR
 
-  -- 7. Load the task register with the segment selector and descriptor for the new task's TSS
   if ((initiator == Task_Switch_Initiator.Task_Switch_Jmp) || (initiator == Task_Switch_Initiator.Task_Switch_Call) || (initiator == Task_Switch_Initiator.Task_Switch_Task_Gate_In_IDT)) then
-    -- 13. If the task switch was initiated with a CALL instruction, JMP instruction, an exception, or an interrupt, the
-    --     processor sets the busy (B) flag in the new task’s TSS descriptor; if initiated with an IRET instruction, the busy
-    --     (B) flag is left set.
     TR.assign (← Set_New_Task_Busy_Bit new_task.selector)
   else
     modify ({ · with TR := new_task })
 
-  -- 10. If the task switch was initiated with a JMP or IRET instruction, the processor clears the busy (B) flag in the
-  --     current (old) task’s TSS descriptor; if initiated with a CALL instruction, an exception, or an interrupt: the busy
-  --    (B) flag is left set. (See Table 8-2.)
   if ((initiator == Task_Switch_Initiator.Task_Switch_Jmp) || (initiator == Task_Switch_Initiator.Task_Switch_Iret)) then
     Clear_Old_Task_Busy_Bit old_task.selector
 
@@ -112,19 +105,16 @@ def Task_Switch
   let mut expected_lip : Runtime.InitializedBits 64 := Runtime.InitializedBits.empty 64
   let mut new_ssp : SSP_Type := (← get).SSP
   let mut old_ssp : SSP_Type := (← get).SSP
-  -- 8. If CET is enabled, the processor performs following shadow stack actions:
   if (← CET.Is_Shadow_Stack_Enabled (← get).CPL) then
     let new_tss_cs : Bits 32 ← Logical_Mem_Read (← get).TR TSS_CS_OFFSET 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
-    let new_cs_selector : Segment_Selector ← new_tss_cs[0 +: 16]
+    let new_cs_selector : Segment_Selector := new_tss_cs[0 +: 16]
     let new_tss_eflags : RFLAGS_Type ← Std.Bits.Zero_Extend (source_size := 32) (← Logical_Mem_Read (← get).TR TSS_EFLAGS_OFFSET 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false) 64
-    let new_task_cpl : Int := if RFLAGS_Type.VM new_tss_eflags == 1 then 3 else Unsigned (Segment_Selector.RPL new_cs_selector)
+    let new_task_cpl : Int := if RFLAGS_Type.VM new_tss_eflags == 0b1 then 3 else Unsigned (Segment_Selector.RPL new_cs_selector)
 
     if ((initiator == Task_Switch_Initiator.Task_Switch_Call) || (initiator == Task_Switch_Initiator.Task_Switch_Task_Gate_In_IDT)) then
       if ((← get).CPL == 3 and decide (new_task_cpl < (← get).CPL)) then
-        -- user -> supervisor
         IA32_PL3_SSP.assign (← get).SSP
       else
-        -- no privilege change (supervisor -> supervisor or supervisor -> user)
         push_cs_lip_ssp := true
         expected_cs := Runtime.InitializedBits.ofValue (← Std.Bits.Zero_Extend (source_size := 16) (← get).CS.selector 64)
         expected_lip := Runtime.InitializedBits.ofValue (← Compute_Linear_Address (← get).CS (← get).RIP (← get).CS)
@@ -132,14 +122,12 @@ def Task_Switch
 
     if (initiator == Task_Switch_Initiator.Task_Switch_Iret) then
       if (new_task_cpl == (← get).CPL or new_task_cpl != 3) then
-        -- no privilege change or supervisor/user -> supervisor IRET
         let (expected_cs_1, expected_lip_1, new_ssp_1, old_ssp_1) ← CET.Get_Expected_Target
         expected_cs := Runtime.InitializedBits.ofValue expected_cs_1
         expected_lip := Runtime.InitializedBits.ofValue expected_lip_1
         new_ssp := new_ssp_1
         old_ssp := old_ssp_1
         verify_cs_lip := true
-      -- Clear busy flag on current shadow stack
       if (← Is_Aligned (n := 64) old_ssp 8) then
         let _ ← CET.Shadow_Stack_Clear_Token_Busy_Bit old_ssp
       SSP.assign (← Std.Bits.Zero 64)
@@ -147,15 +135,10 @@ def Task_Switch
   if (← get).Debug_Single_Step_Trap_Detected then
     Clear_Debug_Single_Step_Traps
 
-  -- 9. The TSS state is loaded into the processor. This includes the LDTR register, the PDBR (control register CR3), the
-  --    EFLAGS register, the EIP register, the general-purpose registers, and the segment selectors. A fault during the
-  --    load of this state may corrupt architectural state. (If paging is not enabled, a PDBR value is read from the new
-  --    task's TSS, but it is not loaded into CR3.)
   Load_New_TSS (← get).TR initiator
 
-  -- 15. If CET is enabled, the processor performs following shadow stack actions:
   if ((← CET.Is_Shadow_Stack_Enabled (← get).CPL) or (← Is_End_Branch_Enabled (← get).CPL)) then
-    if ((← RFLAGS.VM) == 1) then
+    if ((← RFLAGS.VM) == 0b1) then
       liftM (Report_Invalid_TSS (← Get_Error_Code_From_Selector (← get).TR.selector))
 
   if (← CET.Is_Shadow_Stack_Enabled (← get).CPL) then
@@ -192,7 +175,7 @@ def Task_Switch
     Runtime.assert (initiator == Task_Switch_Initiator.Task_Switch_Task_Gate_In_IDT)
     match (← Get_System_Segment_Size new_task) with
     | 16 => do
-      RSP_write (← Push_Stack (← get).SS (← RSP) (← get).CS 16 16 (← error_code[0 +: 16]) false)
+      RSP_write (← Push_Stack (← get).SS (← RSP) (← get).CS 16 16 error_code[0 +: 16] false)
     | 32 => do
       RSP_write (← Push_Stack (← get).SS (← RSP) (← get).CS 32 32 error_code false)
     | 64 => do
@@ -200,12 +183,11 @@ def Task_Switch
     | _ => do
       Std.Unreachable
 
-  -- clear local breakpoints on task switch
-  DR7.setL0 0
-  DR7.setL1 0
-  DR7.setL2 0
-  DR7.setL3 0
-  DR7.setLE 0
+  DR7.setL0 0b0
+  DR7.setL1 0b0
+  DR7.setL2 0b0
+  DR7.setL3 0b0
+  DR7.setLE 0b0
 
   modify ({ · with Committed_To_Task_Switch := false })
 

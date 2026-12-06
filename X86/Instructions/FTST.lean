@@ -1,5 +1,4 @@
--- Generated from data/instruction/FTST.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 4064c1b509d49a68249bde55bf55a373e4e12eb52d317b464810b1fae4fedb27
+-- Generated from data/instruction/FTST.xml; do not edit.
 -- Description: data/sdm/FTST.docbook
 -- Compares the value in the ST(0) register with 0.0 and sets the condition code flags C0, C2, and
 -- C3 in the FPU status word according to the results (see table below).
@@ -38,28 +37,28 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.FTST (src : F80_Type) : Runtime.SpecM Exception (State σ) Unit := do
   let mut exceptions : FP_Exception_Flags_Type ← Std.Bits.Zero 6
   let mut c320 : Bits 3 ← Std.Bits.Zero 3
 
   if (← FP87.Is_STi_Empty 0) then
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
-    FP87_Status.setSF 1
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
+    FP87_Status.setSF 0b1
     c320 := FP87_COMPARE_INVALID
   else
-    let (c320_1, exceptions_1) ← FP87.Compare src (← FP87.Zero 0) true false
+    let (c320_1, exceptions_1) ← FP87.Compare src (← FP87.Zero 0b0) true false
     c320 := c320_1
     exceptions := exceptions_1
 
-  FP87_Status.setC0 (← c320[0 +: 1])
-  FP87_Status.setC1 0
-  FP87_Status.setC2 (← c320[1 +: 1])
-  FP87_Status.setC3 (← c320[2 +: 1])
+  FP87_Status.setC0 c320[0 +: 1]
+  FP87_Status.setC1 0b0
+  FP87_Status.setC2 c320[1 +: 1]
+  FP87_Status.setC3 c320[2 +: 1]
 
   FP87.Process_Exceptions exceptions
 
--- FTST: D9 E4
 def Instructions.FTST
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -76,6 +75,6 @@ def Instructions.FTST
 
   Instructions.Operations.FTST src
 
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
 end X86

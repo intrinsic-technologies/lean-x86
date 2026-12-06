@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: IA32_CET; do not edit.
--- Source SHA256: 8ab385b847043cd82f10413df37c7fe1c92453a11ab4924e4235cd30d3bb9bd8
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=IA32_CET)
 import X86.Runtime
 import X86.State

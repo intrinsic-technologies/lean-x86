@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Release_Parameters; do not edit.
--- Source SHA256: 491b6cff53e7eb85224a6b9248fbb1a9e9952569ea81ea20a409a7831a7f6200
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Release_Parameters)
 import X86.Runtime
 import X86.Helpers.Segment
@@ -20,6 +19,9 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+
 def Release_Parameters
     (stack_segment : Segment) (curr_rsp : Bits 64) (parameter_count : Bits 16) :
     Runtime.SpecM Exception (State σ) (Bits 64) := do
@@ -30,10 +32,10 @@ def Release_Parameters
     let stack_address_size : Int ← Stack_Address_Size stack_segment
 
     if (stack_address_size == 16) then
-      new_rsp := (← setSliceChecked new_rsp 16 48 (← curr_rsp[63:16]))
+      new_rsp := (assignSlice new_rsp 16 48 curr_rsp[63:16])
     else
       if (stack_address_size == 32) then
-        new_rsp := (← setSliceChecked new_rsp 32 32 (← Std.Bits.Zero 32))
+        new_rsp := (assignSlice new_rsp 32 32 (← Std.Bits.Zero 32))
 
     return new_rsp
 

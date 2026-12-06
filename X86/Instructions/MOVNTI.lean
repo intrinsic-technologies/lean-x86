@@ -1,5 +1,4 @@
--- Generated from data/instruction/MOVNTI.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 6ebf45847268d993821ab4dd3da9fae1e8693c86ee1d9b61316a8b8545ce5024
+-- Generated from data/instruction/MOVNTI.xml; do not edit.
 -- Description: data/sdm/MOVNTI.docbook
 -- Moves the doubleword integer in the source operand (second operand) to the destination operand
 -- (first operand) using a non-temporal hint to minimize cache pollution during the write to
@@ -38,10 +37,9 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
--- MOVNTI_MEMd_GPR32_0: NP 0F C3 /r
--- CPUID group: SSE2
 def Instructions.MOVNTI_MEMd_GPR32_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -51,7 +49,7 @@ def Instructions.MOVNTI_MEMd_GPR32_0
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src : Bits 32 ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) 32
+  let src : Bits 32 ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) 32
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if (not (context.rep_prefix == 0 and not context.osz_prefix_present)) then
@@ -75,8 +73,6 @@ def Instructions.MOVNTI_MEMd_GPR32_0
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown true
 
--- MOVNTI_MEMd_GPR32_1: NP 0F C3 /r
--- CPUID group: SSE2
 def Instructions.MOVNTI_MEMd_GPR32_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -86,7 +82,7 @@ def Instructions.MOVNTI_MEMd_GPR32_1
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src : Bits 32 ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) 32
+  let src : Bits 32 ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) 32
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if (not (context.rep_prefix == 0 and not context.osz_prefix_present)) then
@@ -95,7 +91,7 @@ def Instructions.MOVNTI_MEMd_GPR32_1
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -110,8 +106,6 @@ def Instructions.MOVNTI_MEMd_GPR32_1
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown true
 
--- MOVNTI_MEMq_GPR64: NP 0F C3 /r
--- CPUID group: SSE2
 def Instructions.MOVNTI_MEMq_GPR64
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -121,7 +115,7 @@ def Instructions.MOVNTI_MEMq_GPR64
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src : Bits 64 ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) 64
+  let src : Bits 64 ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) 64
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if (not (context.rep_prefix == 0 and not context.osz_prefix_present)) then
@@ -130,7 +124,7 @@ def Instructions.MOVNTI_MEMq_GPR64
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then

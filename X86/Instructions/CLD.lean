@@ -1,5 +1,4 @@
--- Generated from data/instruction/CLD.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 92e193b1f92c0b233ba8e0466c3c3264b1f4b76940e9d4c76f52beca28be59e1
+-- Generated from data/instruction/CLD.xml; do not edit.
 -- Description: data/sdm/CLD.docbook
 -- Clears the DF flag in the EFLAGS register.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=CLD)
@@ -20,9 +19,8 @@ namespace X86
 variable {σ : Type}
 
 def Instructions.Operations.CLD  : Runtime.SpecM Exception (State σ) Unit := do
-  RFLAGS.setDF 0
+  RFLAGS.setDF 0b0
 
--- CLD: FC
 def Instructions.CLD
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

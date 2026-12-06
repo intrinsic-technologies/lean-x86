@@ -1,5 +1,4 @@
--- Generated from data/instruction/MOVNTQ.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 4cdbda257f05cca2673b03f240728c5afaa5e9063b289fd919be1aa2badcbd08
+-- Generated from data/instruction/MOVNTQ.xml; do not edit.
 -- Description: data/sdm/MOVNTQ.docbook
 -- Moves the quadword in the source operand (second operand) to the destination operand (first
 -- operand) using a non-temporal hint to minimize cache pollution during the write to memory.
@@ -39,10 +38,9 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
--- MOVNTQ_MEMq_MMXq: NP 0F E7 /r
--- CPUID group: PENTIUMMMX
 def Instructions.MOVNTQ_MEMq_MMXq
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -52,7 +50,7 @@ def Instructions.MOVNTQ_MEMq_MMXq
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src : Bits 64 ← Runtime.CheckedSlice.read (← Read_MMX reg) 0 64
+  let src : Bits 64 := Runtime.BitSlice.get (← Read_MMX reg) 0 64
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if (not (context.rep_prefix == 0)) then
@@ -67,15 +65,15 @@ def Instructions.MOVNTQ_MEMq_MMXq
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions
 
-  FP87_Status.setTOP 0
+  FP87_Status.setTOP 0b000
   modify ({ · with Next_IP := next_ip0 })
 
   let result : Bits operand_size ← Instructions.Operations.MOV operand_size src

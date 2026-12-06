@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: CP_Error_Code; do not edit.
--- Source SHA256: 4c3bb3dfbf66fcf584a94106c3a34688418d45cd96328721f1ef05db274bc921
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=CP_Error_Code)
 import X86.Runtime
 

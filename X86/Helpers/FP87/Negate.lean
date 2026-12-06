@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Negate; do not edit.
--- Source SHA256: 4ef42be169d464d5118d0693d5f1ca787468fbf3becbdda54aaa662c1bd13e8a
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3ANegate)
 import X86.Runtime
 import X86.Helpers.F80_Type

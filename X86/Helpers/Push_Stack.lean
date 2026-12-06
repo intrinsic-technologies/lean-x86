@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction; do not edit.
--- Source SHA256: f273c4cfaf41171cd90f5ebcc50dd599d517db053ed87e7fbb16d458b488107e
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
 import X86.Helpers.Address_Translation
 import X86.Helpers.Check_Alignment
@@ -41,6 +40,7 @@ variable
   [X86.Helpers.Physical_Mem_Write.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Push_Stack
     (stack_segment : Segment) (old_rsp : Bits 64) (code_segment : Segment) (size push_size : Int) (value : Bits size) (check_lass : Bool := false) :
@@ -60,8 +60,6 @@ def Push_Stack
 
   let (_effective_address, new_rsp, linear_num_bytes, linear_offset, linear_linear_address, linear_is_implicit_supervisor_mode_access, linear_is_shadow_stack_access, linear_translation_cpl, linear_is_split_access, linear_translation1, linear_translation2, linear_segment_selector) : (Bits 64 × Bits 64 × Int × Bits 64 × Bits 64 × Bool × Bool × Int × Bool × Translation × Translation × Segment_Selector) ← do
     if (← Is_64Bit_Code_Segment code_segment) then
-      -- In 64-bit mode, address calculations that reference SS segments
-      -- are treated as if the segment base is zero
       let effective_address : Bits 64 ← Std.Bits.Subtract_int (n := 64) old_rsp (← Std.Integer.Positive_Divide push_size 8)
       let new_rsp : Bits 64 := effective_address
 
@@ -121,12 +119,8 @@ def Push_Stack
       pure (effective_address, new_rsp, linear_num_bytes, linear_offset, linear_linear_address, linear_is_implicit_supervisor_mode_access, linear_is_shadow_stack_access, linear_translation_cpl, linear_is_split_access, linear_translation1, linear_translation2, linear_segment_selector)
     else
       let stack_address_size : Int ← Stack_Address_Size stack_segment
-      let effective_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := stack_address_size) (← (do Runtime.assert (decide (stack_address_size ≤ 64)); Runtime.assert (decide (0 ≤ stack_address_size)); pure (← Runtime.CheckedSlice.read (← Std.Bits.Subtract_int (n := 64) old_rsp (← Std.Integer.Positive_Divide push_size 8)) 0 stack_address_size))) 64
-      let new_rsp : Bits 64 ← do
-        if stack_address_size == 16 then
-          concatBits (leftSize := 48) (rightSize := 16) (← old_rsp[63:16]) (← effective_address[15:0])
-        else
-          pure effective_address
+      let effective_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := stack_address_size) (← (do Runtime.assert (stack_address_size ≤ 64); Runtime.assert (0 ≤ stack_address_size); pure (Runtime.BitSlice.get (← Std.Bits.Subtract_int (n := 64) old_rsp (← Std.Integer.Positive_Divide push_size 8)) 0 stack_address_size))) 64
+      let new_rsp : Bits 64 := if stack_address_size == 16 then concatBits (leftSize := 48) (rightSize := 16) old_rsp[63:16] effective_address[15:0] else effective_address
       let mut logical : Address_Translation ← Create_Logical_Address stack_segment effective_address size
       logical := { logical with translation_cpl := Unsigned (Segment_Selector.RPL code_segment.selector) }
       let linear_replacement_1 : Address_Translation ← Translate_Logical_To_Linear logical Memory_Alignment_Type.Normal_Alignment code_segment false

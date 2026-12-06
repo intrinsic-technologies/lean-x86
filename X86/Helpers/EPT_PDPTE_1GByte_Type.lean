@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: EPT_PDPTE_1GByte_Type; do not edit.
--- Source SHA256: 37318d289bf93a224c37621e3d962795dde4bd617f8bfe0d02cc07bc21a09ec3
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=EPT_PDPTE_1GByte_Type)
 import X86.Runtime
 

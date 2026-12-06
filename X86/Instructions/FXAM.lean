@@ -1,5 +1,4 @@
--- Generated from data/instruction/FXAM.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 1a910fc97d7cf71759f306d2245ea44690c3fa50fcf9836e91012c3ac8dce990
+-- Generated from data/instruction/FXAM.xml; do not edit.
 -- Description: data/sdm/FXAM.docbook
 -- Examines the contents of the ST(0) register and sets the condition code flags C0, C2, and C3 in
 -- the FPU status word to indicate the class of value or number in the register (see the table
@@ -36,41 +35,41 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.FXAM  : Runtime.SpecM Exception (State σ) Unit := do
   let src : F80_Type ← (do
     let __check447 : Int := Unsigned (← FP87_Status.TOP)
-    Runtime.assert (decide (__check447 < 8))
-    Runtime.assert (decide (0 ≤ __check447))
+    Runtime.assert (__check447 < 8)
+    Runtime.assert (0 ≤ __check447)
     pure (← FP87.get __check447))
 
   let c320 : Bits 3 ← do
     if (← FP87.Is_STi_Empty 0) then
-      let c320 : Bits 3 := 5
+      let c320 : Bits 3 := 0b101
       pure c320
     else
       let mut c320 : Bits 3 ←
         match (← FP87.Classify src) with
         | FP87_Class_Type.FP87_Class_Unsupported => do
-          pure 0
+          pure 0b000
         | FP87_Class_Type.FP87_Class_QNaN | FP87_Class_Type.FP87_Class_SNaN => do
-          pure 1
+          pure 0b001
         | FP87_Class_Type.FP87_Class_Normal => do
-          pure 2
+          pure 0b010
         | FP87_Class_Type.FP87_Class_Infinity => do
-          pure 3
+          pure 0b011
         | FP87_Class_Type.FP87_Class_Zero => do
-          pure 4
+          pure 0b100
         | FP87_Class_Type.FP87_Class_Denormal => do
-          pure 6
+          pure 0b110
       pure c320
 
-  FP87_Status.setC0 (← c320[0 +: 1])
+  FP87_Status.setC0 c320[0 +: 1]
   FP87_Status.setC1 (F80_Type.Sign src)
-  FP87_Status.setC2 (← c320[1 +: 1])
-  FP87_Status.setC3 (← c320[2 +: 1])
+  FP87_Status.setC2 c320[1 +: 1]
+  FP87_Status.setC3 c320[2 +: 1]
 
--- FXAM: D9 E5
 def Instructions.FXAM
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -86,6 +85,6 @@ def Instructions.FXAM
 
   Instructions.Operations.FXAM
 
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
 end X86

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Alignment_Checking_Enabled; do not edit.
--- Source SHA256: ab39accca707f5f66141b36c332591bcb5e172c174d1226adba00b8de500b8ee
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Alignment_Checking_Enabled)
 import X86.Runtime
 import X86.State
@@ -14,6 +13,6 @@ namespace X86.Helpers
 variable {σ : Type}
 
 def Is_Alignment_Checking_Enabled  : Runtime.SpecM Exception (State σ) (Bool) := do
-  return (← get).CPL == 3 and (← CR0.AM) == 1 and (← RFLAGS.AC) == 1
+  return (← get).CPL == 3 and (← CR0.AM) == 0b1 and (← RFLAGS.AC) == 0b1
 
 end X86.Helpers

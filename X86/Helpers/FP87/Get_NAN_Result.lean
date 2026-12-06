@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Get_NAN_Result; do not edit.
--- Source SHA256: 13ab8c7dcf51e1bacbce74961f2174c65a469760691db37941b678f5a11ccbdd
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3AGet_NAN_Result)
 import X86.Runtime
 import X86.Helpers.F80_Type
@@ -27,7 +26,6 @@ def FP87.Get_NAN_Result (src1 src2 : F80_Type) : Except (Runtime.Error Empty) (F
   let result : F80_Type ← do
     if F80_Type.Mantissa src1 == F80_Type.Mantissa src2 then
       let mut result : F80_Type := src1
-      -- sign is negative only if both sources are negative
       result := F80_Type.setSign result (F80_Type.Sign src1 and F80_Type.Sign src2)
       pure result
     else

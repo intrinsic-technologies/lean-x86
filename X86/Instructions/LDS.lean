@@ -1,5 +1,4 @@
--- Generated from data/instruction/LDS-LES-LFS-LGS-LSS.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 8c6da2299cb79c88757f0dde59a0555f29e80d1d906eb0e84177e8cf140c8a7c
+-- Generated from data/instruction/LDS-LES-LFS-LGS-LSS.xml; do not edit.
 -- Description: data/sdm/LDS-LES-LFS-LGS-LSS.docbook
 -- Loads a far pointer (segment selector and offset) from the second operand (source operand) into
 -- a segment register and the first operand (destination operand).
@@ -51,6 +50,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.LSS
@@ -60,8 +60,6 @@ def Instructions.Operations.LSS
 
   let ss_selector : Segment_Selector := segment_selector
 
-  -- the shared helper handles real/virtual-8086 mode, the 64-bit null-selector
-  -- case (permitted when CPL != 3 and RPL == CPL) and the stack-segment type checks
   SS.assign (← Load_Stack_Segment ss_selector (← get).SS (← get).CPL (← get).RFLAGS true)
 
   let result : Bits operand_size := offset
@@ -106,7 +104,6 @@ def Instructions.Operations.LOAD_FARPTR
   let result : Bits operand_size := offset
   return result
 
--- LSS_GPRv_MEMp2: 0F B2 /r
 def Instructions.LSS_GPRv_MEMp2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -126,9 +123,8 @@ def Instructions.LSS_GPRv_MEMp2
 
   let result : Bits operand_size ← Instructions.Operations.LSS operand_size offset segment_selector
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- LFS_GPRv_MEMp2: 0F B4 /r
 def Instructions.LFS_GPRv_MEMp2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -150,9 +146,8 @@ def Instructions.LFS_GPRv_MEMp2
 
   let result : Bits operand_size ← Instructions.Operations.LOAD_FARPTR operand_size seg_reg offset segment_selector
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- LGS_GPRv_MEMp2: 0F B5 /r
 def Instructions.LGS_GPRv_MEMp2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -174,9 +169,8 @@ def Instructions.LGS_GPRv_MEMp2
 
   let result : Bits operand_size ← Instructions.Operations.LOAD_FARPTR operand_size seg_reg offset segment_selector
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- LES_GPRz_MEMp: C4 /r
 def Instructions.LES_GPRz_MEMp
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -204,9 +198,8 @@ def Instructions.LES_GPRz_MEMp
 
   let result : Bits operand_size ← Instructions.Operations.LOAD_FARPTR operand_size seg_reg offset segment_selector
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- LDS_GPRz_MEMp: C5 /r
 def Instructions.LDS_GPRz_MEMp
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -234,6 +227,6 @@ def Instructions.LDS_GPRz_MEMp
 
   let result : Bits operand_size ← Instructions.Operations.LOAD_FARPTR operand_size seg_reg offset segment_selector
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
 end X86

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Translation; do not edit.
--- Source SHA256: 52d2ee31f3569e01a540b50dd32d85c5caca1a5efd4f100dbbf3264b39bce1b3
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Translation)
 import X86.Runtime
 import X86.Helpers.Memory_Type

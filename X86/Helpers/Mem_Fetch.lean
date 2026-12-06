@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Mem_Fetch; do not edit.
--- Source SHA256: 437a4e17e73ce69df4c1a632e58f98d2fa7f4528f035efcdde668f14637aa633
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Mem_Fetch)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -36,6 +35,7 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Mem_Fetch.source
     (rip : Bits 64) (size : Int) :
@@ -49,7 +49,6 @@ def Mem_Fetch.source
 
   let code_segment : Segment ← do
     if (← In_64Bit_Mode) then
-      -- no segmentation in Long mode
       let code_segment : Segment ← Null_Segment (← get).CS
       pure code_segment
     else
@@ -64,8 +63,8 @@ def Mem_Fetch.source
     let logical : Address_Translation ← Create_Logical_Address code_segment (← Std.Bits.Add_int (n := 64) rip i) 8
     let linear : Address_Translation ← Translate_Logical_To_Linear logical Memory_Alignment_Type.Normal_Alignment (← get).CS true
     let physical : Address_Translation ← Translate_Linear_To_Physical.interpreted linear Memory_Access_Type.Memory_Execute
-    Runtime.assert (decide (i * 8 ≤ size - 8))
-    value := (← Runtime.InitializedBits.writeSlice value (i * (8 : Int)) 8 (← Physical_Mem_Fetch physical))
+    Runtime.assert (i * 8 ≤ size - 8)
+    value := Runtime.InitializedBits.writeSlice value (i * (8 : Int)) 8 (← Physical_Mem_Fetch physical)
     if (i == 0) then
       physical_address := Runtime.InitializedBits.ofValue physical.translation1.physical_address
       memory_type := some physical.translation1.memory_type

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Decode_Legacy_Prefixes; do not edit.
--- Source SHA256: 5d3db2817609a0725af1e018d02a2a313df7f192f9e6668e472aab373ed8cec1
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Decode_Legacy_Prefixes)
 import X86.Runtime
 import X86.Helpers.Clear_REX_Prefix
@@ -28,6 +27,7 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 open scoped X86.Runtime.PartialSyntax in
@@ -42,7 +42,7 @@ def Decode_Legacy_Prefixes
   repeat
     byte := Runtime.InitializedBits.ofValue (← Runtime.liftTotal (Mem_Fetch (← Std.Bits.Add_int (n := 64) ip offset) 8))
 
-    if (context.is_mode64 and (← (do let subject := (← Runtime.InitializedBits.read byte); pure ((subject &&& (240 : Bits 8)) == (64 : Bits 8))))) then
+    if (context.is_mode64 and (← (do let subject := (← Runtime.InitializedBits.read byte); pure ((subject &&& (0b11110000 : Bits 8)) == (0b01000000 : Bits 8))))) then
       context := (← Decode_REX_Prefix (← Runtime.InitializedBits.read byte) context)
     else
       let (legacy_prefix_1, context_1) ← Runtime.liftTotal (Decode_Legacy_Prefix (← Runtime.InitializedBits.read byte) context)
@@ -50,7 +50,6 @@ def Decode_Legacy_Prefixes
       context := context_1
 
       if legacy_prefix then
-        -- REX is ignored if not the last prefix
         context := (← Clear_REX_Prefix context)
 
     if legacy_prefix then

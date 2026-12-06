@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: fd2e9f5be701912f05d469fa88eacae81cf08748f0bceb0a8b7b07a7c4d76b3e
+-- Generated; do not edit.
 import X86.Runtime
 
 set_option autoImplicit false

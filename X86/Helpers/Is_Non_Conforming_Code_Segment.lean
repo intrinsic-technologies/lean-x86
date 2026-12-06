@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Non_Conforming_Code_Segment; do not edit.
--- Source SHA256: 2d2a75597d757c5d411c5150082e4fd209902e09d21f87fdc23bec79087d1c7c
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Non_Conforming_Code_Segment)
 import X86.Runtime
 import X86.Helpers.Is_Code_Segment
@@ -17,6 +16,6 @@ open X86.Helpers
 namespace X86.Helpers
 
 def Is_Non_Conforming_Code_Segment (segment : Segment) : Except (Runtime.Error Empty) (Bool) := do
-  return (← Is_Code_Segment segment) and (← Segment_Descriptor.Conforming.partial segment.descriptor) == 0
+  return (← Is_Code_Segment segment) and (← Segment_Descriptor.Conforming.partial segment.descriptor) == 0b0
 
 end X86.Helpers

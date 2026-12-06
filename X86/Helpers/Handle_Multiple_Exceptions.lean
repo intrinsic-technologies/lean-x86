@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Handle_Multiple_Exceptions; do not edit.
--- Source SHA256: 7762c77a494909cef507b8bcfff35c858ade761e12081b04fc6190aefdce84b6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Handle_Multiple_Exceptions)
 import X86.Runtime
 import X86.Helpers.Exception_Vector_Numbers

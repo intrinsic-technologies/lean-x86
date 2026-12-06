@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction; do not edit.
--- Source SHA256: 5ee2d0b85dc0a4801d19b9b6a28383466148835b187d0945167c29cac7e75265
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
 import X86.Cpuid
 import X86.Helpers.Address_Translation
@@ -54,93 +53,85 @@ variable
 def Translate_With_32Bit_Paging
     (linear : Address_Translation) (access_type : Memory_Access_Type) :
     Runtime.SpecM Exception (State σ) (Translation) := do
-  let pde_address_bits_31_12 : Bits 20 ← sliceInclusive (← get).CR3 31 12
-  let pde_address : Bits 64 ← concatBits (leftSize := 32) (rightSize := 32) (← Std.Bits.Zero 32) (← concatBits (leftSize := 20) (rightSize := 12) pde_address_bits_31_12 (← concatBits (leftSize := 10) (rightSize := 2) (← linear.linear_address[31:22]) (← Std.Bits.Zero 2)))
-  let cr3_pat : Bits 3 ← concatBits (leftSize := 2) (rightSize := 1) (← concatBits (leftSize := 1) (rightSize := 1) (0 : Runtime.Bit) (← CR3.PCD)) (← CR3.PWT)
+  let pde_address_bits_31_12 : Bits 20 := Runtime.sliceInclusive (← get).CR3 31 12
+  let pde_address : Bits 64 := concatBits (leftSize := 32) (rightSize := 32) (← Std.Bits.Zero 32) (concatBits (leftSize := 20) (rightSize := 12) pde_address_bits_31_12 (concatBits (leftSize := 10) (rightSize := 2) linear.linear_address[31:22] (← Std.Bits.Zero 2)))
+  let cr3_pat : Bits 3 := concatBits (leftSize := 2) (rightSize := 1) (concatBits (leftSize := 1) (rightSize := 1) (0b0 : Runtime.Bit) (← CR3.PCD)) (← CR3.PWT)
 
   let pde : Bit32_Paging_PDE_PT_Type ← Physical_Mem_Read_PTW linear.linear_address pde_address 32 cr3_pat Paging_Level_Type.PDE
 
-  if (Bit32_Paging_PDE_PT_Type.P pde == 0) then
+  if (Bit32_Paging_PDE_PT_Type.P pde == 0b0) then
     let error_code : Page_Fault_Error_Code ← Calculate_Page_Fault_Error_Code linear access_type true false false false false
     liftM (Report_Page_Fault error_code linear.linear_address)
 
-  -- update access bit
-  if ((← Config.Read.Feature_Early_Page_Access_Bit_Update (exception := Exception)) and Bit32_Paging_PDE_PT_Type.A pde == 0) then
-    Page_AD_Bit_Update linear.linear_address pde_address cr3_pat (← pde[0 +: 8]) Paging_Level_Type.PDE false
+  if ((← Config.Read.Feature_Early_Page_Access_Bit_Update (exception := Exception)) and Bit32_Paging_PDE_PT_Type.A pde == 0b0) then
+    Page_AD_Bit_Update linear.linear_address pde_address cr3_pat pde[0 +: 8] Paging_Level_Type.PDE false
 
-  if ((← CR4.PSE) == 1 and Bit32_Paging_PDE_PT_Type.PS pde == 1) then
-    -- "PDE maps a 4-MByte page"
+  if ((← CR4.PSE) == 0b1 and Bit32_Paging_PDE_PT_Type.PS pde == 0b1) then
 
     let pde_4mb_page : Bit32_Paging_PDE_4MB_Page_Type := pde
 
-    -- TODO: add condition to check whether PSE-36 mechanism is supported.
-    -- TODO: check whether PAT is supported
-
     let pse36_width : Int := Std.Integer.Min (← Config.Read.Max_Physical_Address (exception := Exception)) 40
-    if (not (← Std.Bits.Is_Zero (size := 1) (Bit32_Paging_PDE_4MB_Page_Type.RESERVED pde_4mb_page)) or not (← Std.Bits.Is_Zero (size := ((40 : Int) + (- pse36_width))) (← (do Runtime.assert (decide (pse36_width - 19 ≤ 21)); pure (BitVec.cast (by omega) (← pde[20:pse36_width - 19]) : Bits ((40 : Int) + (- pse36_width))))))) then
+    if (not (← Std.Bits.Is_Zero (size := 1) (Bit32_Paging_PDE_4MB_Page_Type.RESERVED pde_4mb_page)) or not (← Std.Bits.Is_Zero (size := ((40 : Int) + (- pse36_width))) (← (do Runtime.assert (pse36_width - 19 ≤ 21); pure (BitVec.cast (by omega) (← require pde[20:pse36_width - 19]) : Bits ((40 : Int) + (- pse36_width))))))) then
       let error_code : Page_Fault_Error_Code ← Calculate_Page_Fault_Error_Code linear access_type false true false false false
       liftM (Report_Page_Fault error_code linear.linear_address)
 
-    -- update access and dirty bits
     if ((access_type == Memory_Access_Type.Memory_Write) || (access_type == Memory_Access_Type.Memory_Read_Modify_Write)) then
-      let update_dirty_bit : Bool := not (← CPUID_CET_SS) or Bit32_Paging_PDE_PT_Type.RW pde == 1
-      Page_AD_Bit_Update linear.linear_address pde_address cr3_pat (← pde[0 +: 8]) Paging_Level_Type.PDE update_dirty_bit
+      let update_dirty_bit : Bool := not (← CPUID_CET_SS) or Bit32_Paging_PDE_PT_Type.RW pde == 0b1
+      Page_AD_Bit_Update linear.linear_address pde_address cr3_pat pde[0 +: 8] Paging_Level_Type.PDE update_dirty_bit
     else
-      if (not (← Config.Read.Feature_Early_Page_Access_Bit_Update (exception := Exception)) and Bit32_Paging_PDE_PT_Type.A pde == 0) then
-        Page_AD_Bit_Update linear.linear_address pde_address cr3_pat (← pde[0 +: 8]) Paging_Level_Type.PDE false
+      if (not (← Config.Read.Feature_Early_Page_Access_Bit_Update (exception := Exception)) and Bit32_Paging_PDE_PT_Type.A pde == 0b0) then
+        Page_AD_Bit_Update linear.linear_address pde_address cr3_pat pde[0 +: 8] Paging_Level_Type.PDE false
 
-    let pa : Bits 64 ← concatBits (leftSize := 42) (rightSize := 22) (← concatBits (leftSize := 24) (rightSize := 18) (← Std.Bits.Zero 24) (Bit32_Paging_PDE_4MB_Page_Type.PAGE_ADDRESS pde_4mb_page)) (← linear.linear_address[21:0])
+    let pa : Bits 64 := concatBits (leftSize := 42) (rightSize := 22) (concatBits (leftSize := 24) (rightSize := 18) (← Std.Bits.Zero 24) (Bit32_Paging_PDE_4MB_Page_Type.PAGE_ADDRESS pde_4mb_page)) linear.linear_address[21:0]
     let translation : Translation := ({
       size_in_bytes := linear.num_bytes,
       linear_address := linear.linear_address,
       guest_physical_address := pa,
       physical_address := pa,
-      is_write_allowed := Bit32_Paging_PDE_4MB_Page_Type.RW pde_4mb_page == 1,
-      is_user_mode_address := Bit32_Paging_PDE_4MB_Page_Type.US pde_4mb_page == 1,
+      is_write_allowed := Bit32_Paging_PDE_4MB_Page_Type.RW pde_4mb_page == 0b1,
+      is_user_mode_address := Bit32_Paging_PDE_4MB_Page_Type.US pde_4mb_page == 0b1,
       is_execute_disabled := false,
-      is_shadow_stack_address := Bit32_Paging_PDE_4MB_Page_Type.RW pde_4mb_page == 0 and Bit32_Paging_PDE_4MB_Page_Type.D pde_4mb_page == 1,
+      is_shadow_stack_address := Bit32_Paging_PDE_4MB_Page_Type.RW pde_4mb_page == 0b0 and Bit32_Paging_PDE_4MB_Page_Type.D pde_4mb_page == 0b1,
       is_guest_physical_address_valid := false,
-      page_pat_pcd_pwt := (← concatBits (leftSize := 2) (rightSize := 1) (← concatBits (leftSize := 1) (rightSize := 1) (Bit32_Paging_PDE_4MB_Page_Type.PAT pde_4mb_page) (Bit32_Paging_PDE_4MB_Page_Type.PCD pde_4mb_page)) (Bit32_Paging_PDE_4MB_Page_Type.PWT pde_4mb_page)),
+      page_pat_pcd_pwt := concatBits (leftSize := 2) (rightSize := 1) (concatBits (leftSize := 1) (rightSize := 1) (Bit32_Paging_PDE_4MB_Page_Type.PAT pde_4mb_page) (Bit32_Paging_PDE_4MB_Page_Type.PCD pde_4mb_page)) (Bit32_Paging_PDE_4MB_Page_Type.PWT pde_4mb_page),
       memory_type := Memory_Type.Memory_Type_Unknown
     } : Translation)
     return translation
 
-  -- "4-KByte naturally aligned page table is located at the physical address"
-  let pte_address : Bits 64 ← concatBits (leftSize := 32) (rightSize := 32) (← Std.Bits.Zero 32) (← concatBits (leftSize := 20) (rightSize := 12) (Bit32_Paging_PDE_PT_Type.PAGE_TABLE_ADDRESS pde) (← concatBits (leftSize := 10) (rightSize := 2) (← linear.linear_address[21:12]) (← Std.Bits.Zero 2)))
-  let pde_pat : Bits 3 ← concatBits (leftSize := 2) (rightSize := 1) (← concatBits (leftSize := 1) (rightSize := 1) (0 : Runtime.Bit) (Bit32_Paging_PDE_PT_Type.PCD pde)) (Bit32_Paging_PDE_PT_Type.PWT pde)
+  let pte_address : Bits 64 := concatBits (leftSize := 32) (rightSize := 32) (← Std.Bits.Zero 32) (concatBits (leftSize := 20) (rightSize := 12) (Bit32_Paging_PDE_PT_Type.PAGE_TABLE_ADDRESS pde) (concatBits (leftSize := 10) (rightSize := 2) linear.linear_address[21:12] (← Std.Bits.Zero 2)))
+  let pde_pat : Bits 3 := concatBits (leftSize := 2) (rightSize := 1) (concatBits (leftSize := 1) (rightSize := 1) (0b0 : Runtime.Bit) (Bit32_Paging_PDE_PT_Type.PCD pde)) (Bit32_Paging_PDE_PT_Type.PWT pde)
 
   let pte : Bit32_Paging_PTE_Type ← Physical_Mem_Read_PTW linear.linear_address pte_address 32 pde_pat Paging_Level_Type.PTE
 
-  if (Bit32_Paging_PTE_Type.P pte == 0) then
+  if (Bit32_Paging_PTE_Type.P pte == 0b0) then
     let error_code : Page_Fault_Error_Code ← Calculate_Page_Fault_Error_Code linear access_type true false false false false
     liftM (Report_Page_Fault error_code linear.linear_address)
 
-  -- update access and dirty bits
-  if (not (← Config.Read.Feature_Early_Page_Access_Bit_Update (exception := Exception)) and Bit32_Paging_PDE_PT_Type.A pde == 0) then
-    Page_AD_Bit_Update linear.linear_address pde_address cr3_pat (← pde[0 +: 8]) Paging_Level_Type.PDE false
+  if (not (← Config.Read.Feature_Early_Page_Access_Bit_Update (exception := Exception)) and Bit32_Paging_PDE_PT_Type.A pde == 0b0) then
+    Page_AD_Bit_Update linear.linear_address pde_address cr3_pat pde[0 +: 8] Paging_Level_Type.PDE false
 
   if ((access_type == Memory_Access_Type.Memory_Write) || (access_type == Memory_Access_Type.Memory_Read_Modify_Write)) then
-    let update_dirty_bit : Bool := not (← CPUID_CET_SS) or Bit32_Paging_PTE_Type.RW pte == 1
-    Page_AD_Bit_Update linear.linear_address pte_address pde_pat (← pte[0 +: 8]) Paging_Level_Type.PTE update_dirty_bit
+    let update_dirty_bit : Bool := not (← CPUID_CET_SS) or Bit32_Paging_PTE_Type.RW pte == 0b1
+    Page_AD_Bit_Update linear.linear_address pte_address pde_pat pte[0 +: 8] Paging_Level_Type.PTE update_dirty_bit
   else
-    if (Bit32_Paging_PTE_Type.A pte == 0) then
-      Page_AD_Bit_Update linear.linear_address pte_address pde_pat (← pte[0 +: 8]) Paging_Level_Type.PTE false
+    if (Bit32_Paging_PTE_Type.A pte == 0b0) then
+      Page_AD_Bit_Update linear.linear_address pte_address pde_pat pte[0 +: 8] Paging_Level_Type.PTE false
 
-  if ((← CR4.PSE) == 1) then
+  if ((← CR4.PSE) == 0b1) then
     pure ()
 
-  let pa : Bits 64 ← concatBits (leftSize := 52) (rightSize := 12) (← concatBits (leftSize := 32) (rightSize := 20) (← Std.Bits.Zero 32) (Bit32_Paging_PTE_Type.PAGE_ADDRESS pte)) (← linear.linear_address[11:0])
+  let pa : Bits 64 := concatBits (leftSize := 52) (rightSize := 12) (concatBits (leftSize := 32) (rightSize := 20) (← Std.Bits.Zero 32) (Bit32_Paging_PTE_Type.PAGE_ADDRESS pte)) linear.linear_address[11:0]
   let translation : Translation := ({
     size_in_bytes := linear.num_bytes,
     linear_address := linear.linear_address,
     guest_physical_address := pa,
     physical_address := pa,
-    is_write_allowed := Bit32_Paging_PTE_Type.RW pte == 1 and Bit32_Paging_PDE_PT_Type.RW pde == 1,
-    is_user_mode_address := Bit32_Paging_PTE_Type.US pte == 1 and Bit32_Paging_PDE_PT_Type.US pde == 1,
+    is_write_allowed := Bit32_Paging_PTE_Type.RW pte == 0b1 and Bit32_Paging_PDE_PT_Type.RW pde == 0b1,
+    is_user_mode_address := Bit32_Paging_PTE_Type.US pte == 0b1 and Bit32_Paging_PDE_PT_Type.US pde == 0b1,
     is_execute_disabled := false,
-    is_shadow_stack_address := Bit32_Paging_PTE_Type.RW pte == 0 and Bit32_Paging_PTE_Type.D pte == 1 and Bit32_Paging_PDE_PT_Type.RW pde == 1,
+    is_shadow_stack_address := Bit32_Paging_PTE_Type.RW pte == 0b0 and Bit32_Paging_PTE_Type.D pte == 0b1 and Bit32_Paging_PDE_PT_Type.RW pde == 0b1,
     is_guest_physical_address_valid := false,
-    page_pat_pcd_pwt := (← concatBits (leftSize := 2) (rightSize := 1) (← concatBits (leftSize := 1) (rightSize := 1) (Bit32_Paging_PTE_Type.PAT pte) (Bit32_Paging_PTE_Type.PCD pte)) (Bit32_Paging_PTE_Type.PWT pte)),
+    page_pat_pcd_pwt := concatBits (leftSize := 2) (rightSize := 1) (concatBits (leftSize := 1) (rightSize := 1) (Bit32_Paging_PTE_Type.PAT pte) (Bit32_Paging_PTE_Type.PCD pte)) (Bit32_Paging_PTE_Type.PWT pte),
     memory_type := Memory_Type.Memory_Type_Unknown
   } : Translation)
   return translation

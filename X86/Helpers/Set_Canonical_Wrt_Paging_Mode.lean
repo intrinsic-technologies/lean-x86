@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Set_Canonical_Wrt_Paging_Mode; do not edit.
--- Source SHA256: 5bd07c3032bba65ac4b3b5ae7d1b30f784e1fb53d762b16a8a9254c52f849fc6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Set_Canonical_Wrt_Paging_Mode)
 import X86.Runtime
 import X86.Helpers.Std.Bits.All_Ones
@@ -20,13 +19,13 @@ variable {σ : Type}
 def Set_Canonical_Wrt_Paging_Mode
     (address : Bits 64) :
     Runtime.SpecM Exception (State σ) (Bits 64) := do
-  Runtime.assert ((← CR0.PG) == 1 and (← CR4.PAE) == 1 and (← get).IA32_EFER.LME == 1)
+  Runtime.assert ((← CR0.PG) == 0b1 and (← CR4.PAE) == 0b1 and (← get).IA32_EFER.LME == 0b1)
   let position : Int ← do
-    if (← CR4.LA57) == 1 then
+    if (← CR4.LA57) == 0b1 then
       pure 57
     else
       pure 48
 
-  return (← (do if (← address[position - 1 +: 1]) == 0 then pure (BitVec.cast (by omega) (← concatBits (leftSize := ((64 : Int) - position)) (rightSize := position) (← Std.Bits.Zero (64 - position)) (← address[0 +: position])) : Bits 64) else pure (BitVec.cast (by omega) (← concatBits (leftSize := ((64 : Int) - position)) (rightSize := position) (← Std.Bits.All_Ones (64 - position)) (← address[0 +: position])) : Bits 64)))
+  return (← (do if (← require address[position - 1 +: 1]) == 0b0 then pure (BitVec.cast (by omega) (concatBits (leftSize := ((64 : Int) - position)) (rightSize := position) (← Std.Bits.Zero (64 - position)) (← require address[0 +: position])) : Bits 64) else pure (BitVec.cast (by omega) (concatBits (leftSize := ((64 : Int) - position)) (rightSize := position) (← Std.Bits.All_Ones (64 - position)) (← require address[0 +: position])) : Bits 64)))
 
 end X86.Helpers

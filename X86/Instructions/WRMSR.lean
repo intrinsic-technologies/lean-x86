@@ -1,5 +1,4 @@
--- Generated from data/instruction/WRMSR.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 09c4a5d9b4e1e4f6ec95d597cffeeb041193c8ca1f0d787852e64e91019b807c
+-- Generated from data/instruction/WRMSR.xml; do not edit.
 -- Description: data/sdm/WRMSR.docbook
 -- Writes the contents of registers EDX:EAX into the 64-bit model specific register (MSR) specified
 -- in the ECX register.
@@ -49,10 +48,10 @@ def Instructions.Operations.WRMSR  : Runtime.SpecM Exception (State σ) Unit := 
   Serialize_Instructions
 
   let msr_address : Int := Unsigned (← ECX)
-  let new_value : Bits 64 ← concatBits (leftSize := 32) (rightSize := 32) (← EDX) (← EAX)
+  let new_value : Bits 64 := concatBits (leftSize := 32) (rightSize := 32) (← EDX) (← EAX)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls1).Use_MSR_Bitmaps == 1) then
+    if ((← VM_Exec_Controls1).Use_MSR_Bitmaps == 0b1) then
       VMX.Check_MSR_Bitmap msr_address false VMX_EXIT_MSR_WRITE
     else
       VM_Exit VMX_EXIT_MSR_WRITE
@@ -62,7 +61,6 @@ def Instructions.Operations.WRMSR  : Runtime.SpecM Exception (State σ) Unit := 
 
   MSR_write msr_address (← WRMSR_Behavior msr_address new_value)
 
--- WRMSR: 0F 30
 def Instructions.WRMSR
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Segment_Limit_Violation; do not edit.
--- Source SHA256: 34fdf7bde2327a82570124fbb763ee79de221e50aecc1a935215e749fb8dc724
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Segment_Limit_Violation)
 import X86.Runtime
 import X86.Helpers.Get_Segment_Base
@@ -31,20 +30,17 @@ def Is_Segment_Limit_Violation
   let low_byte : Int := Unsigned offset
   let high_byte : Int := Unsigned (← Std.Bits.Subtract_int (n := 64) (← Std.Bits.Add_int (n := 64) offset num_bytes) 1)
 
-  if ((← Is_Data_Segment segment) and (← Segment_Descriptor.Conforming.partial segment.descriptor) == 1) then
-    -- expand down (data segment only)
+  if ((← Is_Data_Segment segment) and (← Segment_Descriptor.Conforming.partial segment.descriptor) == 0b1) then
     let upper_limit : Int ← do
-      if (← Segment_Descriptor.D.partial segment.descriptor) == 1 then
-        pure (Unsigned (4294967295 : Bits 32))
+      if (← Segment_Descriptor.D.partial segment.descriptor) == 0b1 then
+        pure (Unsigned (0xFFFFFFFF : Bits 32))
       else
-        pure (Unsigned (65535 : Bits 32))
+        pure (Unsigned (0x0000FFFF : Bits 32))
 
     if (decide (low_byte ≤ limit) or decide (low_byte > upper_limit) or decide (high_byte ≤ limit) or decide (high_byte > upper_limit)) then
       return true
   else
-    -- For Core, the combination of limit := 0xffffffff (4G), base= 0 and G-bit := 1
-    -- is treated as flat segment
-    if ((← Config.Read.Feature_4G_Limit_Treated_As_Flat_Segment (exception := Empty)) and limit == Unsigned (4294967295 : Bits 32) and (← Std.Bits.Is_Zero (size := 64) (← Get_Segment_Base segment)) and (← Segment_Descriptor.G.partial segment.descriptor) == 1) then
+    if ((← Config.Read.Feature_4G_Limit_Treated_As_Flat_Segment (exception := Empty)) and limit == Unsigned (0xFFFFFFFF : Bits 32) and (← Std.Bits.Is_Zero (size := 64) (← Get_Segment_Base segment)) and (← Segment_Descriptor.G.partial segment.descriptor) == 0b1) then
       return false
     else
       if (decide (high_byte > limit)) then

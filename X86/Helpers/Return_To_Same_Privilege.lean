@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Return_To_Same_Privilege; do not edit.
--- Source SHA256: a52e3058401531a61a2ad30d7e38efb1b5e91590ee4832607f3acf103e09437f
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Return_To_Same_Privilege)
 import X86.Runtime
 import X86.Helpers.Branch_Far
@@ -25,6 +24,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.CET.Shadow_Stack_Read.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Return_To_Same_Privilege
     (new_cs : Segment) (new_rip new_rsp : Bits 64) :

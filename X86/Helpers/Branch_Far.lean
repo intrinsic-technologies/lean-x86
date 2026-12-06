@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Branch_Far; do not edit.
--- Source SHA256: d40c58f33bc3f95685e0fbec4cdcfded197330ed9abbcbe8c12285dee86f0379
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Branch_Far)
 import X86.Runtime
 import X86.Helpers.Current_Mode

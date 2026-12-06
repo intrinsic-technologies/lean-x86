@@ -1,5 +1,4 @@
--- Generated from data/instruction/BSWAP.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 70e8d734c060d63001ae69177c9bb47a507e9e339371e7c61ce279564705b949
+-- Generated from data/instruction/BSWAP.xml; do not edit.
 -- Description: data/sdm/BSWAP.docbook
 -- Reverses the byte order of a 32-bit or 64-bit (destination) register.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=BSWAP)
@@ -24,7 +23,9 @@ namespace X86
 
 variable {σ : Type}
 
--- Retain checked width facts for dependent casts; their proofs are erased.
+variable
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+
 def Instructions.Operations.BSWAP
     (operand_size : Int) (src : Bits operand_size) :
     Except (Runtime.Error Empty) (Bits operand_size) := do
@@ -46,13 +47,12 @@ def Instructions.Operations.BSWAP
         return BitVec.cast width_eq_2 (← Byte_Reverse (x := BitVec.cast width_eq_1 src) (N := N)))
   return BitVec.cast width_eq.symm result
 
--- BSWAP_GPRv: 0F c8+r
 def Instructions.BSWAP_GPRv
     (ip : Bits 64) (context : Instruction_Context) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) (← opcode[2:0])) operand_size
+  let src : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) opcode[2:0]) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -61,6 +61,6 @@ def Instructions.BSWAP_GPRv
 
   let result : Bits operand_size ← Instructions.Operations.BSWAP operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) (← opcode[2:0])) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) opcode[2:0]) result
 
 end X86

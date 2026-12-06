@@ -1,5 +1,4 @@
--- Generated from the decoder generator: explicit unsupported-map implementation; data/definitions.xml.gz: Fetch_And_Execute map reference, not an implementation; do not edit.
--- Source SHA256: 002ca0cde7c8508ac105874bfa76e34b569329103b68fbc1d2addaa25568f1d3
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Instruction_Context
 import X86.Helpers.Unimplemented_Feature

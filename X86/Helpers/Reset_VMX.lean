@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Reset_VMX; do not edit.
--- Source SHA256: 8637aec6fb5c3bfcbc1859e34870fb4474c0f2c691f11db1e87e2e2774541492
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Reset_VMX)
 import X86.Runtime
 import X86.Helpers.Std.Bits.Zero

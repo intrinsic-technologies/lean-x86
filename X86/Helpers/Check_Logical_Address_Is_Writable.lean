@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_Logical_Address_Is_Writable; do not edit.
--- Source SHA256: f6a22b56cf963704a10ef083ef1f835789ce981054e6b4e1a45b56358e757c22
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_Logical_Address_Is_Writable)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -27,6 +26,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Check_Logical_Address_Is_Writable
     (segment : Segment) (offset : Bits 64) (size : Int) (alignment_type : Memory_Alignment_Type := Memory_Alignment_Type.Normal_Alignment) :

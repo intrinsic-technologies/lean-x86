@@ -1,5 +1,4 @@
--- Generated from data/instruction/TEST.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 88f7aea7763bc2cd535e05f119603f2265a934b8ff019dda3f35be05adf5986c
+-- Generated from data/instruction/TEST.xml; do not edit.
 -- Description: data/sdm/TEST.docbook
 -- Computes the bit-wise logical AND of first operand (source 1 operand) and the second operand
 -- (source 2 operand) and sets the SF, ZF, and PF status flags according to the result.
@@ -46,6 +45,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.TEST
@@ -55,14 +55,13 @@ def Instructions.Operations.TEST
 
   let result : Bits operand_size := src1 and src2
 
-  RFLAGS.setOF 0
-  RFLAGS.setSF (← result[operand_size - 1 +: 1])
+  RFLAGS.setOF 0b0
+  RFLAGS.setSF result[operand_size - 1 +: 1]
   RFLAGS.setZF (← Bit (← Std.Bits.Is_Zero (size := operand_size) result))
   RFLAGS.setAF (← UNSPECIFIED (size := 1))
-  RFLAGS.setPF (← Bit (← Std.Bits.Is_Parity_Even (size := 8) (← result[0 +: 8])))
-  RFLAGS.setCF 0
+  RFLAGS.setPF (← Bit (← Std.Bits.Is_Parity_Even (size := 8) result[0 +: 8]))
+  RFLAGS.setCF 0b0
 
--- TEST_AL_IMMb: A8 ib
 def Instructions.TEST_AL_IMMb
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -81,16 +80,15 @@ def Instructions.TEST_AL_IMMb
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_OrAX_IMMz: A9 iz
 def Instructions.TEST_OrAX_IMMz
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
   let src1 : Bits operand_size ← do
-    Runtime.assert (decide (operand_size ≤ 64))
-    Runtime.assert (decide (0 ≤ operand_size))
-    pure (← Runtime.CheckedSlice.read (← RAX) 0 operand_size)
+    Runtime.assert (operand_size ≤ 64)
+    Runtime.assert (0 ≤ operand_size)
+    pure (Runtime.BitSlice.get (← RAX) 0 operand_size)
   let src2 : Bits operand_size ← Std.Bits.Sign_Extend (source_size := (Std.Integer.Min operand_size 32)) (← Mem_Fetch ip (Std.Integer.Min operand_size 32)) operand_size
 
   if (not (not context.rex2_prefix_present)) then
@@ -103,13 +101,12 @@ def Instructions.TEST_OrAX_IMMz
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_GPR8_IMMb_F6r0: F6 /0 ib
 def Instructions.TEST_GPR8_IMMb_F6r0
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
   let src2 : Bits operand_size ← Std.Bits.Sign_Extend (source_size := 8) (← Mem_Fetch ip 8) operand_size
 
   if context.lock_prefix_present then
@@ -119,7 +116,6 @@ def Instructions.TEST_GPR8_IMMb_F6r0
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_MEMb_IMMb_F6r0: F6 /0 ib
 def Instructions.TEST_MEMb_IMMb_F6r0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -140,13 +136,12 @@ def Instructions.TEST_MEMb_IMMb_F6r0
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_GPR8_IMMb_F6r1: F6 /1 ib
 def Instructions.TEST_GPR8_IMMb_F6r1
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
   let src2 : Bits operand_size ← Std.Bits.Sign_Extend (source_size := 8) (← Mem_Fetch ip 8) operand_size
 
   if context.lock_prefix_present then
@@ -156,7 +151,6 @@ def Instructions.TEST_GPR8_IMMb_F6r1
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_MEMb_IMMb_F6r1: F6 /1 ib
 def Instructions.TEST_MEMb_IMMb_F6r1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -177,13 +171,12 @@ def Instructions.TEST_MEMb_IMMb_F6r1
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_GPRv_IMMz_F7r0: F7 /0 iz
 def Instructions.TEST_GPRv_IMMz_F7r0
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
   let src2 : Bits operand_size ← Std.Bits.Sign_Extend (source_size := (Std.Integer.Min operand_size 32)) (← Mem_Fetch ip (Std.Integer.Min operand_size 32)) operand_size
 
   if context.lock_prefix_present then
@@ -193,7 +186,6 @@ def Instructions.TEST_GPRv_IMMz_F7r0
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_MEMv_IMMz_F7r0: F7 /0 iz
 def Instructions.TEST_MEMv_IMMz_F7r0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -213,13 +205,12 @@ def Instructions.TEST_MEMv_IMMz_F7r0
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_GPRv_IMMz_F7r1: F7 /1 iz
 def Instructions.TEST_GPRv_IMMz_F7r1
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
   let src2 : Bits operand_size ← Std.Bits.Sign_Extend (source_size := (Std.Integer.Min operand_size 32)) (← Mem_Fetch ip (Std.Integer.Min operand_size 32)) operand_size
 
   if context.lock_prefix_present then
@@ -229,7 +220,6 @@ def Instructions.TEST_GPRv_IMMz_F7r1
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_MEMv_IMMz_F7r1: F7 /1 iz
 def Instructions.TEST_MEMv_IMMz_F7r1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -249,14 +239,13 @@ def Instructions.TEST_MEMv_IMMz_F7r1
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_GPRv_GPRv: 85 /r
 def Instructions.TEST_GPRv_GPRv
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
-  let src2 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src2 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -265,7 +254,6 @@ def Instructions.TEST_GPRv_GPRv
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_MEMv_GPRv: 85 /r
 def Instructions.TEST_MEMv_GPRv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -274,7 +262,7 @@ def Instructions.TEST_MEMv_GPRv
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) operand_size
+  let src2 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) operand_size
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -285,14 +273,13 @@ def Instructions.TEST_MEMv_GPRv
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_GPR8_GPR8: 84 /r
 def Instructions.TEST_GPR8_GPR8
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
-  let src2 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src2 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -301,7 +288,6 @@ def Instructions.TEST_GPR8_GPR8
 
   Instructions.Operations.TEST operand_size src1 src2
 
--- TEST_MEMb_GPR8: 84 /r
 def Instructions.TEST_MEMb_GPR8
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -311,7 +297,7 @@ def Instructions.TEST_MEMb_GPR8
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src2 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then

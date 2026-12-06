@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Handle_Task; do not edit.
--- Source SHA256: 731e37e2f25b9207a6aad1183ac664be63fe1f049d7dd0115e7ef31517f98e23
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Handle_Task)
 import X86.Runtime
 import X86.Helpers.Get_Error_Code_From_Selector
@@ -42,13 +41,14 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Handle_Task
     (new_cs : Segment) (initiator : Task_Switch_Initiator) (return_ip : Bits 64) :
     Runtime.SpecM Exception (State σ) Unit := do
   Runtime.assert (← Is_Task_Segment new_cs)
 
-  if ((← get).IA32_EFER.LMA == 1 or not (← Is_System_Segment new_cs) or decide (Unsigned (← Segment_Descriptor.DPL.partial new_cs.descriptor) < (← get).CPL) or decide (Unsigned (← Segment_Descriptor.DPL.partial new_cs.descriptor) < Unsigned (Segment_Selector.RPL new_cs.selector))) then
+  if ((← get).IA32_EFER.LMA == 0b1 or not (← Is_System_Segment new_cs) or decide (Unsigned (← Segment_Descriptor.DPL.partial new_cs.descriptor) < (← get).CPL) or decide (Unsigned (← Segment_Descriptor.DPL.partial new_cs.descriptor) < Unsigned (Segment_Selector.RPL new_cs.selector))) then
     liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector new_cs.selector))
 
   let mut new_task : Segment := new_cs

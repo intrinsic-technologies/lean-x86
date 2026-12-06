@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Physical_Mem_Fetch; do not edit.
--- Source SHA256: b6ec0e3e125ad05d9b440c47ea7efc7071e5e664092d17e874a5ec3c6463a88a
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Physical_Mem_Fetch)
 import X86.Runtime
 import X86.Helpers.Address_Translation

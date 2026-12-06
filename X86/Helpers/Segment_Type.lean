@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Segment_Type; do not edit.
--- Source SHA256: 3ecc26d99008c4b1c287e1e075e2bb36624f753c05db78a95ea1c8ac3a328e9a
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Segment_Type)
 import X86.Runtime
 

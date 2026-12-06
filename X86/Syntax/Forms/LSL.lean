@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/LSL.xml; do not edit.
+-- Generated from data/instruction/LSL.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,9 +6,7 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.LSL where
-  -- LSL_GPRv_GPRz: REG0=GPRv_R():rw REG1=GPRz_B():r
   | LSL_GPRv_GPRz (reg0 : Registers.GPRv) (reg1 : Registers.GPRz)
-  -- LSL_GPRv_MEMw: REG0=GPRv_R():rw MEM0:r:w
   | LSL_GPRv_MEMw (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
   deriving Repr, BEq, Inhabited
 

@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction; do not edit.
--- Source SHA256: 624a407e0edb68e1cafd31150a959ad8643c063525a4f41c471295700cbca6de
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
 import X86.Helpers.Convert_To_Memory_Type
 import X86.Helpers.EPT_PTE_Type
@@ -26,13 +25,12 @@ variable
 def Is_EPT_PTE_Misconfiguration
     (ept_pte : EPT_PTE_Type) :
     Runtime.SpecM Exception (State σ) (Bool) := do
-  if (EPT_PTE_Type.READ ept_pte == 0 and (← VM_Exec_Controls3).EPT_Paging_Write_Control == 1 and EPT_PTE_Type.PAGING_WRITE_ACCESS ept_pte == 1) then
+  if (EPT_PTE_Type.READ ept_pte == 0b0 and (← VM_Exec_Controls3).EPT_Paging_Write_Control == 0b1 and EPT_PTE_Type.PAGING_WRITE_ACCESS ept_pte == 0b1) then
     return true
   else
-    if ((← Convert_To_Memory_Type (EPT_PTE_Type.EPT_MEMORY_TYPE ept_pte)) == Memory_Type.Memory_Type_Unknown or EPT_PTE_Type.EPT_MEMORY_TYPE ept_pte == 7) then
+    if ((← Convert_To_Memory_Type (EPT_PTE_Type.EPT_MEMORY_TYPE ept_pte)) == Memory_Type.Memory_Type_Unknown or EPT_PTE_Type.EPT_MEMORY_TYPE ept_pte == 0b111) then
       return true
     else
-      -- Perform the common checks for all EPT entries
       return (← Is_EPT_Entry_Misconfiguration ept_pte)
 
 end X86.Helpers

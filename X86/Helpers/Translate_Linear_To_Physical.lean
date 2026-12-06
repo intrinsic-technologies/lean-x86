@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Translate_Linear_To_Physical; do not edit.
--- Source SHA256: 83fb87c7df6eb96b55b3c511495caeec3c2d952e5341f9e618d9c65ee5bb7075
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Translate_Linear_To_Physical)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -23,12 +22,10 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- Optional typed boundary; the source implementation is retained below.
 class Translate_Linear_To_Physical.Semantics (σ : Type) where
   call (linear : Address_Translation) (access_type : Memory_Access_Type) :
     Runtime.SpecM Exception (State σ) (Address_Translation)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Translate_Linear_To_Physical.Semantics
 
 variable {σ : Type}
@@ -61,18 +58,17 @@ def Translate_Linear_To_Physical
 
   let mut physical : Address_Translation := linear
 
-  if ((← CR0.PG) == 0) then
+  if ((← CR0.PG) == 0b0) then
     physical := { physical with is_split_access := false }
     physical := { physical with translation1 := { physical.translation1 with physical_address := linear.linear_address } }
 
     if (← Is_EPT_Enabled) then
       physical := { physical with translation1 := (← EPT.Translate physical.translation1 access_type false Paging_Level_Type.Paging_Level_Unknown) }
 
-    physical := { physical with translation1 := { physical.translation1 with page_pat_pcd_pwt := (0 : Bits 3) } }
-    physical := { physical with translation1 := { physical.translation1 with memory_type := (← Runtime.liftNoSourceException (Get_Memory_Type physical.translation1.physical_address 0)) } }
+    physical := { physical with translation1 := { physical.translation1 with page_pat_pcd_pwt := (0b000 : Bits 3) } }
+    physical := { physical with translation1 := { physical.translation1 with memory_type := (← Runtime.liftNoSourceException (Get_Memory_Type physical.translation1.physical_address 0b000)) } }
   else
-    -- Paging can be enabled only if protection is enabled (CR0.PE := 1)
-    Runtime.assert ((← CR0.PE) == 1)
+    Runtime.assert ((← CR0.PE) == 0b1)
 
     if (← Is_Linear_Access_Split_Across4KB_Pages linear.linear_address linear.num_bytes) then
       let Page_Size_4KB : Int := 4096

@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: d13b5b57b2144e3d00de7756a14c84a0736a462f9562a51f31df9ca19153013b
+-- Generated from data/instruction/FSTCW-FNSTCW.xml, with a local correction; do not edit.
 -- Stores the current value of the FPU control word at the specified destination in memory.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=FSTCW%2FFNSTCW)
 import X86.Runtime
@@ -38,10 +37,10 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.FNSTCW  : Runtime.SpecM Exception (State σ) (Bits 16) := do
-  -- Note: does not check for pending FP exceptions
 
   FP87_Status.setC0 (← UNSPECIFIED (size := 1))
   FP87_Status.setC1 (← UNSPECIFIED (size := 1))
@@ -51,7 +50,6 @@ def Instructions.Operations.FNSTCW  : Runtime.SpecM Exception (State σ) (Bits 1
   let result : FP87_Control_Type := (← get).FP87_Control
   return result
 
--- FNSTCW_MEMmem16: D9 /7
 def Instructions.FNSTCW_MEMmem16
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

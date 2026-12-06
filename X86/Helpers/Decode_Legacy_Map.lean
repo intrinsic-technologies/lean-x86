@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Decode_Legacy_Map; do not edit.
--- Source SHA256: 69b01f47b810dec937f76f31b524fc7dc491f69f04977b94f9da7803e5059cfb
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Decode_Legacy_Map)
 import X86.Runtime
 import X86.Helpers.Instruction_Map
@@ -24,17 +23,18 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Decode_Legacy_Map
     (ip : Bits 64) (byte : Bits 8) :
     Runtime.SpecM Exception (State σ) (Instruction_Map × Bits 64) := do
-  if (byte == 15) then
+  if (byte == 0b00001111) then
     let next_byte : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) ip 1) 8
-    if (next_byte == 56) then
+    if (next_byte == 0b00111000) then
       return (Instruction_Map.Map_Legacy_2, (← Std.Bits.Add_int (n := 64) ip 2))
     else
-      if (next_byte == 58) then
+      if (next_byte == 0b00111010) then
         return (Instruction_Map.Map_Legacy_3, (← Std.Bits.Add_int (n := 64) ip 2))
       else
         return (Instruction_Map.Map_Legacy_1, (← Std.Bits.Add_int (n := 64) ip 1))

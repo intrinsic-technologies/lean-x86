@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Pop_Stack; do not edit.
--- Source SHA256: 15c13b1d29d787216dd685907b55cc28a740aa1856a5f004747abb89e3c55d04
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Pop_Stack)
 import X86.Runtime
 import X86.Helpers.In_64Bit_Mode
@@ -32,6 +31,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Pop_Stack
     (stack_segment : Segment) (old_rsp : Bits 64) (size pop_size : Int) :
@@ -45,21 +45,20 @@ def Pop_Stack
   let stack_address_size : Int ← Stack_Address_Size stack_segment
   let size_in_bytes : Int ← Std.Integer.Positive_Divide pop_size 8
 
-  -- no segmentation in 64-bit mode
   let effective_segment : Segment ← do
     if (← In_64Bit_Mode) then
       Null_Segment stack_segment
     else
       pure stack_segment
-  let effective_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := stack_address_size) (← old_rsp[0 +: stack_address_size]) 64
+  let effective_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := stack_address_size) (← require old_rsp[0 +: stack_address_size]) 64
   let result : Bits size ← Logical_Mem_Read effective_segment effective_address size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
 
   let next_sp : Bits 64 ← Std.Bits.Add_int (n := 64) old_rsp size_in_bytes
   let new_rsp : Bits 64 ← do
     if stack_address_size == 16 then
-      concatBits (leftSize := 48) (rightSize := 16) (← old_rsp[63:16]) (← next_sp[15:0])
+      pure (concatBits (leftSize := 48) (rightSize := 16) old_rsp[63:16] next_sp[15:0])
     else
-      Std.Bits.Zero_Extend (source_size := stack_address_size) (← next_sp[0 +: stack_address_size]) 64
+      Std.Bits.Zero_Extend (source_size := stack_address_size) (← require next_sp[0 +: stack_address_size]) 64
   return (result, new_rsp)
 
 end X86.Helpers

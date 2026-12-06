@@ -1,5 +1,4 @@
--- Generated from data/instruction/RSQRTSS.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 80455710753b5c0a8e542d137b7318dd6c5fcc2ed5ea118fbf7c75e9a04999b2
+-- Generated from data/instruction/RSQRTSS.xml; do not edit.
 -- Description: data/sdm/RSQRTSS.docbook
 -- Computes an approximate reciprocal of the square root of the low single precision floating-point
 -- value in the source operand (second operand) stores the single precision floating-point result
@@ -45,6 +44,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.RSQRTSf
@@ -57,15 +57,10 @@ def Instructions.Operations.RSQRTSf
   let _flush_subnormals : Bool := true
   let mut result : Bits register_size ← Std.Bits.Zero register_size
   let r : Bits element_size ← FP.Reciprocal_Sqrt (N := element_size) src2
-  Runtime.assert (decide (element_size ≤ register_size))
-  result := (← setSliceChecked result 0 element_size r)
-  Runtime.assert (decide (register_size - 1 < register_size))
-  Runtime.assert (decide (element_size ≤ register_size - 1 + 1))
-  result := (← setSliceChecked result element_size (((register_size - (1 : Int)) - element_size) + (1 : Int)) (BitVec.cast (by omega) (← src1[register_size - 1:element_size]) : Bits (((register_size - (1 : Int)) - element_size) + (1 : Int))))
+  result := (assignSlice result 0 element_size r)
+  result := (assignSlice result element_size (((register_size - (1 : Int)) - element_size) + (1 : Int)) (BitVec.cast (by omega) src1[register_size - 1:element_size] : Bits (((register_size - (1 : Int)) - element_size) + (1 : Int))))
   return result
 
--- RSQRTSS_XMMss_MEMss: F3 0F 52 /r
--- CPUID group: SSE
 def Instructions.RSQRTSS_XMMss_MEMss
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -76,19 +71,19 @@ def Instructions.RSQRTSS_XMMss_MEMss
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src1 : Bits register_size ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
+  let src1 : Bits register_size ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   let src2 : Bits element_size ← Logical_Mem_Read segment effective_address element_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
@@ -96,39 +91,35 @@ def Instructions.RSQRTSS_XMMss_MEMss
 
   let result : Bits register_size ← Instructions.Operations.RSQRTSf element_size register_size src1 src2
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- RSQRTSS_XMMss_XMMss: F3 0F 52 /r
--- CPUID group: SSE
 def Instructions.RSQRTSS_XMMss_XMMss
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let register_size : Int := 128
   let element_size : Int := 32
 
-  let src1 : Bits register_size ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
+  let src1 : Bits register_size ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
   let src2 : Bits 32 ← Read_XMM (← Calculate_RM mod rm context) 32
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits register_size ← Instructions.Operations.RSQRTSf element_size register_size src1 src2
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VRSQRTSS_XMMdq_XMMdq_MEMd: VEX.LIG.F3.0F.WIG 52 /r
--- CPUID group: AVX
 def Instructions.VRSQRTSS_XMMdq_XMMdq_MEMd
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -139,7 +130,7 @@ def Instructions.VRSQRTSS_XMMdq_XMMdq_MEMd
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src1 : Bits register_size ← Read_XMM (← concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size
+  let src1 : Bits register_size ← Read_XMM (concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -148,13 +139,13 @@ def Instructions.VRSQRTSS_XMMdq_XMMdq_MEMd
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   let src2 : Bits element_size ← Logical_Mem_Read segment effective_address element_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
@@ -162,17 +153,15 @@ def Instructions.VRSQRTSS_XMMdq_XMMdq_MEMd
 
   let result : Bits register_size ← Instructions.Operations.RSQRTSf element_size register_size src1 src2
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VRSQRTSS_XMMdq_XMMdq_XMMd: VEX.LIG.F3.0F.WIG 52 /r
--- CPUID group: AVX
 def Instructions.VRSQRTSS_XMMdq_XMMdq_XMMd
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let register_size : Int := 128
   let element_size : Int := 32
 
-  let src1 : Bits register_size ← Read_XMM (← concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size
+  let src1 : Bits register_size ← Read_XMM (concatBits (leftSize := 1) (rightSize := 4) context.evex_v4 context.vvvv) register_size
   let src2 : Bits 32 ← Read_XMM (← Calculate_RM mod rm context) 32
 
   if context.lock_prefix_present then
@@ -181,19 +170,19 @@ def Instructions.VRSQRTSS_XMMdq_XMMdq_XMMd
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits register_size ← Instructions.Operations.RSQRTSf element_size register_size src1 src2
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
 end X86

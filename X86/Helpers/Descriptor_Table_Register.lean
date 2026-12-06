@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Descriptor_Table_Register; do not edit.
--- Source SHA256: 2dc418888868cccedd333493799793675338dbf270b99ef61d276edcdd91c5f0
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Descriptor_Table_Register)
 import X86.Runtime
 

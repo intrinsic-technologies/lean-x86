@@ -1,5 +1,4 @@
--- Generated from data/instruction/FSAVE-FNSAVE.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: a5d7348cb89c45de23ba7af6ab6e5b0070d8b52413770845cfa7503cc3f42d0c
+-- Generated from data/instruction/FSAVE-FNSAVE.xml; do not edit.
 -- Description: data/sdm/FSAVE-FNSAVE.docbook
 -- Stores the current FPU state (operating environment and register stack) at the specified
 -- destination in memory, and then re-initializes the FPU.
@@ -46,6 +45,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Config.Value.Feature_Ingore_FCS_FDS_Deprecation]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.FNSAVE
@@ -54,21 +54,18 @@ def Instructions.Operations.FNSAVE
   Runtime.assert (operand_size == 16 || operand_size == 32 || operand_size == 64)
   Runtime.assert (address_size == 16 || address_size == 32 || address_size == 64)
 
-  -- check writability of the first byte
   Check_Logical_Address_Is_Writable segment effective_address 8 Memory_Alignment_Type.Normal_Alignment
-  -- check writability of the last byte
   let fp_image_size : Int := if operand_size == 16 then 94 else 108
   Check_Logical_Address_Is_Writable segment (← Std.Bits.Subtract_int (n := 64) (← Std.Bits.Add_int (n := 64) effective_address fp_image_size) 1) 8 Memory_Alignment_Type.Normal_Alignment
 
   FP87.Store_Environment segment effective_address operand_size address_size
 
-  -- FP registers
   let fp_offset : Int := if operand_size == 16 then 14 else 28
   for i in intRange (0 : Int) (7 : Int) do
     let offset : Bits 64 ← Calculate_Offset effective_address (fp_offset + i * 10) address_size
     Logical_Mem_Write (size := 80) segment offset (← ST i) Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
-  modify ({ · with FP87_Control := (895 : Bits 16) })
+  modify ({ · with FP87_Control := (0x037F : Bits 16) })
   FP87_Status.assign (← Std.Bits.Zero 16)
   FP87_Tag_Word.assign (← Std.Bits.All_Ones 16)
   FP87_FIP.assign (← Std.Bits.Zero 64)
@@ -77,7 +74,6 @@ def Instructions.Operations.FNSAVE
   FP87_FDP.assign (← Std.Bits.Zero 64)
   FP87_FDS.assign (← Std.Bits.Zero 16)
 
--- FNSAVE_MEMmem108_0: DD /6
 def Instructions.FNSAVE_MEMmem108_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -99,7 +95,6 @@ def Instructions.FNSAVE_MEMmem108_0
 
   Instructions.Operations.FNSAVE operand_size address_size segment effective_address
 
--- FNSAVE_MEMmem108_1: DD /6
 def Instructions.FNSAVE_MEMmem108_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -124,7 +119,6 @@ def Instructions.FNSAVE_MEMmem108_1
 
   Instructions.Operations.FNSAVE operand_size address_size segment effective_address
 
--- FNSAVE_MEMmem108_2: DD /6
 def Instructions.FNSAVE_MEMmem108_2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -139,7 +133,7 @@ def Instructions.FNSAVE_MEMmem108_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   if (not (← FP87.Is_Enabled)) then
@@ -149,7 +143,6 @@ def Instructions.FNSAVE_MEMmem108_2
 
   Instructions.Operations.FNSAVE operand_size address_size segment effective_address
 
--- FNSAVE_MEMmem108_3: DD /6
 def Instructions.FNSAVE_MEMmem108_3
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -164,7 +157,7 @@ def Instructions.FNSAVE_MEMmem108_3
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -177,7 +170,6 @@ def Instructions.FNSAVE_MEMmem108_3
 
   Instructions.Operations.FNSAVE operand_size address_size segment effective_address
 
--- FNSAVE_MEMmem94_0: DD /6
 def Instructions.FNSAVE_MEMmem94_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -202,7 +194,6 @@ def Instructions.FNSAVE_MEMmem94_0
 
   Instructions.Operations.FNSAVE operand_size address_size segment effective_address
 
--- FNSAVE_MEMmem94_1: DD /6
 def Instructions.FNSAVE_MEMmem94_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -224,7 +215,6 @@ def Instructions.FNSAVE_MEMmem94_1
 
   Instructions.Operations.FNSAVE operand_size address_size segment effective_address
 
--- FNSAVE_MEMmem94_2: DD /6
 def Instructions.FNSAVE_MEMmem94_2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -239,7 +229,7 @@ def Instructions.FNSAVE_MEMmem94_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if (not (← FP87.Is_Enabled)) then

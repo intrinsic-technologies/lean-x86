@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Read_Segment; do not edit.
--- Source SHA256: aee2e131010e49aa48cae45e621346b6b0da4c41356e9072e7964145e82134af
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Read_Segment)
 import X86.Runtime
 import X86.Helpers.Std.Unreachable

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Should_Push_Error_Code; do not edit.
--- Source SHA256: 9cd46473d59b249a212b15d36479cd0f59bde3dd1b3a639ea902e4f12c609035
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Should_Push_Error_Code)
 import X86.Runtime
 import X86.Helpers.Current_Mode

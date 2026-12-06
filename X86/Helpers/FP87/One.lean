@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::One; do not edit.
--- Source SHA256: df9c987d28795481afdcb313dd14665d9e9c1cfbda0dd38479d5031981e4fe4f
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3AOne)
 import X86.Runtime
 import X86.Helpers.F80_Type
@@ -15,7 +14,7 @@ open X86.Helpers
 namespace X86.Helpers
 
 def FP87.One (sign : Runtime.Bit) : Except (Runtime.Error Empty) (F80_Type) := do
-  let one : F80_Type ← concatBits (leftSize := 1) (rightSize := 79) sign (← concatBits (leftSize := 15) (rightSize := 64) (← (16383 : Bits 16)[0 +: 15]) (9223372036854775808 : Bits 64))
+  let one : F80_Type := concatBits (leftSize := 1) (rightSize := 79) sign (concatBits (leftSize := 15) (rightSize := 64) (0x3FFF : Bits 16)[0 +: 15] (0x8000000000000000 : Bits 64))
   return one
 
 end X86.Helpers

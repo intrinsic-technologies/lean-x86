@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: 2a37e62120dd64e0300c1737e5e8c5e31e742dc4f91a2edf0cc82f26b5abee39
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Address_Translation
 import X86.Helpers.Check_Data_Read_Breakpoint
@@ -25,28 +24,22 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Select_Compare_Memory_Order.Binding (σ : Type) where
   call (operand_size : Int) (source_segment : Segment) (source : Bits 64) (destination_segment : Segment) (destination : Bits 64) :
     ReaderT (State σ) (Except (Runtime.Error Empty)) (Bool)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Select_Compare_Memory_Order.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Select_Compare_Memory_Probe.Binding (σ : Type) where
   call (operand_size : Int) (first_fault : Exception_Info) (second_segment : Segment) (second : Bits 64) :
     ReaderT (State σ) (Except (Runtime.Error Empty)) (Bool)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Select_Compare_Memory_Probe.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Select_Compare_Memory_Fault.Binding (σ : Type) where
   call (first_fault second_fault : Exception_Info) :
     ReaderT (State σ) (Except (Runtime.Error Empty)) (Bool)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Select_Compare_Memory_Fault.Binding
 
 variable {σ : Type}
@@ -61,10 +54,8 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
--- SDM093 Vol. 3A 11.2.3.1 permits constituent access order choices in WB memory.
--- Vol. 3B 25.25.2 permits priority choices between real execution faults.
--- Reverse-order environments must establish the concrete WB read domain.
 def Select_Compare_Memory_Order
     (operand_size : Int) (source_segment : Segment) (source : Bits 64) (destination_segment : Segment) (destination : Bits 64) :
     Runtime.SpecM Exception (State σ) (Bool) := do
@@ -98,7 +89,6 @@ def Emulate_Compare_Memory_Check
   Check_Data_Read_Breakpoint linear.linear_address (← Std.Integer.Positive_Divide operand_size 8)
   let _ ← Translate_Linear_To_Physical.interpreted linear Memory_Access_Type.Memory_Read
 
--- Only checks of the other required operand run after a fault; no data is fetched.
 def Emulate_Compare_Memory_Competing_Fault
     (operand_size : Int) (first_fault : Exception_Info) (second_segment : Segment) (second : Bits 64) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -136,7 +126,6 @@ def Emulate_Compare_Memory_Read
       | _ => throw exception
   return result
 
--- True selects the destination first; returned operands retain comparison roles.
 def Emulate_Compare_Memory_Transfer
     (operand_size : Int) (source_segment : Segment) (source : Bits 64) (destination_segment : Segment) (destination : Bits 64) (reverse : Bool) :
     Runtime.SpecM Exception (State σ) (Bits operand_size × Bits operand_size) := do

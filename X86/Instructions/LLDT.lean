@@ -1,5 +1,4 @@
--- Generated from data/instruction/LLDT.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: a98db65a5704c52c4ae9f6c3698ed46a0e0d64f038ca2e777537bf0181758c0d
+-- Generated from data/instruction/LLDT.xml; do not edit.
 -- Description: data/sdm/LLDT.docbook
 -- Loads the source operand into the segment selector field of the local descriptor table register
 -- (LDTR).
@@ -62,6 +61,7 @@ variable
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Max_Linear_Address]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.LLDT
@@ -81,7 +81,7 @@ def Instructions.Operations.LLDT
     if ((← Get_Segment_Type new_ldtr) != Segment_Type.System_LDT) then
       liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector ldtr_selector))
 
-    if ((← Segment_Descriptor.P.partial new_ldtr.descriptor) == 0) then
+    if ((← Segment_Descriptor.P.partial new_ldtr.descriptor) == 0b0) then
       liftM (Report_Segment_Not_Present (← Get_Error_Code_From_Selector ldtr_selector))
 
     if (← In_64Bit_Mode) then
@@ -92,11 +92,10 @@ def Instructions.Operations.LLDT
 
     modify ({ · with LDTR := new_ldtr })
 
--- LLDT_GPR16: 0F 00 /2
 def Instructions.LLDT_GPR16
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
-  let segment_selector : Bits 16 ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
+  let segment_selector : Bits 16 ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -108,7 +107,7 @@ def Instructions.LLDT_GPR16
     liftM (Report_Invalid_Opcode)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_LDTR_TR
 
   if ((← get).CPL != 0) then
@@ -118,7 +117,6 @@ def Instructions.LLDT_GPR16
 
   Instructions.Operations.LLDT segment_selector
 
--- LLDT_MEMw: 0F 00 /2
 def Instructions.LLDT_MEMw
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -138,7 +136,7 @@ def Instructions.LLDT_MEMw
     liftM (Report_Invalid_Opcode)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_LDTR_TR
 
   if ((← get).CPL != 0) then

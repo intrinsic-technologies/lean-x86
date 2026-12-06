@@ -1,5 +1,4 @@
--- Generated from data/instruction/PREFETCHW.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 5d55f00fd6b4c80a5664a9cfe5ebac01e16eaa79643ee6084b1a18510db6651f
+-- Generated from data/instruction/PREFETCHW.xml; do not edit.
 -- Description: data/sdm/PREFETCHW.docbook
 -- Fetches the cache line of data from memory that contains the byte specified with the source
 -- operand to a location in the 1st or 2nd level cache and invalidates other cached instances of
@@ -33,6 +32,7 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.PREFETCHW
@@ -45,7 +45,6 @@ def Instructions.Operations.PREFETCHW
   let linear_address : Bits 64 ← Compute_Linear_Address segment effective_address (← get).CS
   Cache.Prefetch_By_Address linear_address level is_code is_vector is_exclusive
 
--- PREFETCHW_0F0Dr1: 0F 0D /1
 def Instructions.PREFETCHW_0F0Dr1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -65,7 +64,6 @@ def Instructions.PREFETCHW_0F0Dr1
 
   Instructions.Operations.PREFETCHW segment effective_address level is_vector
 
--- PREFETCHW_0F0Dr3: 0F 0D /3
 def Instructions.PREFETCHW_0F0Dr3
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

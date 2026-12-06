@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Decode_Legacy_Prefix; do not edit.
--- Source SHA256: b61836078871bf2193ca207c8373148d883865a4c0e24733049609c0ce5c6e90
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Decode_Legacy_Prefix)
 import X86.Runtime
 import X86.Helpers.Decode_Segment_Prefix
@@ -26,25 +25,20 @@ def Decode_Legacy_Prefix
   if is_segment_prefix then
     return (true, segment_context)
 
-  if (byte == 102) then
-    -- 2.1.1: 16<->32 switch
-    -- 2.1.2: or mandatory prefix when followed by escape opcode byte and actual opcode byte
+  if (byte == 0b01100110) then
     context := { context with osz_prefix_present := true }
   else
-    if (byte == 103) then
+    if (byte == 0b01100111) then
       context := { context with asz_prefix_present := true }
     else
-      if (byte == 240) then
+      if (byte == 0b11110000) then
         context := { context with lock_prefix_present := true }
       else
-        if (byte == 242) then
-          -- 2.1.1: also BND prefix if enabled and precedes near CALL, near RET, near JMP, short Jcc or near Jcc
-          -- 2.1.2: or mandatory prefix when followed by escape opcode byte and actual opcode byte
-          context := { context with rep_prefix := Unsigned (242 : Bits 8) }
+        if (byte == 0b11110010) then
+          context := { context with rep_prefix := Unsigned (0b11110010 : Bits 8) }
         else
-          if (byte == 243) then
-            -- 2.1.2: or mandatory prefix when followed by escape opcode byte and actual opcode byte
-            context := { context with rep_prefix := Unsigned (243 : Bits 8) }
+          if (byte == 0b11110011) then
+            context := { context with rep_prefix := Unsigned (0b11110011 : Bits 8) }
           else
             return (false, context)
 

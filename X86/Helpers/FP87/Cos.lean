@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Cos; do not edit.
--- Source SHA256: d37c5042698effd3d4f7677d6c2ac0fd261be1faeeecc2c5a124f47d054b2d21
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3ACos)
 import X86.Runtime
 import X86.Helpers.Emulate_F2XM1
@@ -38,25 +37,25 @@ def FP87.Cos
 
   match (← FP87.Classify x) with
   | FP87_Class_Type.FP87_Class_Unsupported => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.QNaN_Indefinite)
   | FP87_Class_Type.FP87_Class_QNaN => do
     result := Runtime.InitializedBits.ofValue x
   | FP87_Class_Type.FP87_Class_SNaN => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.Quietize_NaN x)
   | FP87_Class_Type.FP87_Class_Infinity => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.QNaN_Indefinite)
   | FP87_Class_Type.FP87_Class_Zero => do
-    result := Runtime.InitializedBits.ofValue (← FP87.One 0)
+    result := Runtime.InitializedBits.ofValue (← FP87.One 0b0)
   | FP87_Class_Type.FP87_Class_Denormal => do
-    exceptions := FP_Exception_Flags_Type.setDE exceptions (1 : Runtime.Bit)
-    if ((← Runtime.liftTotal (FP87_Control.DM)) == 0) then
+    exceptions := FP_Exception_Flags_Type.setDE exceptions (0b1 : Runtime.Bit)
+    if ((← Runtime.liftTotal (FP87_Control.DM)) == 0b0) then
       result := Runtime.InitializedBits.ofValue x
     else
-      exceptions := FP_Exception_Flags_Type.setPE exceptions (1 : Runtime.Bit)
-      result := Runtime.InitializedBits.ofValue (← FP87.One 0)
+      exceptions := FP_Exception_Flags_Type.setPE exceptions (0b1 : Runtime.Bit)
+      result := Runtime.InitializedBits.ofValue (← FP87.One 0b0)
   | _ => do
     let (result_1, rounded_up_1, out_of_range_1, exceptions_1) ← Emulate_FCOS x
     result := Runtime.InitializedBits.ofValue result_1

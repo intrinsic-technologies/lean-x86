@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Invalidate_Inaccessible_Data_Segment; do not edit.
--- Source SHA256: 455392cb9f2f27afcb805e9f092939aec7c4bf080c6a5262641f19b24e65939e
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Invalidate_Inaccessible_Data_Segment)
 import X86.Runtime
 import X86.Helpers.Is_Data_Segment

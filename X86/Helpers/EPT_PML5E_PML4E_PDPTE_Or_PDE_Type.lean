@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: EPT_PML5E_PML4E_PDPTE_Or_PDE_Type; do not edit.
--- Source SHA256: 1709ed380dd76a60e3615361925214ca1ff8bfb672e97caa8ede7cc492542e23
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=EPT_PML5E_PML4E_PDPTE_Or_PDE_Type)
 import X86.Runtime
 

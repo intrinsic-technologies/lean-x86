@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Linear_Mem_Write; do not edit.
--- Source SHA256: d0a2dd867abb551173eb949606f5a277766bbc9c08b9284b495c971450f745bd
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Linear_Mem_Write)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -31,6 +30,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Physical_Mem_Write.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Linear_Mem_Write
     (linear_address : Bits 64) (size : Int) (value : Bits size) (is_implicit_supervisor_mode_access : Bool := true) :
@@ -43,9 +43,6 @@ def Linear_Mem_Write
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   let mut linear : Address_Translation ← Create_Linear_Address linear_address size
-  -- direct linear accesses to system structures (descriptor tables, UPID, ...) are
-  -- implicit supervisor accesses; instructions that take a linear address as a data
-  -- operand (RDMSRLIST, PBNDKB, ...) pass False to make an explicit access
   linear := { linear with is_implicit_supervisor_mode_access := is_implicit_supervisor_mode_access }
 
   Check_LASS_Violation linear

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: VMX::Check_CR4_Fixed_Bits; do not edit.
--- Source SHA256: 9e4c122955a6937bc6c315bfab318d455dc3fd58e8e81c4ee7790a450d6fe972
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=VMX%3A%3ACheck_CR4_Fixed_Bits)
 import X86.Runtime
 import X86.Helpers.Report_General_Protection_Exception

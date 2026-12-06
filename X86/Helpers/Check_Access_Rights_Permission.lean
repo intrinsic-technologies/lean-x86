@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction; do not edit.
--- Source SHA256: 83aafc366cd2754f337f7234aa68aa729b9b40b548ee20b8ff0761aa1763db73
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
 import X86.Helpers.Address_Translation
 import X86.Helpers.Calculate_Page_Fault_Error_Code

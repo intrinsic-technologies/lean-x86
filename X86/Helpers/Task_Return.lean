@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Task_Return; do not edit.
--- Source SHA256: a3f2867183730722f74c2f264e1f4bec5c3f7e5022db972d4a47041d8b3ff976
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Task_Return)
 import X86.Runtime
 import X86.Helpers.Get_Error_Code_From_Selector
@@ -41,6 +40,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Task_Return (return_ip : Bits 64) : Runtime.SpecM Exception (State σ) Unit := do
   let previous_task_selector : Segment_Selector ← Logical_Mem_Read (← get).TR TSS_LINK_OFFSET 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false

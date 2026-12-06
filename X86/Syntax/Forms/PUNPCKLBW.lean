@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/PUNPCKLBW-PUNPCKLWD-PUNPCKLDQ-PUNPCKLQDQ.xml; do not edit.
+-- Generated from data/instruction/PUNPCKLBW-PUNPCKLWD-PUNPCKLDQ-PUNPCKLQDQ.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,33 +6,19 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.PUNPCKLBW where
-  -- PUNPCKLBW_MMXq_MEMd: REG0=MMX_R():rw:q:u8 MEM0:r:d:u8
   | PUNPCKLBW_MMXq_MEMd (reg0 : Registers.MMX) (mem0 : MemoryOperand)
-  -- PUNPCKLBW_MMXq_MMXd: REG0=MMX_R():rw:q:u8 REG1=MMX_B():r:d:u8
   | PUNPCKLBW_MMXq_MMXd (reg0 : Registers.MMX) (reg1 : Registers.MMX)
-  -- PUNPCKLBW_XMMdq_MEMdq: REG0=XMM_R():rw:dq MEM0:r:dq
   | PUNPCKLBW_XMMdq_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- PUNPCKLBW_XMMdq_XMMq: REG0=XMM_R():rw:dq REG1=XMM_B():r:q
   | PUNPCKLBW_XMMdq_XMMq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
-  -- PUNPCKLDQ_MMXq_MEMd: REG0=MMX_R():rw:q:u32 MEM0:r:d:u32
   | PUNPCKLDQ_MMXq_MEMd (reg0 : Registers.MMX) (mem0 : MemoryOperand)
-  -- PUNPCKLDQ_MMXq_MMXd: REG0=MMX_R():rw:q:u32 REG1=MMX_B():r:d:u32
   | PUNPCKLDQ_MMXq_MMXd (reg0 : Registers.MMX) (reg1 : Registers.MMX)
-  -- PUNPCKLDQ_XMMdq_MEMdq: REG0=XMM_R():rw:dq MEM0:r:dq
   | PUNPCKLDQ_XMMdq_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- PUNPCKLDQ_XMMdq_XMMq: REG0=XMM_R():rw:dq REG1=XMM_B():r:q
   | PUNPCKLDQ_XMMdq_XMMq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
-  -- PUNPCKLQDQ_XMMdq_MEMdq: REG0=XMM_R():rw:dq MEM0:r:dq
   | PUNPCKLQDQ_XMMdq_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- PUNPCKLQDQ_XMMdq_XMMq: REG0=XMM_R():rw:dq REG1=XMM_B():r:q
   | PUNPCKLQDQ_XMMdq_XMMq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
-  -- PUNPCKLWD_MMXq_MEMd: REG0=MMX_R():rw:q:u16 MEM0:r:d:u16
   | PUNPCKLWD_MMXq_MEMd (reg0 : Registers.MMX) (mem0 : MemoryOperand)
-  -- PUNPCKLWD_MMXq_MMXd: REG0=MMX_R():rw:q:u16 REG1=MMX_B():r:d:u16
   | PUNPCKLWD_MMXq_MMXd (reg0 : Registers.MMX) (reg1 : Registers.MMX)
-  -- PUNPCKLWD_XMMdq_MEMdq: REG0=XMM_R():rw:dq MEM0:r:dq
   | PUNPCKLWD_XMMdq_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- PUNPCKLWD_XMMdq_XMMq: REG0=XMM_R():rw:dq REG1=XMM_B():r:q
   | PUNPCKLWD_XMMdq_XMMq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
   deriving Repr, BEq, Inhabited
 

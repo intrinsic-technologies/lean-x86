@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Descriptor_High; do not edit.
--- Source SHA256: 36ba45178c78307f09ef73dda55ff8610ae48ff1273f045be109bc6558a4afe2
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Descriptor_High)
 import X86.Runtime
 
@@ -22,7 +21,7 @@ def Descriptor_High.Base_High.partial {exception : Type} {m : Type → Type} [Mo
   return (← bits.readSlice 0 32)
 
 def Descriptor_High.setBase_High.partial {exception : Type} {m : Type → Type} [Monad m] [MonadExcept (Runtime.Error exception) m] (bits : Runtime.InitializedBits 64) (value : Bits 32) : m (Runtime.InitializedBits 64) := do
-  bits.writeSlice 0 32 (BitVec.extractLsb' 0 32 value)
+  return bits.writeSlice 0 32 (BitVec.extractLsb' 0 32 value)
 
 def Descriptor_High.Offset_High (bits : Descriptor_High) : Bits 32 :=
   BitVec.extractLsb' 0 32 bits
@@ -34,7 +33,7 @@ def Descriptor_High.Offset_High.partial {exception : Type} {m : Type → Type} [
   return (← bits.readSlice 0 32)
 
 def Descriptor_High.setOffset_High.partial {exception : Type} {m : Type → Type} [Monad m] [MonadExcept (Runtime.Error exception) m] (bits : Runtime.InitializedBits 64) (value : Bits 32) : m (Runtime.InitializedBits 64) := do
-  bits.writeSlice 0 32 (BitVec.extractLsb' 0 32 value)
+  return bits.writeSlice 0 32 (BitVec.extractLsb' 0 32 value)
 
 def Descriptor_High.Reserved1 (bits : Descriptor_High) : Bits 8 :=
   BitVec.extractLsb' 32 8 bits

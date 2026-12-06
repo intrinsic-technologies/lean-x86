@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Task_State_Segment; do not edit.
--- Source SHA256: cc3b5daa6d6955c22be45223b04cc4aec03aa364bdb2b680c0d410b021dce5b1
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Task_State_Segment)
 import X86.Runtime
 

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Instruction_Loop_Type; do not edit.
--- Source SHA256: 3c210b92d4ce37e40541e2593f04573378a5ecf36cad00be8e18b085cfbbd23c
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Instruction_Loop_Type)
 import X86.Runtime
 

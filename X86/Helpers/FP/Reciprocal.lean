@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::Reciprocal; do not edit.
--- Source SHA256: 9f44e9ac605097d2c737a62e28b5d2750bc2e3173848b0a2d3370d6462e635a6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3AReciprocal)
 import X86.Runtime
 import X86.Helpers.Emulate_RCPSS
@@ -52,14 +51,12 @@ def FP.Reciprocal {N : Int} (x : Bits N) : Runtime.SpecM Exception (State σ) (B
     ur := some (← ContextZero (E := E) (N := N) ctx ux.sign)
 
   | UFloatClass_Type.UFLOAT_CLASS_NEGATIVE_ZERO | UFloatClass_Type.UFLOAT_CLASS_POSITIVE_ZERO | UFloatClass_Type.UFLOAT_CLASS_NEGATIVE_SUBNORMAL | UFloatClass_Type.UFLOAT_CLASS_POSITIVE_SUBNORMAL => do
-    -- denormal inputs always treated as zero
     ur := some (← ContextInfinity (E := E) (N := N) ctx ux.sign)
 
   | UFloatClass_Type.UFLOAT_CLASS_NEGATIVE_NORMAL | UFloatClass_Type.UFLOAT_CLASS_POSITIVE_NORMAL => do
     if (N == 32) then
-      let r : Bits 32 ← Emulate_RCPSS (← x[0 +: 32])
-      Runtime.assert (decide (N ≤ 32))
-      return (← r[0 +: N])
+      let r : Bits 32 ← Emulate_RCPSS (← require x[0 +: 32])
+      return r[0 +: N]
     else
       Unimplemented_Feature "FP::Reciprocal 16-bit" false true
       return (← Std.Bits.Zero N)

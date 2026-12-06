@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Write_RSI; do not edit.
--- Source SHA256: 15f7b868f5fbcaa42f3034a24c7a9191dcc54ae9336fde6634c994688bee5134
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Write_RSI)
 import X86.Runtime
 import X86.Helpers.Merge_GPR

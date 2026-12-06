@@ -1,5 +1,4 @@
--- Generated from data/instruction/IDIV.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 283a4112ecc53dd7591d846e5c09fe813c95c8d8b5d64b8d31364879bc3b6ed9
+-- Generated from data/instruction/IDIV.xml; do not edit.
 -- Description: data/sdm/IDIV.docbook
 -- Divides the (signed) value in the AX, DX:AX, or EDX:EAX (dividend) by the source operand
 -- (divisor) and stores the result in the AX (AH:AL), DX:AX, or EDX:EAX registers.
@@ -45,6 +44,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.IDIV
@@ -57,11 +57,11 @@ def Instructions.Operations.IDIV
     | 8 => do
       pure (Signed (← AX))
     | 16 => do
-      pure (Signed (← concatBits (leftSize := 16) (rightSize := 16) (← DX) (← AX)))
+      pure (Signed (concatBits (leftSize := 16) (rightSize := 16) (← DX) (← AX)))
     | 32 => do
-      pure (Signed (← concatBits (leftSize := 32) (rightSize := 32) (← EDX) (← EAX)))
+      pure (Signed (concatBits (leftSize := 32) (rightSize := 32) (← EDX) (← EAX)))
     | 64 => do
-      pure (Signed (← concatBits (leftSize := 64) (rightSize := 64) (← RDX) (← RAX)))
+      pure (Signed (concatBits (leftSize := 64) (rightSize := 64) (← RDX) (← RAX)))
     | _ => throw .unmatchedCase
   let divisor : Int := Signed src
 
@@ -78,19 +78,19 @@ def Instructions.Operations.IDIV
 
   match operand_size with
   | 8 => do
-    let (AH_value, AL_value) := ((← remainder[7:0]), (← quotient[7:0]))
+    let (AH_value, AL_value) := (remainder[7:0], quotient[7:0])
     AH_write AH_value
     AL_write AL_value
   | 16 => do
-    let (DX_value, AX_value) := ((← remainder[15:0]), (← quotient[15:0]))
+    let (DX_value, AX_value) := (remainder[15:0], quotient[15:0])
     DX_write DX_value
     AX_write AX_value
   | 32 => do
-    let (EDX_value, EAX_value) := ((← remainder[31:0]), (← quotient[31:0]))
+    let (EDX_value, EAX_value) := (remainder[31:0], quotient[31:0])
     EDX_write EDX_value
     EAX_write EAX_value
   | 64 => do
-    let (RDX_value, RAX_value) := ((← remainder[63:0]), (← quotient[63:0]))
+    let (RDX_value, RAX_value) := (remainder[63:0], quotient[63:0])
     RDX_write RDX_value
     RAX_write RAX_value
   | _ => throw .unmatchedCase
@@ -102,13 +102,12 @@ def Instructions.Operations.IDIV
   RFLAGS.setPF (← UNSPECIFIED (size := 1))
   RFLAGS.setCF (← UNSPECIFIED (size := 1))
 
--- IDIV_GPRv: F7 /7
 def Instructions.IDIV_GPRv
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -117,7 +116,6 @@ def Instructions.IDIV_GPRv
 
   Instructions.Operations.IDIV operand_size src
 
--- IDIV_MEMv: F7 /7
 def Instructions.IDIV_MEMv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -136,13 +134,12 @@ def Instructions.IDIV_MEMv
 
   Instructions.Operations.IDIV operand_size src
 
--- IDIV_GPR8: F6 /7
 def Instructions.IDIV_GPR8
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -151,7 +148,6 @@ def Instructions.IDIV_GPR8
 
   Instructions.Operations.IDIV operand_size src
 
--- IDIV_MEMb: F6 /7
 def Instructions.IDIV_MEMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

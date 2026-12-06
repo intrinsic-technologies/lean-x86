@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_User_Mode_Access; do not edit.
--- Source SHA256: cbe3bc52fb970de9d81eae855defd1239d1ddd27a005cdf4e1d1eb47fba5e649
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_User_Mode_Access)
 import X86.Runtime
 import X86.Helpers.Address_Translation

@@ -1,5 +1,4 @@
--- Generated from data/instruction/LZCNT.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 96ce3c4355f428c4592a449d7548820d75572cd6c8aa12197dc960182ebaeac4
+-- Generated from data/instruction/LZCNT.xml; do not edit.
 -- Description: data/sdm/LZCNT.docbook
 -- LZCNT counts the number of leading most significant zero bits in a source operand (second
 -- operand) and returns the result in the destination (first operand).
@@ -41,6 +40,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.LZCNT
@@ -49,7 +49,7 @@ def Instructions.Operations.LZCNT
   Runtime.assert (operand_size == 16 || operand_size == 32 || operand_size == 64)
 
   let count : Int ← Std.Bits.Count_Leading_Zero_Bits (size := operand_size) src
-  let result : Bits operand_size ← count[0 +: operand_size]
+  let result : Bits operand_size := count[0 +: operand_size]
 
   RFLAGS.setOF (← UNSPECIFIED (size := 1))
   RFLAGS.setSF (← UNSPECIFIED (size := 1))
@@ -59,14 +59,12 @@ def Instructions.Operations.LZCNT
   RFLAGS.setCF (← Bit (← Std.Bits.Is_Zero (size := operand_size) src))
   return result
 
--- LZCNT_GPRv_GPRv: F3 0F BD /r
--- CPUID group: LZCNT
 def Instructions.LZCNT_GPRv_GPRv
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
 
   if (not (← CPUID_LZCNT)) then
     liftM (Report_Invalid_Opcode)
@@ -78,10 +76,8 @@ def Instructions.LZCNT_GPRv_GPRv
 
   let result : Bits operand_size ← Instructions.Operations.LZCNT operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- LZCNT_GPRv_MEMv: F3 0F BD /r
--- CPUID group: LZCNT
 def Instructions.LZCNT_GPRv_MEMv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -103,6 +99,6 @@ def Instructions.LZCNT_GPRv_MEMv
 
   let result : Bits operand_size ← Instructions.Operations.LZCNT operand_size src
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
 end X86

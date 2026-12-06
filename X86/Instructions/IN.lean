@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: f70d47fb1edc5e95488bdc39b9eef64d5cd8cfe24a96599ba272a067725d3a16
+-- Generated; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=IN)
 import X86.Runtime
 import X86.Helpers.Check_Port_Access
@@ -38,10 +37,10 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 -- Intel SDM Vol. 2, IN. The executable XML has no instruction body.
--- REX.W does not select a 64-bit port transfer. Flags are unchanged.
 def Instructions.Operations.IN
     (port : Bits 32) (width : Int) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -49,7 +48,7 @@ def Instructions.Operations.IN
 
   Check_Port_Access port width
   let value : Bits width ← IO_Read port width
-  Write_GPR (size := width) 0 value
+  Write_GPR (size := width) 0b00000 value
 
 def Instructions.IN_AL_DX
     (ip : Bits 64) (context : Instruction_Context) :

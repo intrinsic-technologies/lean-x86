@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction; do not edit.
--- Source SHA256: bac7bdb9cc67aef8ca4fde9bb374f2ac8eeb6ec82b7adb4330aec103ab2cf0c8
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
 import X86.Helpers.Address_Size
 import X86.Helpers.Decode_EVEX_Prefix
@@ -32,6 +31,7 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Decode_Prefixes
@@ -41,35 +41,34 @@ def Decode_Prefixes
   let mut map : Instruction_Map := Instruction_Map.Map_Invalid
   let mut opcode_ip : Bits 64 := ip
 
-  -- Legacy prefixes (and the REX prefix, which must be the last of them)
   let mut (context, byte, offset) ← Decode_Legacy_Prefixes ip
 
   context := { context with address_size := (← Runtime.liftTotal (Address_Size context)) }
 
   let (has_prefix, byte1, byte2, byte3) ← Runtime.liftTotal (Fetch_Extended_Prefix_Bytes byte (← Std.Bits.Add_int (n := 64) ip offset) context.is_mode64)
 
-  if (has_prefix and byte == 98) then
+  if (has_prefix and byte == 0b01100010) then
     let num_prefix_bytes : Int := 3
     let (context_4, map_5) ← Runtime.liftTotal (Decode_EVEX_Prefix context byte1 byte2 byte3)
     context := context_4
     map := map_5
     opcode_ip := (← Std.Bits.Add_int (n := 64) (← Std.Bits.Add_int (n := 64) (← Std.Bits.Add_int (n := 64) ip offset) num_prefix_bytes) 1)
   else
-    if (has_prefix and byte == 196) then
+    if (has_prefix and byte == 0b11000100) then
       let num_prefix_bytes : Int := 2
       let (context_3, map_4) ← Runtime.liftTotal (Decode_Three_Byte_VEX_Prefix context byte1 byte2)
       context := context_3
       map := map_4
       opcode_ip := (← Std.Bits.Add_int (n := 64) (← Std.Bits.Add_int (n := 64) (← Std.Bits.Add_int (n := 64) ip offset) num_prefix_bytes) 1)
     else
-      if (has_prefix and byte == 197) then
+      if (has_prefix and byte == 0b11000101) then
         let num_prefix_bytes : Int := 1
         let (context_2, map_3) ← Runtime.liftTotal (Decode_Two_Byte_VEX_Prefix context byte1)
         context := context_2
         map := map_3
         opcode_ip := (← Std.Bits.Add_int (n := 64) (← Std.Bits.Add_int (n := 64) (← Std.Bits.Add_int (n := 64) ip offset) num_prefix_bytes) 1)
       else
-        if (has_prefix and byte == 213) then
+        if (has_prefix and byte == 0b11010101) then
           let num_prefix_bytes : Int := 1
           let (context_1, map_2) ← Runtime.liftTotal (Decode_REX2_Prefix context byte1)
           context := context_1

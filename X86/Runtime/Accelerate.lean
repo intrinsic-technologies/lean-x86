@@ -16,6 +16,9 @@ class Accelerate {α : Type} (f : α) where
 -- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Accelerate
 
+/-- `f` itself, the implementation where no other is supplied. -/
+instance (priority := low) Accelerate.refl {α : Type} (f : α) : Accelerate f := ⟨f, rfl⟩
+
 /-- `f`, run with the supplied implementation. -/
 @[inline] def accelerated {α : Type} (f : α) [Accelerate f] : α := Accelerate.fast f
 

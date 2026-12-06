@@ -1,5 +1,4 @@
--- Generated from data/instruction/IRET-IRETD-IRETQ.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: c8e2b9284cc1eac4aacc0128a167efa663d59c9f1f9510242042f514758a4210
+-- Generated from data/instruction/IRET-IRETD-IRETQ.xml; do not edit.
 -- Description: data/sdm/IRET-IRETD-IRETQ.docbook
 -- Returns program control from an exception or interrupt handler to a program or procedure that
 -- was interrupted by an exception, an external interrupt, or a software-generated interrupt.
@@ -50,6 +49,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.IRET
     (operand_size : Int) :
@@ -65,10 +65,10 @@ def Instructions.Operations.IRET
   let mut new_flags : RFLAGS_Type := (← get).RFLAGS
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← get).«VMCS::Pin_Based_VM_Exec_Controls».NMI_Exiting == 0) then
+    if ((← get).«VMCS::Pin_Based_VM_Exec_Controls».NMI_Exiting == 0b0) then
       Event_Blocked.setNMI_BLOCKED false
     else
-      if ((← get).«VMCS::Pin_Based_VM_Exec_Controls».Virtual_NMIs == 1) then
+      if ((← get).«VMCS::Pin_Based_VM_Exec_Controls».Virtual_NMIs == 0b1) then
         Event_Blocked.setVIRT_NMI_BLOCKED false
   else
     Event_Blocked.setNMI_BLOCKED false
@@ -93,8 +93,8 @@ def Instructions.Operations.IRET
     Branch_Far new_cs new_rip
 
   | Execution_Mode.Virtual_8086_Mode => do
-    if ((← RFLAGS.IOPL) != 3) then
-      if ((← CR4.VME) == 0 or operand_size == 32) then
+    if ((← RFLAGS.IOPL) != 0b11) then
+      if ((← CR4.VME) == 0b0 or operand_size == 32) then
         liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
     let (new_rip_2, new_cs_selector_2, new_flags_2, new_rsp_2) ← Iret_Pop_RIP_CS_Flags operand_size
@@ -106,34 +106,32 @@ def Instructions.Operations.IRET
     let new_cs : Segment ← Load_Real_Or_VM86_Segment Execution_Mode.Virtual_8086_Mode (← Runtime.InitializedBits.read new_cs_selector) (← get).CS
     Check_New_RIP new_cs new_rip
 
-    if ((← RFLAGS.IOPL) != 3) then
-      if (RFLAGS_Type.TF new_flags == 1 or (← RFLAGS.VIP) == 1 and RFLAGS_Type.IF new_flags == 1) then
+    if ((← RFLAGS.IOPL) != 0b11) then
+      if (RFLAGS_Type.TF new_flags == 0b1 or (← RFLAGS.VIP) == 0b1 and RFLAGS_Type.IF new_flags == 0b1) then
         liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
-      -- transfer new IF to VIF
       RFLAGS.setVIF (RFLAGS_Type.IF new_flags)
 
-      -- IF and TF not modified by popped value
       new_flags := RFLAGS_Type.setIF new_flags (← RFLAGS.IF)
       new_flags := RFLAGS_Type.setTF new_flags (← RFLAGS.TF)
 
-    -- IOPL not modified by popped value
     new_flags := RFLAGS_Type.setIOPL new_flags (← RFLAGS.IOPL)
 
     if (operand_size == 32) then
-      -- VM, VIF and VIP not modified by popped value
       new_flags := RFLAGS_Type.setVM new_flags (← RFLAGS.VM)
       new_flags := RFLAGS_Type.setVIF new_flags (← RFLAGS.VIF)
       new_flags := RFLAGS_Type.setVIP new_flags (← RFLAGS.VIP)
       modify ({ · with RFLAGS := new_flags })
     else
-      RFLAGS.setSlice 0 16 (← new_flags[0 +: 16])
+      let original := (← get).RFLAGS
+      let updated := assignSlice original 0 16 new_flags[0 +: 16]
+      modify ({ · with RFLAGS := updated })
 
     RSP_write new_rsp
     Branch_Far new_cs new_rip
 
   | Execution_Mode.Protected_Mode => do
-    if ((← RFLAGS.NT) == 1) then
+    if ((← RFLAGS.NT) == 0b1) then
       Task_Return (← get).Next_IP
     else
       let (new_rip_3, new_cs_selector_3, new_flags_3, new_rsp_3) ← Iret_Pop_RIP_CS_Flags operand_size
@@ -142,12 +140,12 @@ def Instructions.Operations.IRET
       new_flags := new_flags_3
       new_rsp := new_rsp_3
 
-      if (RFLAGS_Type.VM new_flags == 1 and (← get).CPL == 0) then
+      if (RFLAGS_Type.VM new_flags == 0b1 and (← get).CPL == 0) then
         Iret_To_Virtual_8086_Mode operand_size (← Runtime.InitializedBits.read new_cs_selector) new_flags new_rip new_rsp
       else
         Iret_Protected_Or_IA32e_Mode operand_size (← Runtime.InitializedBits.read new_cs_selector) new_rip new_flags new_rsp
   | Execution_Mode.IA32e_Mode => do
-    if ((← RFLAGS.NT) == 1) then
+    if ((← RFLAGS.NT) == 0b1) then
       liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
     let (new_rip_4, new_cs_selector_4, new_flags_4, new_rsp_4) ← Iret_Pop_RIP_CS_Flags operand_size
@@ -156,13 +154,12 @@ def Instructions.Operations.IRET
     new_flags := new_flags_4
     new_rsp := new_rsp_4
 
-    if ((← CR4.FRED) == 1 and decide (Unsigned (← Segment_Selector.RPL.partial new_cs_selector) > (← get).CPL)) then
+    if ((← CR4.FRED) == 0b1 and decide (Unsigned (← Segment_Selector.RPL.partial new_cs_selector) > (← get).CPL)) then
       liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector (← Runtime.InitializedBits.read new_cs_selector)))
 
     Iret_Protected_Or_IA32e_Mode operand_size (← Runtime.InitializedBits.read new_cs_selector) new_rip new_flags new_rsp
   | _ => throw .unmatchedCase
 
--- IRETD_0: CF
 def Instructions.IRETD_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -175,7 +172,6 @@ def Instructions.IRETD_0
 
   Instructions.Operations.IRET operand_size
 
--- IRETD_1: CF
 def Instructions.IRETD_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -191,7 +187,6 @@ def Instructions.IRETD_1
 
   Instructions.Operations.IRET operand_size
 
--- IRETD_2: CF
 def Instructions.IRETD_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -200,7 +195,7 @@ def Instructions.IRETD_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -210,8 +205,6 @@ def Instructions.IRETD_2
 
   Instructions.Operations.IRET operand_size
 
--- IRETQ: CF
--- CPUID group: LONGMODE
 def Instructions.IRETQ
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -220,14 +213,13 @@ def Instructions.IRETQ
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })
 
   Instructions.Operations.IRET operand_size
 
--- IRET_0: CF
 def Instructions.IRET_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -243,7 +235,6 @@ def Instructions.IRET_0
 
   Instructions.Operations.IRET operand_size
 
--- IRET_1: CF
 def Instructions.IRET_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -256,7 +247,6 @@ def Instructions.IRET_1
 
   Instructions.Operations.IRET operand_size
 
--- IRET_2: CF
 def Instructions.IRET_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -265,7 +255,7 @@ def Instructions.IRET_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })

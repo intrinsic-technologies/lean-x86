@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Compute_Linear_Address; do not edit.
--- Source SHA256: fd9fe6b9d8c79232f2320edf0067731c69ad49b86e369269c150c055778f6bd0
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Compute_Linear_Address)
 import X86.Runtime
 import X86.Helpers.Get_Segment_Base
@@ -20,6 +19,9 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+
 def Compute_Linear_Address
     (segment : Segment) (offset : Bits 64) (code_segment : Segment) :
     Runtime.SpecM Exception (State σ) (Bits 64) := do
@@ -34,10 +36,10 @@ def Compute_Linear_Address
     else
       return offset
   else
-    if ((← get).IA32_EFER.LMA == 1 and (← Is_System_Segment segment)) then
+    if ((← get).IA32_EFER.LMA == 0b1 and (← Is_System_Segment segment)) then
       return (← Get_Segment_Base segment) + offset
     else
       let linear_address : Bits 64 := (← Get_Segment_Base segment) + offset
-      return (← Std.Bits.Zero_Extend (source_size := 32) (← linear_address[0 +: 32]) 64)
+      return (← Std.Bits.Zero_Extend (source_size := 32) linear_address[0 +: 32] 64)
 
 end X86.Helpers

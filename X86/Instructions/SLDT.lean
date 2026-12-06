@@ -1,5 +1,4 @@
--- Generated from data/instruction/SLDT.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: cd0be94ff2c7129da37ce48435d8b65cbc940dcb68274357e0203f5427778713
+-- Generated from data/instruction/SLDT.xml; do not edit.
 -- Description: data/sdm/SLDT.docbook
 -- Stores the segment selector from the local descriptor table register (LDTR) in the destination
 -- operand.
@@ -45,6 +44,7 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.SLDT
@@ -55,7 +55,6 @@ def Instructions.Operations.SLDT
   let result : Bits operand_size ← Std.Bits.Zero_Extend (source_size := 16) (← get).LDTR.selector operand_size
   return result
 
--- SLDT_GPRv: 0F 00 /0
 def Instructions.SLDT_GPRv
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -71,19 +70,18 @@ def Instructions.SLDT_GPRv
     liftM (Report_Invalid_Opcode)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_LDTR_TR
 
-  if ((← CR4.UMIP) == 1 and (← get).CPL != 0) then
+  if ((← CR4.UMIP) == 0b1 and (← get).CPL != 0) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits operand_size ← Instructions.Operations.SLDT operand_size
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SLDT_MEMw: 0F 00 /0
 def Instructions.SLDT_MEMw
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -105,10 +103,10 @@ def Instructions.SLDT_MEMw
     liftM (Report_Invalid_Opcode)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_LDTR_TR
 
-  if ((← CR4.UMIP) == 1 and (← get).CPL != 0) then
+  if ((← CR4.UMIP) == 0b1 and (← get).CPL != 0) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   modify ({ · with Next_IP := next_ip0 })

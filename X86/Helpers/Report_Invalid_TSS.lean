@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Report_Invalid_TSS; do not edit.
--- Source SHA256: 5620f36388ca15da1990a22d13b312363270c411a62528446a0621ff689a6f7d
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Report_Invalid_TSS)
 import X86.Runtime
 import X86.Helpers.Exception_Info
@@ -16,7 +15,6 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- This procedure never returns normally; its result type is unrestricted.
 def Report_Invalid_TSS {α : Type} (error_code : Bits 32) : Result α := do
   throw (.raised (↑({
     vector := TS_Exception,

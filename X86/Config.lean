@@ -1,5 +1,4 @@
--- Generated from source configuration declarations: configuration types, checks, readers and defaults; do not edit.
--- Source SHA256: 617238d52801fbf9404979e5daebe22f123946b692a6cb619a40877ca9825572
+-- Generated; do not edit.
 import X86.Runtime
 
 set_option autoImplicit false
@@ -194,12 +193,10 @@ namespace X86
 
 open X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class __Implements_Processor_Type.Binding where
   call (processor_type : __Processor_Type) :
     (Bool)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] __Implements_Processor_Type.Binding
 
 section
@@ -207,7 +204,6 @@ section
 variable
   [X86.__Implements_Processor_Type.Binding]
 
--- Intel's processor-family configuration defaults use this omitted helper.
 def __Implements_Processor_Type
     (processor_type : __Processor_Type) :
     Except (Runtime.Error Empty) (Bool) := do

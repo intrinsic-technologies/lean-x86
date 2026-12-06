@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Synchronize; do not edit.
--- Source SHA256: 2f3dfaa2be7900519b3c7dcadf81da33ebe43727d814ad5ba9475a966638c293
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3ASynchronize)
 import X86.Runtime
 import X86.State

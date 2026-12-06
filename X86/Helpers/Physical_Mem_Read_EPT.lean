@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Physical_Mem_Read_EPT; do not edit.
--- Source SHA256: 155596bf65f346e6649e1cebc1ddcbc7bb6163a6571e8867c2e7d62e33ba18fa
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Physical_Mem_Read_EPT)
 import X86.Runtime
 import X86.Helpers.Memory_Type
@@ -15,12 +14,10 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Physical_Mem_Read_EPT.Binding (σ : Type) where
   call (address : Bits 64) (size : Int) (memory_type : Memory_Type) (ia_paging_level ept_level : Paging_Level_Type) :
     Runtime.SpecM Empty (State σ) (Bits size)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Physical_Mem_Read_EPT.Binding
 
 variable {σ : Type}

@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/SETcc.xml; do not edit.
+-- Generated from data/instruction/SETcc.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,69 +6,37 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.SETcc where
-  -- SETBE_GPR8: REG0=GPR8_B():w
   | SETBE_GPR8 (reg0 : Registers.GPR8)
-  -- SETBE_MEMb: MEM0:w:b
   | SETBE_MEMb (mem0 : MemoryOperand)
-  -- SETB_GPR8: REG0=GPR8_B():w
   | SETB_GPR8 (reg0 : Registers.GPR8)
-  -- SETB_MEMb: MEM0:w:b
   | SETB_MEMb (mem0 : MemoryOperand)
-  -- SETLE_GPR8: REG0=GPR8_B():w
   | SETLE_GPR8 (reg0 : Registers.GPR8)
-  -- SETLE_MEMb: MEM0:w:b
   | SETLE_MEMb (mem0 : MemoryOperand)
-  -- SETL_GPR8: REG0=GPR8_B():w
   | SETL_GPR8 (reg0 : Registers.GPR8)
-  -- SETL_MEMb: MEM0:w:b
   | SETL_MEMb (mem0 : MemoryOperand)
-  -- SETNBE_GPR8: REG0=GPR8_B():w
   | SETNBE_GPR8 (reg0 : Registers.GPR8)
-  -- SETNBE_MEMb: MEM0:w:b
   | SETNBE_MEMb (mem0 : MemoryOperand)
-  -- SETNB_GPR8: REG0=GPR8_B():w
   | SETNB_GPR8 (reg0 : Registers.GPR8)
-  -- SETNB_MEMb: MEM0:w:b
   | SETNB_MEMb (mem0 : MemoryOperand)
-  -- SETNLE_GPR8: REG0=GPR8_B():w
   | SETNLE_GPR8 (reg0 : Registers.GPR8)
-  -- SETNLE_MEMb: MEM0:w:b
   | SETNLE_MEMb (mem0 : MemoryOperand)
-  -- SETNL_GPR8: REG0=GPR8_B():w
   | SETNL_GPR8 (reg0 : Registers.GPR8)
-  -- SETNL_MEMb: MEM0:w:b
   | SETNL_MEMb (mem0 : MemoryOperand)
-  -- SETNO_GPR8: REG0=GPR8_B():w
   | SETNO_GPR8 (reg0 : Registers.GPR8)
-  -- SETNO_MEMb: MEM0:w:b
   | SETNO_MEMb (mem0 : MemoryOperand)
-  -- SETNP_GPR8: REG0=GPR8_B():w
   | SETNP_GPR8 (reg0 : Registers.GPR8)
-  -- SETNP_MEMb: MEM0:w:b
   | SETNP_MEMb (mem0 : MemoryOperand)
-  -- SETNS_GPR8: REG0=GPR8_B():w
   | SETNS_GPR8 (reg0 : Registers.GPR8)
-  -- SETNS_MEMb: MEM0:w:b
   | SETNS_MEMb (mem0 : MemoryOperand)
-  -- SETNZ_GPR8: REG0=GPR8_B():w
   | SETNZ_GPR8 (reg0 : Registers.GPR8)
-  -- SETNZ_MEMb: MEM0:w:b
   | SETNZ_MEMb (mem0 : MemoryOperand)
-  -- SETO_GPR8: REG0=GPR8_B():w
   | SETO_GPR8 (reg0 : Registers.GPR8)
-  -- SETO_MEMb: MEM0:w:b
   | SETO_MEMb (mem0 : MemoryOperand)
-  -- SETP_GPR8: REG0=GPR8_B():w
   | SETP_GPR8 (reg0 : Registers.GPR8)
-  -- SETP_MEMb: MEM0:w:b
   | SETP_MEMb (mem0 : MemoryOperand)
-  -- SETS_GPR8: REG0=GPR8_B():w
   | SETS_GPR8 (reg0 : Registers.GPR8)
-  -- SETS_MEMb: MEM0:w:b
   | SETS_MEMb (mem0 : MemoryOperand)
-  -- SETZ_GPR8: REG0=GPR8_B():w
   | SETZ_GPR8 (reg0 : Registers.GPR8)
-  -- SETZ_MEMb: MEM0:w:b
   | SETZ_MEMb (mem0 : MemoryOperand)
   deriving Repr, BEq, Inhabited
 

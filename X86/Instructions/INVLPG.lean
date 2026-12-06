@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 8d4a9e0fd3861a45d24940d3805698d5f860c4c39003eb30a28f7820ab14cda9
+-- Generated; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=INVLPG)
 import X86.Runtime
 import X86.Helpers.Effective_Address
@@ -37,26 +36,24 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 -- Intel SDM Vol. 2, INVLPG. The executable XML omits the instruction body.
--- The operand supplies an address, not a memory value. The caller's TLB binding
--- invalidates the current PCID's page, all global mappings for that page,
--- and all paging-structure-cache entries for the current PCID.
 def Instructions.Operations.INVLPG
     (segment : Segment) (offset : Bits 64) :
     Runtime.SpecM Exception (State σ) Unit := do
   if ((← get).CPL != 0) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls1).INVLPG_Exiting == 1) then
+    if ((← VM_Exec_Controls1).INVLPG_Exiting == 0b1) then
       VM_Exit VMX_EXIT_INVLPG
   let linear : Bits 64 := (← Get_Segment_Base segment) + offset
-  if (← (do if (← In_64Bit_Mode) then pure (not (← Is_Canonical_Wrt_Position linear (if (← CR4.LA57) == 1 then 57 else 48))) else pure false)) then
+  if (← (do if (← In_64Bit_Mode) then pure (not (← Is_Canonical_Wrt_Position linear (if (← CR4.LA57) == 0b1 then 57 else 48))) else pure false)) then
     return ()
   let pcid : Bits 12 ← do
-    if (← CR4.PCIDE) == 1 then
-      sliceInclusive (← get).CR3 11 0
+    if (← CR4.PCIDE) == 0b1 then
+      pure (Runtime.sliceInclusive (← get).CR3 11 0)
     else
       Std.Bits.Zero 12
   Invalidate_Translation_Caches pcid linear
@@ -66,7 +63,7 @@ def Instructions.INVLPG_MEMb
     Runtime.SpecM Exception (State σ) Unit := do
   let (offset, segment, next_ip, relative, _) ← Effective_Address context.address_size context mod rm 1 ip
   let address : Bits 64 ← Handle_RIP_Relative_Address context.address_size relative offset next_ip
-  if (context.lock_prefix_present or mod == 3) then
+  if (context.lock_prefix_present or mod == 0b11) then
     liftM (Report_Invalid_Opcode)
   modify ({ · with Next_IP := next_ip })
   Instructions.Operations.INVLPG segment address

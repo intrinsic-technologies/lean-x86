@@ -1,5 +1,4 @@
--- Generated from data/instruction/PSHUFW.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: ec74aee3708607ed1e3ad7011e6efcdcdf09364a1c2107b124c67d4ec8387d3d
+-- Generated from data/instruction/PSHUFW.xml; do not edit.
 -- Description: data/sdm/PSHUFW.docbook
 -- Copies words from the source operand (second operand) and inserts them in the destination
 -- operand (first operand) at word locations selected with the order operand (third operand).
@@ -46,6 +45,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.SHUF
@@ -59,22 +59,20 @@ def Instructions.Operations.SHUF
   for i in intRange (0 : Int) (elements - 1) do
     let index : Int := (← Std.Integer.Align_Down i elements) + Unsigned (← (do
       let __check373 : Int ← Std.Integer.Positive_Remainder i elements
-      Runtime.assert (decide (__check373 * index_size ≤ 8 - index_size))
-      Runtime.assert (decide (0 ≤ index_size))
-      Runtime.assert (decide (0 ≤ __check373))
-      pure (← imm8[__check373 *: index_size])))
+      Runtime.assert (__check373 * index_size ≤ 8 - index_size)
+      Runtime.assert (0 ≤ index_size)
+      Runtime.assert (0 ≤ __check373)
+      pure (← require imm8[__check373 *: index_size])))
     let r : Bits element_size ← do
-      Runtime.assert (decide (index * element_size ≤ register_size - element_size))
-      Runtime.assert (decide (0 ≤ element_size))
-      Runtime.assert (decide (0 ≤ index))
-      pure (← src1[index *: element_size])
-    Runtime.assert (decide (i * element_size ≤ register_size - element_size))
-    Runtime.assert (decide (0 ≤ element_size))
-    result := (← setSliceChecked result (i * element_size) element_size r)
+      Runtime.assert (index * element_size ≤ register_size - element_size)
+      Runtime.assert (0 ≤ element_size)
+      Runtime.assert (0 ≤ index)
+      pure (← require src1[index *: element_size])
+    Runtime.assert (i * element_size ≤ register_size - element_size)
+    Runtime.assert (0 ≤ element_size)
+    result := (← requireAssignSliceElement result element_size i r)
   return result
 
--- PSHUFW_MMXq_MEMq_IMMb: NP 0F 70 /r ib
--- CPUID group: PENTIUMMMX
 def Instructions.PSHUFW_MMXq_MEMq_IMMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -97,16 +95,16 @@ def Instructions.PSHUFW_MMXq_MEMq_IMMb
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.EM)) == 1) then
+  if ((← Runtime.liftTotal (CR0.EM)) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   Runtime.liftTotal (FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions)
 
   let src1 : Bits register_size ← Runtime.liftTotal (Logical_Mem_Read segment effective_address register_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
-  Runtime.liftTotal (FP87_Status.setTOP 0)
+  Runtime.liftTotal (FP87_Status.setTOP 0b000)
   Runtime.liftTotal (Next_IP.assign (← Std.Bits.Add_int (n := 64) next_ip0 1))
 
   let result : Bits register_size ← Instructions.Operations.SHUF element_size register_size src1 imm8
@@ -114,17 +112,13 @@ def Instructions.PSHUFW_MMXq_MEMq_IMMb
   Runtime.liftTotal (Write_MMX reg result)
   Runtime.liftTotal (FP87_Tag_Word.assign (← Std.Bits.Zero 16))
 
--- PSHUFW_MMXq_MMXq_IMMb: NP 0F 70 /r ib
--- CPUID group: PENTIUMMMX
 def Instructions.PSHUFW_MMXq_MMXq_IMMb
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
   let register_size : Int := 64
   let element_size : Int := 16
 
-  let src1 : Bits register_size ← do
-    Runtime.assert (decide (register_size ≤ 64))
-    pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (Read_MMX rm)) 0 register_size)
+  let src1 : Bits register_size := Runtime.BitSlice.get (← Runtime.liftTotal (Read_MMX rm)) 0 register_size
   let imm8 : Bits 8 ← Runtime.liftTotal (Mem_Fetch ip 8)
 
   if context.lock_prefix_present then
@@ -136,15 +130,15 @@ def Instructions.PSHUFW_MMXq_MMXq_IMMb
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.EM)) == 1) then
+  if ((← Runtime.liftTotal (CR0.EM)) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← Runtime.liftTotal (CR0.TS)) == 1) then
+  if ((← Runtime.liftTotal (CR0.TS)) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   Runtime.liftTotal (FP87.Check_For_Pending_Unmasked_Floating_Point_Exceptions)
 
-  Runtime.liftTotal (FP87_Status.setTOP 0)
+  Runtime.liftTotal (FP87_Status.setTOP 0b000)
   Runtime.liftTotal (Next_IP.assign (← Std.Bits.Add_int (n := 64) ip 1))
 
   let result : Bits register_size ← Instructions.Operations.SHUF element_size register_size src1 imm8

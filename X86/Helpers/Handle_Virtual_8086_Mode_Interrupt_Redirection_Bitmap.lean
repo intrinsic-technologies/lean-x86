@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Handle_Virtual_8086_Mode_Interrupt_Redirection_Bitmap; do not edit.
--- Source SHA256: 9be18eac7e8d6151514f297adcbbb02e7588576d8bfe9bfce63821b12cd877b1
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Handle_Virtual_8086_Mode_Interrupt_Redirection_Bitmap)
 import X86.Runtime
 import X86.Helpers.Branch_Far
@@ -45,6 +44,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Handle_Virtual_8086_Mode_Interrupt_Redirection_Bitmap
     (interrupt_type : Vectored_Event_Type) (vector : Int) (return_ip : Bits 64) :
@@ -52,44 +52,43 @@ def Handle_Virtual_8086_Mode_Interrupt_Redirection_Bitmap
   Runtime.assert (vector in {0..255})
 
   if ((← Current_Mode) == Execution_Mode.Virtual_8086_Mode and interrupt_type == Vectored_Event_Type.Software_Interrupt_INTn) then
-    if ((← CR4.VME) == 1) then
+    if ((← CR4.VME) == 0b1) then
       let vme_bitmap_base : Bits 64 ← Std.Bits.Zero_Extend (source_size := 16) (← Logical_Mem_Read (← get).TR INTR_PERMISSION_BASE_OFFSET 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false) 64
-      -- calculate the byte in the bitmap for this vector
       let vme_bitmap_offset : Bits 64 ← Std.Bits.Add_int (n := 64) (← Std.Bits.Subtract_int (n := 64) vme_bitmap_base 32) (← shiftIntegerRight vector (3 : Int))
       if (decide (Unsigned vme_bitmap_offset > (← Get_Segment_Limit (← get).TR))) then
         liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
       let vme_bitmap_byte : Bits 8 ← Logical_Mem_Read (← get).TR vme_bitmap_offset 8 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
-      let vector_index : Bits 8 ← vector[0 +: 8]
+      let vector_index : Bits 8 := vector[0 +: 8]
 
-      if ((← Runtime.invalidOperands (result := Runtime.Bit) (vme_bitmap_byte, (← vector_index[2:0]))) == 0) then
-        let handler_entry_address : Bits 64 ← Std.Bits.Multiply_int (n := 64) (← vector[0 +: 64]) 4
+      if ((← Runtime.invalidOperands (result := Runtime.Bit) (vme_bitmap_byte, vector_index[2:0])) == 0b0) then
+        let handler_entry_address : Bits 64 ← Std.Bits.Multiply_int (n := 64) vector[0 +: 64] 4
         let handler_entry : Bits 32 ← Linear_Mem_Read handler_entry_address 32 true
-        let new_cs : Segment ← Load_Real_Or_VM86_Segment Execution_Mode.Virtual_8086_Mode (← handler_entry[31:16]) (← get).CS
-        let new_rip : Bits 64 ← Std.Bits.Sign_Extend (source_size := 16) (← handler_entry[0 +: 16]) 64
+        let new_cs : Segment ← Load_Real_Or_VM86_Segment Execution_Mode.Virtual_8086_Mode handler_entry[31:16] (← get).CS
+        let new_rip : Bits 64 ← Std.Bits.Sign_Extend (source_size := 16) handler_entry[0 +: 16] 64
 
         Check_New_RIP new_cs new_rip
 
         let mut flags_to_save : RFLAGS_Type := (← get).RFLAGS
-        if ((← RFLAGS.IOPL) != 3) then
+        if ((← RFLAGS.IOPL) != 0b11) then
           flags_to_save := RFLAGS_Type.setIF flags_to_save (← RFLAGS.VIF)
-          flags_to_save := RFLAGS_Type.setIOPL flags_to_save (3 : Bits 2)
+          flags_to_save := RFLAGS_Type.setIOPL flags_to_save (0b11 : Bits 2)
 
-        let mut new_rsp : Bits 64 ← Push_Stack (← get).SS (← RSP) (← get).CS 16 16 (← flags_to_save[0 +: 16]) false
+        let mut new_rsp : Bits 64 ← Push_Stack (← get).SS (← RSP) (← get).CS 16 16 flags_to_save[0 +: 16] false
         new_rsp := (← Push_Stack (← get).SS new_rsp (← get).CS 16 16 (← get).CS.selector false)
-        RSP_write (← Push_Stack (← get).SS new_rsp (← get).CS 16 16 (← return_ip[0 +: 16]) false)
+        RSP_write (← Push_Stack (← get).SS new_rsp (← get).CS 16 16 return_ip[0 +: 16] false)
 
-        if ((← RFLAGS.IOPL) == 3) then
-          RFLAGS.setIF 0
+        if ((← RFLAGS.IOPL) == 0b11) then
+          RFLAGS.setIF 0b0
         else
-          RFLAGS.setVIF 0
+          RFLAGS.setVIF 0b0
 
-        RFLAGS.setTF 0
+        RFLAGS.setTF 0b0
 
         Branch_Far new_cs new_rip
 
         return true
       else
-        if ((← RFLAGS.IOPL) != 3) then
+        if ((← RFLAGS.IOPL) != 0b11) then
           liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   return false

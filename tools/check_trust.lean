@@ -125,9 +125,39 @@ def localCsimp (text : String) : Bool :=
       |>.flatMap (·.splitOn "\n") |>.filter (· != "")
     words.getLast? == some "local"
 
+/-- Whether the inductive type `ind` has the toolchain's constructor index: `ind.ctorIdx`, the
+`casesOn` that maps the `i`th constructor to `i`, and its compiled implementation
+`ind.ctorIdx._impl`, an `unsafe` definition that reads the runtime object's tag with
+`getObjTagNat`. Lean (`Lean.Meta.Constructions.CtorIdx`) makes both for every inductive type with
+several constructors, and the runtime numbers constructor tags as their indices. -/
+def toolchainCtorIdx (env : Environment) (ind : Name) : Bool := Id.run do
+  let some (.inductInfo indInfo) := env.find? ind | return false
+  let ctorIdx := Name.mkStr ind "ctorIdx"
+  let impl := Name.mkStr ctorIdx "_impl"
+  let some (.defnInfo spec) := env.find? ctorIdx | return false
+  let some (.defnInfo implInfo) := env.find? impl | return false
+  unless Compiler.getImplementedBy? env ctorIdx == some impl && spec.safety == .safe &&
+      implInfo.safety == .unsafe && implInfo.type == spec.type do
+    return false
+  -- `fun params indices x => getObjTagNat (ind params indices) x`
+  let implBody := implInfo.value.getLambdaBody
+  unless implBody.isAppOfArity ``getObjTagNat 2 && implBody.appArg! == .bvar 0 do return false
+  -- `fun params indices x => ind.casesOn params motive indices x (fun fields => i)…`
+  let body := spec.value.getLambdaBody
+  let args := body.getAppArgs
+  unless body.getAppFn.isConstOf (mkCasesOnName ind) && args.size > indInfo.numCtors do
+    return false
+  unless args[args.size - indInfo.numCtors - 1]! == .bvar 0 do return false
+  return (List.range indInfo.numCtors).all fun i =>
+    args[args.size - indInfo.numCtors + i]!.getLambdaBody == mkRawNatLit i
+
 /-- Why compiled code of `c` may differ from the definition that proofs use, if it may. -/
 def compiledOverride (env : Environment) (c : Name) (info : ConstantInfo) : Option String :=
-  if let some impl := Compiler.getImplementedBy? env c then some s!"implemented by {impl}"
+  if match c with
+    | .str (.str ind "ctorIdx") "_impl" | .str ind "ctorIdx" => toolchainCtorIdx env ind
+    | _ => false
+  then none
+  else if let some impl := Compiler.getImplementedBy? env c then some s!"implemented by {impl}"
   else if isExtern env c then some "extern"
   else if info.isUnsafe then some "unsafe"
   -- A `partial` definition is an opaque constant with a `partial` `_unsafe_rec` definition that

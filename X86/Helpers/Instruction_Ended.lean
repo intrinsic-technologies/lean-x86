@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Instruction_Ended; do not edit.
--- Source SHA256: b6825ef3be8a8c7a941d6a1f7011e30a4b69691df1d92d14a6905365149a9503
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Instruction_Ended)
 import X86.Runtime
 

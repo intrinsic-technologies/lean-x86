@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/LDS-LES-LFS-LGS-LSS.xml; do not edit.
+-- Generated from data/instruction/LDS-LES-LFS-LGS-LSS.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,11 +6,8 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.LDS where
-  -- LFS_GPRv_MEMp2: REG0=GPRv_R():w MEM0:r:p2 REG1=XED_REG_FS:w:SUPP
   | LFS_GPRv_MEMp2 (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- LGS_GPRv_MEMp2: REG0=GPRv_R():w MEM0:r:p2 REG1=XED_REG_GS:w:SUPP
   | LGS_GPRv_MEMp2 (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- LSS_GPRv_MEMp2: REG0=GPRv_R():w MEM0:r:p2 REG1=XED_REG_SS:w:SUPP
   | LSS_GPRv_MEMp2 (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
   deriving Repr, BEq, Inhabited
 

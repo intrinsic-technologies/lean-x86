@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: e41a1cf61b2a7a0f3e224ff022300e75d399b207c44df404d484b5d5ffdf557d
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Cpuid
 import X86.Helpers.Report_Invalid_Opcode
@@ -21,8 +20,6 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
 
 -- SDM Vol. 2 MOV CR/DR and Vol. 3A 2.5, 13.8.6.1, Vol. 3B Figure 20-1.
--- The generated MOV bodies check privilege, reserved high bits and mode rules
--- before these missing commit helpers run. The page walker has no TLB cache.
 def Write_CR (index : Bits 5) (value : Bits 64) : Runtime.SpecM Exception (State σ) Unit := do
   match Unsigned index with
   | 0 => do
@@ -30,26 +27,26 @@ def Write_CR (index : Bits 5) (value : Bits 64) : Runtime.SpecM Exception (State
   | 2 => do
     modify ({ · with CR2 := value })
   | 3 => do
-    if ((← CR4.PCIDE) == 1) then
+    if ((← CR4.PCIDE) == 0b1) then
       modify ({ · with CR3 := value })
     else
-      if ((← get).IA32_EFER.LMA == 1 or (← CR4.PAE) == 0) then
-        modify ({ · with CR3 := value and ~~~ (4071 : Bits 64) })
+      if ((← get).IA32_EFER.LMA == 0b1 or (← CR4.PAE) == 0b0) then
+        modify ({ · with CR3 := value and ~~~ (0x0000000000000FE7 : Bits 64) })
       else
-        modify ({ · with CR3 := value and ~~~ (31 : Bits 64) })
+        modify ({ · with CR3 := value and ~~~ (0x000000000000001F : Bits 64) })
   | 4 => do
     modify ({ · with CR4 := value })
   | 8 => do
-    APIC_TPR.assign (← concatBits (leftSize := 4) (rightSize := 4) (← value[3:0]) (← Std.Bits.Zero 4))
+    APIC_TPR.assign (concatBits (leftSize := 4) (rightSize := 4) value[3:0] (← Std.Bits.Zero 4))
   | _ => do
     liftM (Report_Invalid_Opcode)
 
 def Write_DR (index : Bits 5) (value : Bits 64) : Runtime.SpecM Exception (State σ) Unit := do
   let actual : Bits 5 ← do
-    if (← CR4.DE) == 0 and index == 4 then
-      pure 6
+    if (← CR4.DE) == 0b0 and index == 0b00100 then
+      pure 0b00110
     else
-      pure (if (← CR4.DE) == 0 and index == 5 then 7 else index)
+      pure (if (← CR4.DE) == 0b0 and index == 0b00101 then 0b00111 else index)
   match Unsigned actual with
   | 0 => do
     modify ({ · with DR0 := value })
@@ -60,16 +57,16 @@ def Write_DR (index : Bits 5) (value : Bits 64) : Runtime.SpecM Exception (State
   | 3 => do
     modify ({ · with DR3 := value })
   | 6 => do
-    let mut result : Bits 64 := value and 124943 or 4294838256
+    let mut result : Bits 64 := value and 0x000000000001E80F or 0x00000000FFFE07F0
     if (not (← CPUID_BUS_LOCK_DETECT)) then
-      result := (← setSliceChecked result 11 1 1)
+      result := (assignSlice result 11 1 0b1)
     if (not (← CPUID_RTM)) then
-      result := (← setSliceChecked result 16 1 1)
+      result := (assignSlice result 16 1 0b1)
     modify ({ · with DR6 := result })
   | 7 => do
-    let mut result : Bits 64 := value and 68719422463 or 1024
+    let mut result : Bits 64 := value and 0x0000000FFFFF2BFF or 0x0000000000000400
     if (not (← CPUID_RTM)) then
-      result := (← setSliceChecked result 11 1 0)
+      result := (assignSlice result 11 1 0b0)
     modify ({ · with DR7 := result })
   | _ => do
     liftM (Report_Invalid_Opcode)

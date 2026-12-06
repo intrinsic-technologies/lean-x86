@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/SBB.xml; do not edit.
+-- Generated from data/instruction/SBB.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,47 +6,26 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.SBB where
-  -- SBB_AL_IMMb: REG0=XED_REG_AL:rw:IMPL IMM0:r:b:i8
   | SBB_AL_IMMb (imm0 : Immediate)
-  -- SBB_GPR8_GPR8_18: REG0=GPR8_B():rw REG1=GPR8_R():r
   | SBB_GPR8_GPR8_18 (reg0 : Registers.GPR8) (reg1 : Registers.GPR8)
-  -- SBB_GPR8_GPR8_1A: REG0=GPR8_R():rw REG1=GPR8_B():r
   | SBB_GPR8_GPR8_1A (reg0 : Registers.GPR8) (reg1 : Registers.GPR8)
-  -- SBB_GPR8_IMMb_80r3: REG0=GPR8_B():rw IMM0:r:b:i8
   | SBB_GPR8_IMMb_80r3 (reg0 : Registers.GPR8) (imm0 : Immediate)
-  -- SBB_GPR8_MEMb: REG0=GPR8_R():rw MEM0:r:b
   | SBB_GPR8_MEMb (reg0 : Registers.GPR8) (mem0 : MemoryOperand)
-  -- SBB_GPRv_GPRv_19: REG0=GPRv_B():rw REG1=GPRv_R():r
   | SBB_GPRv_GPRv_19 (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- SBB_GPRv_GPRv_1B: REG0=GPRv_R():rw REG1=GPRv_B():r
   | SBB_GPRv_GPRv_1B (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- SBB_GPRv_IMMb: REG0=GPRv_B():rw IMM0:r:b:i8
   | SBB_GPRv_IMMb (reg0 : Registers.GPRv) (imm0 : Immediate)
-  -- SBB_GPRv_IMMz: REG0=GPRv_B():rw IMM0:r:z
   | SBB_GPRv_IMMz (reg0 : Registers.GPRv) (imm0 : Immediate)
-  -- SBB_GPRv_MEMv: REG0=GPRv_R():rw MEM0:r:v
   | SBB_GPRv_MEMv (reg0 : Registers.GPRv) (mem0 : MemoryOperand)
-  -- SBB_LOCK_MEMb_GPR8: MEM0:rw:b REG0=GPR8_R():r
   | SBB_LOCK_MEMb_GPR8 (mem0 : MemoryOperand) (reg0 : Registers.GPR8)
-  -- SBB_LOCK_MEMb_IMMb_80r3: MEM0:rw:b IMM0:r:b:i8
   | SBB_LOCK_MEMb_IMMb_80r3 (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SBB_LOCK_MEMv_GPRv: MEM0:rw:v REG0=GPRv_R():r
   | SBB_LOCK_MEMv_GPRv (mem0 : MemoryOperand) (reg0 : Registers.GPRv)
-  -- SBB_LOCK_MEMv_IMMb: MEM0:rw:v IMM0:r:b:i8
   | SBB_LOCK_MEMv_IMMb (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SBB_LOCK_MEMv_IMMz: MEM0:rw:v IMM0:r:z
   | SBB_LOCK_MEMv_IMMz (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SBB_MEMb_GPR8: MEM0:rw:b REG0=GPR8_R():r
   | SBB_MEMb_GPR8 (mem0 : MemoryOperand) (reg0 : Registers.GPR8)
-  -- SBB_MEMb_IMMb_80r3: MEM0:rw:b IMM0:r:b:i8
   | SBB_MEMb_IMMb_80r3 (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SBB_MEMv_GPRv: MEM0:rw:v REG0=GPRv_R():r
   | SBB_MEMv_GPRv (mem0 : MemoryOperand) (reg0 : Registers.GPRv)
-  -- SBB_MEMv_IMMb: MEM0:rw:v IMM0:r:b:i8
   | SBB_MEMv_IMMb (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SBB_MEMv_IMMz: MEM0:rw:v IMM0:r:z
   | SBB_MEMv_IMMz (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SBB_OrAX_IMMz: REG0=OrAX():rw:IMPL IMM0:r:z
   | SBB_OrAX_IMMz (reg0 : Registers.OrAX) (imm0 : Immediate)
   deriving Repr, BEq, Inhabited
 

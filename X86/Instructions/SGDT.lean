@@ -1,5 +1,4 @@
--- Generated from data/instruction/SGDT.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 8f4c7e06b13f3566f11e80ff890f97d45e6f319c4e30de387802bb674d0968ed
+-- Generated from data/instruction/SGDT.xml; do not edit.
 -- Description: data/sdm/SGDT.docbook
 -- Stores the content of the global descriptor table register (GDTR) in the destination operand.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=SGDT)
@@ -43,6 +42,7 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.SGDT
@@ -51,12 +51,9 @@ def Instructions.Operations.SGDT
   Runtime.assert (operand_size == 32 || operand_size == 64)
 
   let limit : Bits 16 := (← get).GDTR.limit
-  let base : Bits operand_size ← do
-    Runtime.assert (decide (operand_size ≤ 64))
-    pure (← Runtime.CheckedSlice.read (← get).GDTR.base 0 operand_size)
+  let base : Bits operand_size := Runtime.BitSlice.get (← get).GDTR.base 0 operand_size
   return (limit, base)
 
--- SGDT_MEMs: 0F 01 /0
 def Instructions.SGDT_MEMs
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -75,10 +72,10 @@ def Instructions.SGDT_MEMs
     liftM (Report_Invalid_Opcode)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_GDTR_IDTR
 
-  if ((← CR4.UMIP) == 1 and (← get).CPL != 0) then
+  if ((← CR4.UMIP) == 0b1 and (← get).CPL != 0) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   modify ({ · with Next_IP := next_ip0 })
@@ -88,7 +85,6 @@ def Instructions.SGDT_MEMs
   Logical_Mem_Write (size := 16) segment effective_address limit Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
   Logical_Mem_Write (size := operand_size) segment (← Std.Bits.Add_int (n := 64) effective_address (← Std.Integer.Positive_Divide 16 8)) base Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SGDT_MEMs64: 0F 01 /0
 def Instructions.SGDT_MEMs64
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -104,10 +100,10 @@ def Instructions.SGDT_MEMs64
     liftM (Report_Invalid_Opcode)
 
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 1) then
+    if ((← VM_Exec_Controls2).Descriptor_Table_Exiting == 0b1) then
       VM_Exit VMX_EXIT_GDTR_IDTR
 
-  if ((← CR4.UMIP) == 1 and (← get).CPL != 0) then
+  if ((← CR4.UMIP) == 0b1 and (← get).CPL != 0) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
   modify ({ · with Next_IP := next_ip0 })

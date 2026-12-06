@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: 01ddca469bf83efd0c43618eb59988960ea884b71a3325eadcbab24c07e6e2f5
+-- Generated; do not edit.
 import X86.Runtime
 import X86.State
 
@@ -12,9 +11,6 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
--- Register storage aliases omitted from the public XML.
--- All aliases refer to the same GPR backing store.
-
 def RAX  : Runtime.SpecM Exception (State σ) (Bits 64) := do
   return (← GPR.get 0)
 
@@ -22,10 +18,10 @@ def RAX_write (value : Bits 64) : Runtime.SpecM Exception (State σ) Unit := do
   GPR.set 0 value
 
 def AX  : Runtime.SpecM Exception (State σ) (Bits 16) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 0) 0 16)
+  return Runtime.BitSlice.get (← GPR.get 0) 0 16
 
 def AX_write (value : Bits 16) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 0 (← setSliceChecked (← GPR.get 0) 0 16 value)
+  GPR.set 0 (assignSlice (← GPR.get 0) 0 16 value)
 
 def RCX  : Runtime.SpecM Exception (State σ) (Bits 64) := do
   return (← GPR.get 1)
@@ -40,10 +36,10 @@ def RDX_write (value : Bits 64) : Runtime.SpecM Exception (State σ) Unit := do
   GPR.set 2 value
 
 def DX  : Runtime.SpecM Exception (State σ) (Bits 16) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 2) 0 16)
+  return Runtime.BitSlice.get (← GPR.get 2) 0 16
 
 def DX_write (value : Bits 16) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 2 (← setSliceChecked (← GPR.get 2) 0 16 value)
+  GPR.set 2 (assignSlice (← GPR.get 2) 0 16 value)
 
 def RBX  : Runtime.SpecM Exception (State σ) (Bits 64) := do
   return (← GPR.get 3)
@@ -76,78 +72,76 @@ def RDI_write (value : Bits 64) : Runtime.SpecM Exception (State σ) Unit := do
   GPR.set 7 value
 
 def AL  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 0) 0 8)
+  return Runtime.BitSlice.get (← GPR.get 0) 0 8
 
 def AL_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 0 (← setSliceChecked (← GPR.get 0) 0 8 value)
+  GPR.set 0 (assignSlice (← GPR.get 0) 0 8 value)
 
 def CL  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 1) 0 8)
+  return Runtime.BitSlice.get (← GPR.get 1) 0 8
 
 def CL_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 1 (← setSliceChecked (← GPR.get 1) 0 8 value)
+  GPR.set 1 (assignSlice (← GPR.get 1) 0 8 value)
 
 def DL  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 2) 0 8)
+  return Runtime.BitSlice.get (← GPR.get 2) 0 8
 
 def DL_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 2 (← setSliceChecked (← GPR.get 2) 0 8 value)
+  GPR.set 2 (assignSlice (← GPR.get 2) 0 8 value)
 
 def BL  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 3) 0 8)
+  return Runtime.BitSlice.get (← GPR.get 3) 0 8
 
 def BL_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 3 (← setSliceChecked (← GPR.get 3) 0 8 value)
+  GPR.set 3 (assignSlice (← GPR.get 3) 0 8 value)
 
 def SPL  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 4) 0 8)
+  return Runtime.BitSlice.get (← GPR.get 4) 0 8
 
 def SPL_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 4 (← setSliceChecked (← GPR.get 4) 0 8 value)
+  GPR.set 4 (assignSlice (← GPR.get 4) 0 8 value)
 
 def BPL  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 5) 0 8)
+  return Runtime.BitSlice.get (← GPR.get 5) 0 8
 
 def BPL_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 5 (← setSliceChecked (← GPR.get 5) 0 8 value)
+  GPR.set 5 (assignSlice (← GPR.get 5) 0 8 value)
 
 def SIL  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 6) 0 8)
+  return Runtime.BitSlice.get (← GPR.get 6) 0 8
 
 def SIL_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 6 (← setSliceChecked (← GPR.get 6) 0 8 value)
+  GPR.set 6 (assignSlice (← GPR.get 6) 0 8 value)
 
 def DIL  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 7) 0 8)
+  return Runtime.BitSlice.get (← GPR.get 7) 0 8
 
 def DIL_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 7 (← setSliceChecked (← GPR.get 7) 0 8 value)
+  GPR.set 7 (assignSlice (← GPR.get 7) 0 8 value)
 
 def AH  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 0) 8 8)
+  return Runtime.BitSlice.get (← GPR.get 0) 8 8
 
 def AH_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 0 (← setSliceChecked (← GPR.get 0) 8 8 value)
+  GPR.set 0 (assignSlice (← GPR.get 0) 8 8 value)
 
 def CH  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 1) 8 8)
+  return Runtime.BitSlice.get (← GPR.get 1) 8 8
 
 def CH_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 1 (← setSliceChecked (← GPR.get 1) 8 8 value)
+  GPR.set 1 (assignSlice (← GPR.get 1) 8 8 value)
 
 def DH  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 2) 8 8)
+  return Runtime.BitSlice.get (← GPR.get 2) 8 8
 
 def DH_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 2 (← setSliceChecked (← GPR.get 2) 8 8 value)
+  GPR.set 2 (assignSlice (← GPR.get 2) 8 8 value)
 
 def BH  : Runtime.SpecM Exception (State σ) (Bits 8) := do
-  return (← Runtime.CheckedSlice.read (← GPR.get 3) 8 8)
+  return Runtime.BitSlice.get (← GPR.get 3) 8 8
 
 def BH_write (value : Bits 8) : Runtime.SpecM Exception (State σ) Unit := do
-  GPR.set 3 (← setSliceChecked (← GPR.get 3) 8 8 value)
-
--- Intel's GPR accessors name the numbered registers R8-R31.
+  GPR.set 3 (assignSlice (← GPR.get 3) 8 8 value)
 
 def R8  : Runtime.SpecM Exception (State σ) (Bits 64) := do
   return (← GPR.get 8)

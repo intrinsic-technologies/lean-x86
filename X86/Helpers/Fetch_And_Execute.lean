@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction; do not edit.
--- Source SHA256: 471d9b3286a6ac3b8582941915efbae0afdcf22ad7a72824a61714bb23d3ea1f
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
 import X86.Helpers.Decode_EVEX_1
 import X86.Helpers.Decode_EVEX_2
@@ -117,6 +116,7 @@ variable
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
   [X86.Config.Value.Feature_Ingore_FCS_FDS_Deprecation]
   [X86.Config.Value.Feature_LAM_Moffs_Displacement]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 @[noinline, nospecialize]
@@ -124,13 +124,9 @@ def Fetch_And_Execute  : Runtime.PartialSpecM Exception (State σ) Unit := do
   let (context, map, opcode_ip, byte) ← Decode_Prefixes (← get).RIP
 
   -- SDM Vol.2B REP: a repeat prefix belongs to one string instruction.
-  -- Narrowing only: any REP string keeps the flag, not just the one that set it.
-  -- Only a legacy map 0 opcode without an extended prefix can be a REP string, and its
-  -- opcode is the byte that follows the legacy prefixes.
   let mut repeats_string : Bool := false
   if (context.rep_prefix != 0 and map == Instruction_Map.Map_Legacy_0 and not context.rex2_prefix_present) then
-    repeats_string := ((byte == (108 : Bits 8)) || (byte == (109 : Bits 8)) || (byte == (110 : Bits 8)) || (byte == (111 : Bits 8)) || (byte == (164 : Bits 8)) || (byte == (165 : Bits 8)) || (byte == (166 : Bits 8)) || (byte == (167 : Bits 8)) || (byte == (170 : Bits 8)) || (byte == (171 : Bits 8)) || (byte == (172 : Bits 8)) || (byte == (173 : Bits 8)) || (byte == (174 : Bits 8)) || (byte == (175 : Bits 8)))
-  -- Keep the out-of-profile APX REX2 path.
+    repeats_string := ((byte == (0b01101100 : Bits 8)) || (byte == (0b01101101 : Bits 8)) || (byte == (0b01101110 : Bits 8)) || (byte == (0b01101111 : Bits 8)) || (byte == (0b10100100 : Bits 8)) || (byte == (0b10100101 : Bits 8)) || (byte == (0b10100110 : Bits 8)) || (byte == (0b10100111 : Bits 8)) || (byte == (0b10101010 : Bits 8)) || (byte == (0b10101011 : Bits 8)) || (byte == (0b10101100 : Bits 8)) || (byte == (0b10101101 : Bits 8)) || (byte == (0b10101110 : Bits 8)) || (byte == (0b10101111 : Bits 8)))
   let preserve_repeat : Bool := context.rex2_prefix_present or repeats_string
 
   match map with

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: EDX; do not edit.
--- Source SHA256: edc62125c4522bdf525fecfde6970619bbefb54fbe210ad5f7c55d0a56895976
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=EDX)
 import X86.Runtime
 import X86.Helpers.Registers
@@ -18,7 +17,7 @@ namespace X86.Helpers
 variable {σ : Type}
 
 def EDX  : Runtime.SpecM Exception (State σ) (Bits 32) := do
-  return (← sliceInclusive (← RDX) 31 0)
+  return Runtime.sliceInclusive (← RDX) 31 0
 
 def EDX_write (value : Bits 32) : Runtime.SpecM Exception (State σ) Unit := do
   RDX_write (← Std.Bits.Zero_Extend (source_size := 32) value 64)

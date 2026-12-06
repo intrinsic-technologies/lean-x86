@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::Compare5; do not edit.
--- Source SHA256: 0797bc733a36fd202b5f125efc22afb7d84ee430c766c2a3abe32ba7188aad9b
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3ACompare5)
 import X86.Runtime
 import X86.Helpers.FP.Comparison_Predicates
@@ -91,7 +90,7 @@ def FP.Compare5 {N : Int}
     else
       Bit ((← UFloatIsSNaN (E := E) (N := N) ux) or (← UFloatIsSNaN (E := E) (N := N) uy))
   let exceptions_bits_1_1 : Runtime.Bit ← Bit ((← UFloatIsSubnormal (E := E) (N := N) ux) and not (← UFloatIsNaN (E := E) (N := N) uy) or (← UFloatIsSubnormal (E := E) (N := N) uy) and not (← UFloatIsNaN (E := E) (N := N) ux))
-  let exceptions : FP_Exception_Flags_Type ← concatBits (leftSize := 1) (rightSize := 5) (0 : Runtime.Bit) (← concatBits (leftSize := 1) (rightSize := 4) (0 : Runtime.Bit) (← concatBits (leftSize := 1) (rightSize := 3) (0 : Runtime.Bit) (← concatBits (leftSize := 1) (rightSize := 2) (0 : Runtime.Bit) (← concatBits (leftSize := 1) (rightSize := 1) exceptions_bits_1_1 exceptions_bits_0_0))))
+  let exceptions : FP_Exception_Flags_Type := concatBits (leftSize := 1) (rightSize := 5) (0b0 : Runtime.Bit) (concatBits (leftSize := 1) (rightSize := 4) (0b0 : Runtime.Bit) (concatBits (leftSize := 1) (rightSize := 3) (0b0 : Runtime.Bit) (concatBits (leftSize := 1) (rightSize := 2) (0b0 : Runtime.Bit) (concatBits (leftSize := 1) (rightSize := 1) exceptions_bits_1_1 exceptions_bits_0_0))))
 
   return (r, exceptions)
 

@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction; do not edit.
--- Source SHA256: c4e131b24af478d778b64e0b568b048213e7f387eebae7429286467c86bf1da2
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
 import X86.Helpers.Current_Mode
 import X86.Helpers.Execution_Mode
@@ -34,6 +33,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Physical_Mem_Read.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Load_Interrupt_Or_Trap_Gate_Descriptor
     (event_type : Vectored_Event_Type) (vector : Int) (selector : Segment_Selector) :

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Vector_Mem_Read; do not edit.
--- Source SHA256: b067c12063108f99a7fa9299e57fcb9ee72f5a92985b257ccf3c7e732f9cedfb
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Vector_Mem_Read)
 import X86.Runtime
 import X86.BitWidth
@@ -29,8 +28,8 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
--- Retain checked width facts for dependent casts; their proofs are erased.
 def Vector_Mem_Read
     (size element_size : Int) (is_broadcast : Bool) (ea_segment : Segment) (effective_address : Bits 64) :
     Runtime.SpecM Exception (State σ) (Bits size) := do

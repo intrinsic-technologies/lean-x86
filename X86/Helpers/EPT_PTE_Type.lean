@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: EPT_PTE_Type; do not edit.
--- Source SHA256: eebff518f9c261408148805bace3befaeaddccd373c5b9c83bdef8623c3b4019
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=EPT_PTE_Type)
 import X86.Runtime
 

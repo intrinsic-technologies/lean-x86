@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Null_Segment_Selector; do not edit.
--- Source SHA256: f8c5e2a636ccd670990790bddc285fc6635baf8e6729eb4c5a62d2f492feab7c
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Null_Segment_Selector)
 import X86.Runtime
 import X86.Helpers.Segment_Selector

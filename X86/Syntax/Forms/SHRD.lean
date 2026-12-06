@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/SHRD.xml; do not edit.
+-- Generated from data/instruction/SHRD.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,13 +6,9 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.SHRD where
-  -- SHRD_GPRv_GPRv_CL: REG0=GPRv_B():rcw REG1=GPRv_R():r REG2=XED_REG_CL:r:IMPL
   | SHRD_GPRv_GPRv_CL (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- SHRD_GPRv_GPRv_IMMb: REG0=GPRv_B():rcw REG1=GPRv_R():r IMM0:r:b
   | SHRD_GPRv_GPRv_IMMb (reg0 : Registers.GPRv) (reg1 : Registers.GPRv) (imm0 : Immediate)
-  -- SHRD_MEMv_GPRv_CL: MEM0:rcw:v REG0=GPRv_R():r REG1=XED_REG_CL:r:IMPL
   | SHRD_MEMv_GPRv_CL (mem0 : MemoryOperand) (reg0 : Registers.GPRv)
-  -- SHRD_MEMv_GPRv_IMMb: MEM0:rcw:v REG0=GPRv_R():r IMM0:r:b
   | SHRD_MEMv_GPRv_IMMb (mem0 : MemoryOperand) (reg0 : Registers.GPRv) (imm0 : Immediate)
   deriving Repr, BEq, Inhabited
 

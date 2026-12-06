@@ -1,5 +1,4 @@
--- Generated from data/instruction/ENDBR64.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 0cb4609a692ce9130bbda2a9b530d9d42b6f98b74d7572f84656201db10c3e6a
+-- Generated from data/instruction/ENDBR64.xml; do not edit.
 -- Description: data/sdm/ENDBR64.docbook
 -- Terminate an indirect branch in 64 bit mode.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=ENDBR64)
@@ -28,6 +27,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Physical_Mem_Read.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.ENDBR64  : Runtime.SpecM Exception (State σ) Unit := do
   if (← Is_End_Branch_Enabled (← get).CPL) then
@@ -36,8 +36,6 @@ def Instructions.Operations.ENDBR64  : Runtime.SpecM Exception (State σ) Unit :
     else
       CET.Check_Endbranch (← get).CPL
 
--- ENDBR64: F3 0F 1E FA
--- CPUID group: CET
 def Instructions.ENDBR64
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_Logical_Address_Is_Readable; do not edit.
--- Source SHA256: 15fc25c53efa63e454fafdfd1f900a4b3dce1a2005ac326889840f84dbe7c45e
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_Logical_Address_Is_Readable)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -28,13 +27,14 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Check_Logical_Address_Is_Readable
     (segment : Segment) (offset : Bits 64) (size : Int) :
     Runtime.SpecM Exception (State σ) Unit := do
   Check_Read_Permission segment
 
-  Runtime.assert (decide (size > 0))
+  Runtime.assert (size > 0)
   Runtime.assert ((← Std.Integer.Positive_Remainder size 8) == 0)
   let logical : Address_Translation ← Create_Logical_Address segment offset size
   let linear : Address_Translation ← Translate_Logical_To_Linear logical Memory_Alignment_Type.Normal_Alignment (← get).CS false

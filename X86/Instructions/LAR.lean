@@ -1,5 +1,4 @@
--- Generated from data/instruction/LAR.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 6e59d729d78c402d268881db20cb5bdf97eae729aa20ce600222fe3d33077c1e
+-- Generated from data/instruction/LAR.xml; do not edit.
 -- Description: data/sdm/LAR.docbook
 -- Loads the access rights from the segment descriptor specified by the second operand (source
 -- operand) into the first operand (destination operand) and sets the ZF flag in the EFLAGS
@@ -54,6 +53,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.LAR
@@ -62,7 +62,7 @@ def Instructions.Operations.LAR
   Runtime.assert (operand_size == 16 || operand_size == 32 || operand_size == 64)
   Runtime.assert (src_size == 16 || src_size == 32 || src_size == 64)
 
-  let segment_selector : Segment_Selector ← src[0 +: 16]
+  let segment_selector : Segment_Selector := src[0 +: 16]
   let mut result : Bits operand_size ← Std.Bits.Zero operand_size
 
   let valid_segment : Bool ← do
@@ -70,7 +70,7 @@ def Instructions.Operations.LAR
       let valid_segment : Bool := false
       pure valid_segment
     else
-      let descriptor_index : Int := Unsigned (← concatBits (leftSize := 13) (rightSize := 3) (Segment_Selector.Index segment_selector) (0 : Bits 3))
+      let descriptor_index : Int := Unsigned (concatBits (leftSize := 13) (rightSize := 3) (Segment_Selector.Index segment_selector) (0b000 : Bits 3))
       let _base : Bits 64 ← do
         if (← Is_Local_Segment_Selector segment_selector) then
           Get_Segment_Base (← get).LDTR
@@ -96,7 +96,6 @@ def Instructions.Operations.LAR
               let valid_segment : Bool ← do
                 if (← Current_Mode) == Execution_Mode.IA32e_Mode then
                   let mut valid_segment : Bool := ((seg_type == Segment_Type.System_LDT) || (seg_type == Segment_Type.System_TSS_Available) || (seg_type == Segment_Type.System_TSS_Busy) || (seg_type == Segment_Type.System_Call_Gate))
-                  -- IA-32e system descriptors are 16 bytes; check that the complete descriptor fits
                   if (valid_segment and decide (descriptor_index + 15 > limit)) then
                     valid_segment := false
                   pure valid_segment
@@ -113,42 +112,36 @@ def Instructions.Operations.LAR
               valid_segment := false
 
           if valid_segment then
-            RFLAGS.setZF 1
-            Runtime.assert (decide (7 < operand_size))
-            result := (← setSliceChecked result 0 8 (← Std.Bits.Zero 8))
-            Runtime.assert (decide (11 < operand_size))
-            result := (← setSliceChecked result 8 4 (← Segment_Descriptor.«Type».partial segment.descriptor))
-            Runtime.assert (decide (12 < operand_size))
-            result := (← setSliceChecked result 12 1 (← Segment_Descriptor.S.partial segment.descriptor))
-            Runtime.assert (decide (14 < operand_size))
-            result := (← setSliceChecked result 13 2 (← Segment_Descriptor.DPL.partial segment.descriptor))
-            Runtime.assert (decide (15 < operand_size))
-            result := (← setSliceChecked result 15 1 (← Segment_Descriptor.P.partial segment.descriptor))
+            RFLAGS.setZF 0b1
+            result := (assignSlice result 0 8 (← Std.Bits.Zero 8))
+            result := (assignSlice result 8 4 (← Segment_Descriptor.«Type».partial segment.descriptor))
+            result := (assignSlice result 12 1 (← Segment_Descriptor.S.partial segment.descriptor))
+            result := (assignSlice result 13 2 (← Segment_Descriptor.DPL.partial segment.descriptor))
+            result := (assignSlice result 15 1 (← Segment_Descriptor.P.partial segment.descriptor))
 
             if (decide (operand_size > 16)) then
-              Runtime.assert (decide (19 < operand_size))
-              result := (← setSliceChecked result 16 4 (← UNSPECIFIED (size := 4)))
-              Runtime.assert (decide (20 < operand_size))
-              result := (← setSliceChecked result 20 1 (← Segment_Descriptor.AVL.partial segment.descriptor))
-              Runtime.assert (decide (21 < operand_size))
-              result := (← setSliceChecked result 21 1 (← Segment_Descriptor.L.partial segment.descriptor))
-              Runtime.assert (decide (22 < operand_size))
-              result := (← setSliceChecked result 22 1 (← Segment_Descriptor.D.partial segment.descriptor))
-              Runtime.assert (decide (23 < operand_size))
-              result := (← setSliceChecked result 23 1 (← Segment_Descriptor.G.partial segment.descriptor))
-              Runtime.assert (decide (31 < operand_size))
-              result := (← setSliceChecked result 24 8 (← Std.Bits.Zero 8))
+              Runtime.assert (19 < operand_size)
+              result := (assignSlice result 16 4 (← UNSPECIFIED (size := 4)))
+              Runtime.assert (20 < operand_size)
+              result := (assignSlice result 20 1 (← Segment_Descriptor.AVL.partial segment.descriptor))
+              Runtime.assert (21 < operand_size)
+              result := (assignSlice result 21 1 (← Segment_Descriptor.L.partial segment.descriptor))
+              Runtime.assert (22 < operand_size)
+              result := (assignSlice result 22 1 (← Segment_Descriptor.D.partial segment.descriptor))
+              Runtime.assert (23 < operand_size)
+              result := (assignSlice result 23 1 (← Segment_Descriptor.G.partial segment.descriptor))
+              Runtime.assert (31 < operand_size)
+              result := (assignSlice result 24 8 (← Std.Bits.Zero 8))
           pure valid_segment
       pure valid_segment
 
   if (not valid_segment) then
-    RFLAGS.setZF 0
+    RFLAGS.setZF 0b0
     result := (← UNSPECIFIED (size := operand_size))
 
   let write_result : Bool := valid_segment
   return (result, write_result)
 
--- LAR_GPRv_GPRv: 0F 02 /r
 def Instructions.LAR_GPRv_GPRv
     (ip : Bits 64) (context : Instruction_Context) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -156,7 +149,7 @@ def Instructions.LAR_GPRv_GPRv
 
   let src_size : Int := operand_size
 
-  let src : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -172,9 +165,8 @@ def Instructions.LAR_GPRv_GPRv
   let (result, write_result) ← Instructions.Operations.LAR operand_size src_size (BitVec.cast (by omega) src : Bits src_size)
 
   if write_result then
-    Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+    Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- LAR_GPRv_MEMw: 0F 02 /r
 def Instructions.LAR_GPRv_MEMw
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -202,6 +194,6 @@ def Instructions.LAR_GPRv_MEMw
   let (result, write_result) ← Instructions.Operations.LAR operand_size src_size src
 
   if write_result then
-    Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+    Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
 end X86

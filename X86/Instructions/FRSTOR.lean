@@ -1,5 +1,4 @@
--- Generated from data/instruction/FRSTOR.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: acaeea4312eff4a7cf579bc2551fbef155b64ee517d609a520d5bca8e49ad552
+-- Generated from data/instruction/FRSTOR.xml; do not edit.
 -- Description: data/sdm/FRSTOR.docbook
 -- Loads the FPU state (operating environment and register stack) from the memory area specified
 -- with the source operand.
@@ -46,6 +45,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.FRSTOR
@@ -54,9 +54,7 @@ def Instructions.Operations.FRSTOR
   Runtime.assert (operand_size == 16 || operand_size == 32 || operand_size == 64)
   Runtime.assert (address_size == 16 || address_size == 32 || address_size == 64)
 
-  -- check readability of the first byte
   Check_Logical_Address_Is_Readable segment effective_address 8
-  -- check readability of the last byte
   let fp_image_size : Int := if operand_size == 16 then 94 else 108
   Check_Logical_Address_Is_Readable segment (← Std.Bits.Subtract_int (n := 64) (← Std.Bits.Add_int (n := 64) effective_address fp_image_size) 1) 8
 
@@ -70,17 +68,14 @@ def Instructions.Operations.FRSTOR
   modify ({ · with FP87_FCS := fcs })
   modify ({ · with FP87_FOP := fop })
 
-  -- FP registers
   let fp_offset : Int := if operand_size == 16 then 14 else 28
   for i in intRange (0 : Int) (7 : Int) do
     let offset : Bits 64 ← Calculate_Offset effective_address (fp_offset + i * 10) address_size
     ST_write i (← Logical_Mem_Read segment offset 80 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
 
-  -- now that FP regsister are loaded, update tag word information
   modify ({ · with FP87_Tag_Word := tag_word })
   FP87_Tag_Word.assign (← FP87.Expand_Abridged_Tag_Word (← FP87.Calculate_Abridged_Tag_Word))
 
--- FRSTOR_MEMmem108_0: DD /4
 def Instructions.FRSTOR_MEMmem108_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -104,7 +99,6 @@ def Instructions.FRSTOR_MEMmem108_0
 
   Instructions.Operations.FRSTOR operand_size address_size segment effective_address
 
--- FRSTOR_MEMmem108_1: DD /4
 def Instructions.FRSTOR_MEMmem108_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -131,7 +125,6 @@ def Instructions.FRSTOR_MEMmem108_1
 
   Instructions.Operations.FRSTOR operand_size address_size segment effective_address
 
--- FRSTOR_MEMmem108_2: DD /4
 def Instructions.FRSTOR_MEMmem108_2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -146,7 +139,7 @@ def Instructions.FRSTOR_MEMmem108_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   if (not (← FP87.Is_Enabled)) then
@@ -158,7 +151,6 @@ def Instructions.FRSTOR_MEMmem108_2
 
   Instructions.Operations.FRSTOR operand_size address_size segment effective_address
 
--- FRSTOR_MEMmem108_3: DD /4
 def Instructions.FRSTOR_MEMmem108_3
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -173,7 +165,7 @@ def Instructions.FRSTOR_MEMmem108_3
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -188,7 +180,6 @@ def Instructions.FRSTOR_MEMmem108_3
 
   Instructions.Operations.FRSTOR operand_size address_size segment effective_address
 
--- FRSTOR_MEMmem94_0: DD /4
 def Instructions.FRSTOR_MEMmem94_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -215,7 +206,6 @@ def Instructions.FRSTOR_MEMmem94_0
 
   Instructions.Operations.FRSTOR operand_size address_size segment effective_address
 
--- FRSTOR_MEMmem94_1: DD /4
 def Instructions.FRSTOR_MEMmem94_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -239,7 +229,6 @@ def Instructions.FRSTOR_MEMmem94_1
 
   Instructions.Operations.FRSTOR operand_size address_size segment effective_address
 
--- FRSTOR_MEMmem94_2: DD /4
 def Instructions.FRSTOR_MEMmem94_2
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -254,7 +243,7 @@ def Instructions.FRSTOR_MEMmem94_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if (not (← FP87.Is_Enabled)) then

@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 1106f2afac15a377235875f318385f9838c68fc0d5576446a0e69a5e8f3d166e
+-- Generated from data/instruction/CLFLUSH.xml, with a local correction; do not edit.
 -- Invalidates from every level of the cache hierarchy in the cache coherence domain the cache line
 -- that contains the linear address specified with the memory operand.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=CLFLUSH)
@@ -37,6 +36,7 @@ variable
   [X86.__Physical_Mem_Fetch.Binding σ]
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.CLFLUSH
@@ -48,8 +48,6 @@ def Instructions.Operations.CLFLUSH
 
   Cache.Flush_By_Address linear.linear_address true
 
--- CLFLUSH_MEMmprefetch: NP 0F AE /7
--- CPUID group: CLFSH
 def Instructions.CLFLUSH_MEMmprefetch
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

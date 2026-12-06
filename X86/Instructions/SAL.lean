@@ -1,5 +1,4 @@
--- Generated from data/instruction/SAL-SAR-SHL-SHR.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: bf9c1de018d2022556e61b9e638aa1799aa87b8746e251b1f0f8d61d77d8e070
+-- Generated from data/instruction/SAL-SAR-SHL-SHR.xml; do not edit.
 -- Description: data/sdm/SAL-SAR-SHL-SHR.docbook
 -- Shifts the bits in the first operand (destination operand) to the left or right by the number of
 -- bits specified in the second operand (count operand).
@@ -52,6 +51,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.SHL
@@ -60,7 +60,7 @@ def Instructions.Operations.SHL
   Runtime.assert (operand_size == 8 || operand_size == 16 || operand_size == 32 || operand_size == 64)
 
   let count_size : Int := if operand_size == 64 then 6 else 5
-  let count : Int := Unsigned (← src2[0 +: count_size])
+  let count : Int := Unsigned (← require src2[0 +: count_size])
 
   let mut result : Bits operand_size := src1
   if (count != 0) then
@@ -68,17 +68,17 @@ def Instructions.Operations.SHL
     -- todo: the following loop matches the SDM - but I think it would
     -- be clearer to perform a direct shift of 'count' bits
     for _i in intRange (0 : Int) (count - 1) do
-      CF := (← result[operand_size - 1 +: 1])
+      CF := result[operand_size - 1 +: 1]
       result := (← Std.Bits.Shift_Left_Logical (size := operand_size) result 1)
 
     if (count == 1) then
-      RFLAGS.setOF ((← result[operand_size - 1 +: 1]) xor CF)
+      RFLAGS.setOF (result[operand_size - 1 +: 1] xor CF)
     else
       RFLAGS.setOF (← UNSPECIFIED (size := 1))
-    RFLAGS.setSF (← result[operand_size - 1 +: 1])
+    RFLAGS.setSF result[operand_size - 1 +: 1]
     RFLAGS.setZF (← Bit (← Std.Bits.Is_Zero (size := operand_size) result))
     RFLAGS.setAF (← UNSPECIFIED (size := 1))
-    RFLAGS.setPF (← Bit (← Std.Bits.Is_Parity_Even (size := 8) (← result[0 +: 8])))
+    RFLAGS.setPF (← Bit (← Std.Bits.Is_Parity_Even (size := 8) result[0 +: 8]))
     RFLAGS.setCF CF
   return result
 
@@ -88,7 +88,7 @@ def Instructions.Operations.SHR
   Runtime.assert (operand_size == 8 || operand_size == 16 || operand_size == 32 || operand_size == 64)
 
   let count_size : Int := if operand_size == 64 then 6 else 5
-  let count : Int := Unsigned (← src2[0 +: count_size])
+  let count : Int := Unsigned (← require src2[0 +: count_size])
 
   let mut result : Bits operand_size := src1
   if (count != 0) then
@@ -96,17 +96,17 @@ def Instructions.Operations.SHR
     -- be clearer to perform a direct shift of 'count' bits
     let mut CF : Runtime.Bit ← RFLAGS.CF
     for _i in intRange (0 : Int) (count - 1) do
-      CF := (← result[0 +: 1])
+      CF := result[0 +: 1]
       result := (← Std.Bits.Shift_Right_Logical (size := operand_size) result 1)
 
     if (count == 1) then
-      RFLAGS.setOF (← src1[operand_size - 1 +: 1])
+      RFLAGS.setOF src1[operand_size - 1 +: 1]
     else
       RFLAGS.setOF (← UNSPECIFIED (size := 1))
-    RFLAGS.setSF (← result[operand_size - 1 +: 1])
+    RFLAGS.setSF result[operand_size - 1 +: 1]
     RFLAGS.setZF (← Bit (← Std.Bits.Is_Zero (size := operand_size) result))
     RFLAGS.setAF (← UNSPECIFIED (size := 1))
-    RFLAGS.setPF (← Bit (← Std.Bits.Is_Parity_Even (size := 8) (← result[0 +: 8])))
+    RFLAGS.setPF (← Bit (← Std.Bits.Is_Parity_Even (size := 8) result[0 +: 8]))
     RFLAGS.setCF CF
   return result
 
@@ -116,7 +116,7 @@ def Instructions.Operations.SAR
   Runtime.assert (operand_size == 8 || operand_size == 16 || operand_size == 32 || operand_size == 64)
 
   let count_size : Int := if operand_size == 64 then 6 else 5
-  let count : Int := Unsigned (← src2[0 +: count_size])
+  let count : Int := Unsigned (← require src2[0 +: count_size])
 
   let mut result : Bits operand_size := src1
   if (count != 0) then
@@ -124,27 +124,26 @@ def Instructions.Operations.SAR
     -- todo: the following loop matches the SDM - but I think it would
     -- be clearer to perform a direct shift of 'count' bits
     for _i in intRange (0 : Int) (count - 1) do
-      CF := (← result[0 +: 1])
+      CF := result[0 +: 1]
       result := (← Std.Bits.Shift_Right_Arithmetic (size := operand_size) result 1)
 
     if (count == 1) then
-      RFLAGS.setOF 0
+      RFLAGS.setOF 0b0
     else
       RFLAGS.setOF (← UNSPECIFIED (size := 1))
-    RFLAGS.setSF (← result[operand_size - 1 +: 1])
+    RFLAGS.setSF result[operand_size - 1 +: 1]
     RFLAGS.setZF (← Bit (← Std.Bits.Is_Zero (size := operand_size) result))
     RFLAGS.setAF (← UNSPECIFIED (size := 1))
-    RFLAGS.setPF (← Bit (← Std.Bits.Is_Parity_Even (size := 8) (← result[0 +: 8])))
+    RFLAGS.setPF (← Bit (← Std.Bits.Is_Parity_Even (size := 8) result[0 +: 8]))
     RFLAGS.setCF CF
   return result
 
--- SHL_GPR8_IMMb_C0r4: C0 /4 ib
 def Instructions.SHL_GPR8_IMMb_C0r4
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
   let src2 : Bits 8 ← Mem_Fetch ip 8
 
   if context.lock_prefix_present then
@@ -154,9 +153,8 @@ def Instructions.SHL_GPR8_IMMb_C0r4
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SHL_MEMb_IMMb_C0r4: C0 /4 ib
 def Instructions.SHL_MEMb_IMMb_C0r4
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -179,13 +177,12 @@ def Instructions.SHL_MEMb_IMMb_C0r4
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHR_GPR8_IMMb: C0 /5 ib
 def Instructions.SHR_GPR8_IMMb
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
   let src2 : Bits 8 ← Mem_Fetch ip 8
 
   if context.lock_prefix_present then
@@ -195,9 +192,8 @@ def Instructions.SHR_GPR8_IMMb
 
   let result : Bits operand_size ← Instructions.Operations.SHR operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SHR_MEMb_IMMb: C0 /5 ib
 def Instructions.SHR_MEMb_IMMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -220,13 +216,12 @@ def Instructions.SHR_MEMb_IMMb
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHL_GPR8_IMMb_C0r6: C0 /6 ib
 def Instructions.SHL_GPR8_IMMb_C0r6
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
   let src2 : Bits 8 ← Mem_Fetch ip 8
 
   if context.lock_prefix_present then
@@ -236,9 +231,8 @@ def Instructions.SHL_GPR8_IMMb_C0r6
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SHL_MEMb_IMMb_C0r6: C0 /6 ib
 def Instructions.SHL_MEMb_IMMb_C0r6
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -261,13 +255,12 @@ def Instructions.SHL_MEMb_IMMb_C0r6
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SAR_GPR8_IMMb: C0 /7 ib
 def Instructions.SAR_GPR8_IMMb
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
   let src2 : Bits 8 ← Mem_Fetch ip 8
 
   if context.lock_prefix_present then
@@ -277,9 +270,8 @@ def Instructions.SAR_GPR8_IMMb
 
   let result : Bits operand_size ← Instructions.Operations.SAR operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SAR_MEMb_IMMb: C0 /7 ib
 def Instructions.SAR_MEMb_IMMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -302,13 +294,12 @@ def Instructions.SAR_MEMb_IMMb
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHL_GPRv_IMMb_C1r4: C1 /4 ib
 def Instructions.SHL_GPRv_IMMb_C1r4
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
   let src2 : Bits 8 ← Mem_Fetch ip 8
 
   if context.lock_prefix_present then
@@ -318,9 +309,8 @@ def Instructions.SHL_GPRv_IMMb_C1r4
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SHL_MEMv_IMMb_C1r4: C1 /4 ib
 def Instructions.SHL_MEMv_IMMb_C1r4
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -342,13 +332,12 @@ def Instructions.SHL_MEMv_IMMb_C1r4
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHR_GPRv_IMMb: C1 /5 ib
 def Instructions.SHR_GPRv_IMMb
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
   let src2 : Bits 8 ← Mem_Fetch ip 8
 
   if context.lock_prefix_present then
@@ -358,9 +347,8 @@ def Instructions.SHR_GPRv_IMMb
 
   let result : Bits operand_size ← Instructions.Operations.SHR operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SHR_MEMv_IMMb: C1 /5 ib
 def Instructions.SHR_MEMv_IMMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -382,13 +370,12 @@ def Instructions.SHR_MEMv_IMMb
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHL_GPRv_IMMb_C1r6: C1 /6 ib
 def Instructions.SHL_GPRv_IMMb_C1r6
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
   let src2 : Bits 8 ← Mem_Fetch ip 8
 
   if context.lock_prefix_present then
@@ -398,9 +385,8 @@ def Instructions.SHL_GPRv_IMMb_C1r6
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SHL_MEMv_IMMb_C1r6: C1 /6 ib
 def Instructions.SHL_MEMv_IMMb_C1r6
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -422,13 +408,12 @@ def Instructions.SHL_MEMv_IMMb_C1r6
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SAR_GPRv_IMMb: C1 /7 ib
 def Instructions.SAR_GPRv_IMMb
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
   let src2 : Bits 8 ← Mem_Fetch ip 8
 
   if context.lock_prefix_present then
@@ -438,9 +423,8 @@ def Instructions.SAR_GPRv_IMMb
 
   let result : Bits operand_size ← Instructions.Operations.SAR operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SAR_MEMv_IMMb: C1 /7 ib
 def Instructions.SAR_MEMv_IMMb
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -462,14 +446,13 @@ def Instructions.SAR_MEMv_IMMb
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHL_GPRv_ONE_D1r4: D1 /4
 def Instructions.SHL_GPRv_ONE_D1r4
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
-  let src2 : Bits 8 := 1
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src2 : Bits 8 := 0b00000001
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -478,9 +461,8 @@ def Instructions.SHL_GPRv_ONE_D1r4
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SHL_MEMv_ONE_D1r4: D1 /4
 def Instructions.SHL_MEMv_ONE_D1r4
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -489,7 +471,7 @@ def Instructions.SHL_MEMv_ONE_D1r4
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits 8 := 1
+  let src2 : Bits 8 := 0b00000001
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -502,14 +484,13 @@ def Instructions.SHL_MEMv_ONE_D1r4
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHR_GPRv_ONE: D1 /5
 def Instructions.SHR_GPRv_ONE
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
-  let src2 : Bits 8 := 1
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src2 : Bits 8 := 0b00000001
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -518,9 +499,8 @@ def Instructions.SHR_GPRv_ONE
 
   let result : Bits operand_size ← Instructions.Operations.SHR operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SHR_MEMv_ONE: D1 /5
 def Instructions.SHR_MEMv_ONE
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -529,7 +509,7 @@ def Instructions.SHR_MEMv_ONE
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits 8 := 1
+  let src2 : Bits 8 := 0b00000001
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -542,14 +522,13 @@ def Instructions.SHR_MEMv_ONE
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHL_GPRv_ONE_D1r6: D1 /6
 def Instructions.SHL_GPRv_ONE_D1r6
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
-  let src2 : Bits 8 := 1
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src2 : Bits 8 := 0b00000001
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -558,9 +537,8 @@ def Instructions.SHL_GPRv_ONE_D1r6
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SHL_MEMv_ONE_D1r6: D1 /6
 def Instructions.SHL_MEMv_ONE_D1r6
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -569,7 +547,7 @@ def Instructions.SHL_MEMv_ONE_D1r6
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits 8 := 1
+  let src2 : Bits 8 := 0b00000001
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -582,14 +560,13 @@ def Instructions.SHL_MEMv_ONE_D1r6
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SAR_GPRv_ONE: D1 /7
 def Instructions.SAR_GPRv_ONE
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
-  let src2 : Bits 8 := 1
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src2 : Bits 8 := 0b00000001
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -598,9 +575,8 @@ def Instructions.SAR_GPRv_ONE
 
   let result : Bits operand_size ← Instructions.Operations.SAR operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SAR_MEMv_ONE: D1 /7
 def Instructions.SAR_MEMv_ONE
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -609,7 +585,7 @@ def Instructions.SAR_MEMv_ONE
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits 8 := 1
+  let src2 : Bits 8 := 0b00000001
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -622,13 +598,12 @@ def Instructions.SAR_MEMv_ONE
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHL_GPRv_CL_D3r4: D3 /4
 def Instructions.SHL_GPRv_CL_D3r4
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
   let src2 : Bits 8 ← CL
 
   if context.lock_prefix_present then
@@ -638,9 +613,8 @@ def Instructions.SHL_GPRv_CL_D3r4
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SHL_MEMv_CL_D3r4: D3 /4
 def Instructions.SHL_MEMv_CL_D3r4
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -662,13 +636,12 @@ def Instructions.SHL_MEMv_CL_D3r4
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHR_GPRv_CL: D3 /5
 def Instructions.SHR_GPRv_CL
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
   let src2 : Bits 8 ← CL
 
   if context.lock_prefix_present then
@@ -678,9 +651,8 @@ def Instructions.SHR_GPRv_CL
 
   let result : Bits operand_size ← Instructions.Operations.SHR operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SHR_MEMv_CL: D3 /5
 def Instructions.SHR_MEMv_CL
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -702,13 +674,12 @@ def Instructions.SHR_MEMv_CL
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHL_GPRv_CL_D3r6: D3 /6
 def Instructions.SHL_GPRv_CL_D3r6
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
   let src2 : Bits 8 ← CL
 
   if context.lock_prefix_present then
@@ -718,9 +689,8 @@ def Instructions.SHL_GPRv_CL_D3r6
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SHL_MEMv_CL_D3r6: D3 /6
 def Instructions.SHL_MEMv_CL_D3r6
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -742,13 +712,12 @@ def Instructions.SHL_MEMv_CL_D3r6
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SAR_GPRv_CL: D3 /7
 def Instructions.SAR_GPRv_CL
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := context.operand_size
 
-  let src1 : Bits operand_size ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
+  let src1 : Bits operand_size ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) operand_size
   let src2 : Bits 8 ← CL
 
   if context.lock_prefix_present then
@@ -758,9 +727,8 @@ def Instructions.SAR_GPRv_CL
 
   let result : Bits operand_size ← Instructions.Operations.SAR operand_size src1 src2
 
-  Write_GPR (size := operand_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
+  Write_GPR (size := operand_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) result
 
--- SAR_MEMv_CL: D3 /7
 def Instructions.SAR_MEMv_CL
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -782,14 +750,13 @@ def Instructions.SAR_MEMv_CL
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHL_GPR8_ONE_D0r4: D0 /4
 def Instructions.SHL_GPR8_ONE_D0r4
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
-  let src2 : Bits 8 := 1
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src2 : Bits 8 := 0b00000001
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -798,9 +765,8 @@ def Instructions.SHL_GPR8_ONE_D0r4
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SHL_MEMb_ONE_D0r4: D0 /4
 def Instructions.SHL_MEMb_ONE_D0r4
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -810,7 +776,7 @@ def Instructions.SHL_MEMb_ONE_D0r4
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits 8 := 1
+  let src2 : Bits 8 := 0b00000001
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -823,14 +789,13 @@ def Instructions.SHL_MEMb_ONE_D0r4
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHR_GPR8_ONE: D0 /5
 def Instructions.SHR_GPR8_ONE
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
-  let src2 : Bits 8 := 1
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src2 : Bits 8 := 0b00000001
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -839,9 +804,8 @@ def Instructions.SHR_GPR8_ONE
 
   let result : Bits operand_size ← Instructions.Operations.SHR operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SHR_MEMb_ONE: D0 /5
 def Instructions.SHR_MEMb_ONE
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -851,7 +815,7 @@ def Instructions.SHR_MEMb_ONE
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits 8 := 1
+  let src2 : Bits 8 := 0b00000001
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -864,14 +828,13 @@ def Instructions.SHR_MEMb_ONE
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHL_GPR8_ONE_D0r6: D0 /6
 def Instructions.SHL_GPR8_ONE_D0r6
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
-  let src2 : Bits 8 := 1
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src2 : Bits 8 := 0b00000001
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -880,9 +843,8 @@ def Instructions.SHL_GPR8_ONE_D0r6
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SHL_MEMb_ONE_D0r6: D0 /6
 def Instructions.SHL_MEMb_ONE_D0r6
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -892,7 +854,7 @@ def Instructions.SHL_MEMb_ONE_D0r6
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits 8 := 1
+  let src2 : Bits 8 := 0b00000001
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -905,14 +867,13 @@ def Instructions.SHL_MEMb_ONE_D0r6
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SAR_GPR8_ONE: D0 /7
 def Instructions.SAR_GPR8_ONE
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
-  let src2 : Bits 8 := 1
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src2 : Bits 8 := 0b00000001
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -921,9 +882,8 @@ def Instructions.SAR_GPR8_ONE
 
   let result : Bits operand_size ← Instructions.Operations.SAR operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SAR_MEMb_ONE: D0 /7
 def Instructions.SAR_MEMb_ONE
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -933,7 +893,7 @@ def Instructions.SAR_MEMb_ONE
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src2 : Bits 8 := 1
+  let src2 : Bits 8 := 0b00000001
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -946,13 +906,12 @@ def Instructions.SAR_MEMb_ONE
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHL_GPR8_CL_D2r4: D2 /4
 def Instructions.SHL_GPR8_CL_D2r4
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
   let src2 : Bits 8 ← CL
 
   if context.lock_prefix_present then
@@ -962,9 +921,8 @@ def Instructions.SHL_GPR8_CL_D2r4
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SHL_MEMb_CL_D2r4: D2 /4
 def Instructions.SHL_MEMb_CL_D2r4
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -987,13 +945,12 @@ def Instructions.SHL_MEMb_CL_D2r4
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHR_GPR8_CL: D2 /5
 def Instructions.SHR_GPR8_CL
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
   let src2 : Bits 8 ← CL
 
   if context.lock_prefix_present then
@@ -1003,9 +960,8 @@ def Instructions.SHR_GPR8_CL
 
   let result : Bits operand_size ← Instructions.Operations.SHR operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SHR_MEMb_CL: D2 /5
 def Instructions.SHR_MEMb_CL
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -1028,13 +984,12 @@ def Instructions.SHR_MEMb_CL
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SHL_GPR8_CL_D2r6: D2 /6
 def Instructions.SHL_GPR8_CL_D2r6
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
   let src2 : Bits 8 ← CL
 
   if context.lock_prefix_present then
@@ -1044,9 +999,8 @@ def Instructions.SHL_GPR8_CL_D2r6
 
   let result : Bits operand_size ← Instructions.Operations.SHL operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SHL_MEMb_CL_D2r6: D2 /6
 def Instructions.SHL_MEMb_CL_D2r6
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -1069,13 +1023,12 @@ def Instructions.SHL_MEMb_CL_D2r6
 
   Logical_Mem_Write (size := operand_size) segment effective_address result Memory_Alignment_Type.Normal_Alignment false false Memory_Type.Memory_Type_Unknown false
 
--- SAR_GPR8_CL: D2 /7
 def Instructions.SAR_GPR8_CL
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let operand_size : Int := 8
 
-  let src1 : Bits 8 ← Read_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
+  let src1 : Bits 8 ← Read_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present)
   let src2 : Bits 8 ← CL
 
   if context.lock_prefix_present then
@@ -1085,9 +1038,8 @@ def Instructions.SAR_GPR8_CL
 
   let result : Bits operand_size ← Instructions.Operations.SAR operand_size src1 src2
 
-  Write_GPR8 (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
+  Write_GPR8 (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) (context.rex_prefix_present or context.rex2_prefix_present or context.vex_prefix_present or context.evex_prefix_present) result
 
--- SAR_MEMb_CL: D2 /7
 def Instructions.SAR_MEMb_CL
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: VMX::Check_CR3_Target; do not edit.
--- Source SHA256: 90326df8602f0531f2cf088196fd784a6a6845ee327ebfbdef2bfd7f6efc678d
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=VMX%3A%3ACheck_CR3_Target)
 import X86.Runtime
 import X86.Helpers.VMX.Get_CR3_Target_Value
@@ -30,7 +29,7 @@ variable
 
 def VMX.Check_CR3_Target (new_value : Bits 64) : Runtime.SpecM Exception (State σ) Unit := do
   if ((← get).VMX_Operation_Mode == VMX_Operation_Type.VMX_Non_Root) then
-    if ((← VM_Exec_Controls1).CR3_Load_Exiting == 1) then
+    if ((← VM_Exec_Controls1).CR3_Load_Exiting == 0b1) then
       let cr3_target_count : Int := Unsigned (← CR3_Target_Count (← get).Current_VMCS_Pointer)
       let mut is_allowed : Bool := false
 

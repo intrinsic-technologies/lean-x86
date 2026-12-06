@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: CET::Clear_Tracker_Status; do not edit.
--- Source SHA256: bb51b1c8c9ba41f5604f8ca6b89a8986c052b91f6e9bbd05a720a44130fb63d3
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=CET%3A%3AClear_Tracker_Status)
 import X86.Runtime
 import X86.Helpers.IA32_CET
@@ -22,11 +21,11 @@ def CET.Clear_Tracker_Status  : Runtime.SpecM Exception (State σ) Unit := do
 
   let index := (← get).CPL
   let mut IA32_CET_target ← IA32_CET index
-  IA32_CET_target := { IA32_CET_target with TRACKER := (0 : Runtime.Bit) }
+  IA32_CET_target := { IA32_CET_target with TRACKER := (0b0 : Runtime.Bit) }
   IA32_CET_write index IA32_CET_target
   let index_1 := (← get).CPL
   let mut IA32_CET_target_1 ← IA32_CET index_1
-  IA32_CET_target_1 := { IA32_CET_target_1 with SUPPRESS := (0 : Runtime.Bit) }
+  IA32_CET_target_1 := { IA32_CET_target_1 with SUPPRESS := (0b0 : Runtime.Bit) }
   IA32_CET_write index_1 IA32_CET_target_1
 
   modify ({ · with CET_Tracker_Updated := true })

@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/CVTSS2SI.xml; do not edit.
+-- Generated from data/instruction/CVTSS2SI.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,13 +6,9 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.CVTSS2SI where
-  -- CVTSS2SI_GPR32d_MEMss: REG0=GPR32_R():w:d:i32 MEM0:r:ss:f32
   | CVTSS2SI_GPR32d_MEMss (reg0 : Registers.GPR32) (mem0 : MemoryOperand)
-  -- CVTSS2SI_GPR32d_XMMss: REG0=GPR32_R():w:d:i32 REG1=XMM_B():r:ss:f32
   | CVTSS2SI_GPR32d_XMMss (reg0 : Registers.GPR32) (reg1 : Registers.XMM)
-  -- CVTSS2SI_GPR64q_MEMss: REG0=GPR64_R():w:q:i64 MEM0:r:ss:f32
   | CVTSS2SI_GPR64q_MEMss (reg0 : Registers.GPR64) (mem0 : MemoryOperand)
-  -- CVTSS2SI_GPR64q_XMMss: REG0=GPR64_R():w:q:i64 REG1=XMM_B():r:ss:f32
   | CVTSS2SI_GPR64q_XMMss (reg0 : Registers.GPR64) (reg1 : Registers.XMM)
   deriving Repr, BEq, Inhabited
 

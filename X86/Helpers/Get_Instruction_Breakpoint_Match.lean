@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Get_Instruction_Breakpoint_Match; do not edit.
--- Source SHA256: b00746b8b9ae785500ff8d0a636f217b814429900bc4611d3263fb4c59546a88
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Get_Instruction_Breakpoint_Match)
 import X86.Runtime
 import X86.Helpers.BP
@@ -20,6 +19,9 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+
 def Get_Instruction_Breakpoint_Match  : Runtime.SpecM Exception (State σ) (Bool × Bits 4) := do
   let linear_address : Bits 64 ← Compute_Linear_Address (← get).CS (← get).RIP (← get).CS
   let mut address_match : Bool := false
@@ -29,8 +31,8 @@ def Get_Instruction_Breakpoint_Match  : Runtime.SpecM Exception (State σ) (Bool
     let (bp_enabled, bp_cond, bp_address, _) ← Get_Breakpoint_Properties i
 
     if (bp_enabled and bp_cond == BP_InstructionExecution and bp_address == linear_address) then
-      Runtime.assert (decide (i < 4))
-      matched := (← setSliceChecked matched i 1 1)
+      Runtime.assert (i < 4)
+      matched := (assignSlice matched i 1 0b1)
       address_match := true
 
   return (address_match, matched)

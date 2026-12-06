@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Load_Segment_Descriptor; do not edit.
--- Source SHA256: f36c7ad9342ee4b3e68cec8b2b93a7efd5734846cceb1ba8f5b4352ea70361d6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Load_Segment_Descriptor)
 import X86.Runtime
 import X86.Helpers.Calculate_And_Check_Descriptor_Linear_Address
@@ -26,6 +25,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Physical_Mem_Read.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Load_Segment_Descriptor
     (segment_selector : Segment_Selector) (segment : Segment) (is_task_switch : Bool := false) :

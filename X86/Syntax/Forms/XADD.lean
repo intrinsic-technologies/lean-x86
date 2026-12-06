@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/XADD.xml; do not edit.
+-- Generated from data/instruction/XADD.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,17 +6,11 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.XADD where
-  -- XADD_GPR8_GPR8: REG0=GPR8_B():rw REG1=GPR8_R():rw
   | XADD_GPR8_GPR8 (reg0 : Registers.GPR8) (reg1 : Registers.GPR8)
-  -- XADD_GPRv_GPRv: REG0=GPRv_B():rw REG1=GPRv_R():rw
   | XADD_GPRv_GPRv (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
-  -- XADD_LOCK_MEMb_GPR8: MEM0:rw:b REG0=GPR8_R():rw
   | XADD_LOCK_MEMb_GPR8 (mem0 : MemoryOperand) (reg0 : Registers.GPR8)
-  -- XADD_LOCK_MEMv_GPRv: MEM0:rw:v REG0=GPRv_R():rw
   | XADD_LOCK_MEMv_GPRv (mem0 : MemoryOperand) (reg0 : Registers.GPRv)
-  -- XADD_MEMb_GPR8: MEM0:rw:b REG0=GPR8_R():rw
   | XADD_MEMb_GPR8 (mem0 : MemoryOperand) (reg0 : Registers.GPR8)
-  -- XADD_MEMv_GPRv: MEM0:rw:v REG0=GPRv_R():rw
   | XADD_MEMv_GPRv (mem0 : MemoryOperand) (reg0 : Registers.GPRv)
   deriving Repr, BEq, Inhabited
 

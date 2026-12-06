@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Memory_Access_Type; do not edit.
--- Source SHA256: f8ecf5f08467906fc7397990708db1f11539855a72329a653817a4ac2b75f05b
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Memory_Access_Type)
 import X86.Runtime
 

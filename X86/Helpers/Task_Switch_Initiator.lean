@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Task_Switch_Initiator; do not edit.
--- Source SHA256: 1787a046cfaf9cac412a57f4639aea44574eedd5c55d4c89a1647c208f5ad292
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Task_Switch_Initiator)
 import X86.Runtime
 

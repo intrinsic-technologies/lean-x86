@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Write_RSP; do not edit.
--- Source SHA256: 0ee65d49c4f3c340530ca64004709909e48081c99db740474cc0ede24c8476df
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Write_RSP)
 import X86.Runtime
 import X86.Helpers.Merge_GPR

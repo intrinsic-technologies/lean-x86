@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Calculate_And_Check_Descriptor_Linear_Address; do not edit.
--- Source SHA256: 4df2b9f5ef0429e2388b3808cd03ff844d9707f99e5a7975e30601c081fd7666
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Calculate_And_Check_Descriptor_Linear_Address)
 import X86.Runtime
 import X86.Helpers.Get_Error_Code_From_Selector
@@ -29,6 +28,7 @@ variable {σ : Type}
 
 variable
   [X86.Get_CPUID_Value.Binding σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Calculate_And_Check_Descriptor_Linear_Address
     (segment_selector : Segment_Selector) (high is_task_switch : Bool) :
@@ -41,7 +41,7 @@ def Calculate_And_Check_Descriptor_Linear_Address
       Get_Segment_Base (← get).LDTR
     else
       pure (← get).GDTR.base
-  let descriptor_index : Int := Unsigned (← concatBits (leftSize := 13) (rightSize := 3) (Segment_Selector.Index segment_selector) (0 : Bits 3))
+  let descriptor_index : Int := Unsigned (concatBits (leftSize := 13) (rightSize := 3) (Segment_Selector.Index segment_selector) (0b000 : Bits 3))
   let offset : Int := if high then 8 else 0
   let descriptor_linear_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := 64) (← Std.Bits.Add_int (n := 64) (← Std.Bits.Add_int (n := 64) base descriptor_index) offset) 64
 

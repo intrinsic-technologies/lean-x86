@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/ADDPS.xml; do not edit.
+-- Generated from data/instruction/ADDPS.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,9 +6,7 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.ADDPS where
-  -- ADDPS_XMMps_MEMps: REG0=XMM_R():rw:ps MEM0:r:ps
   | ADDPS_XMMps_MEMps (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- ADDPS_XMMps_XMMps: REG0=XMM_R():rw:ps REG1=XMM_B():r:ps
   | ADDPS_XMMps_XMMps (reg0 : Registers.XMM) (reg1 : Registers.XMM)
   deriving Repr, BEq, Inhabited
 

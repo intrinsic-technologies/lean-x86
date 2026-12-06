@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Clear_REX_Prefix; do not edit.
--- Source SHA256: 5f55d6d6c33d1daa2d7bc6d64747b0980ba6b11143fe46d41815e159f6cad13d
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Clear_REX_Prefix)
 import X86.Runtime
 import X86.Helpers.Instruction_Context
@@ -20,10 +19,10 @@ def Clear_REX_Prefix
   let mut context : Instruction_Context := context_in
 
   context := { context with rex_prefix_present := false }
-  context := { context with rex_w := (0 : Runtime.Bit) }
-  context := { context with rex_r3 := (0 : Runtime.Bit) }
-  context := { context with rex_x3 := (0 : Runtime.Bit) }
-  context := { context with rex_b3 := (0 : Runtime.Bit) }
+  context := { context with rex_w := (0b0 : Runtime.Bit) }
+  context := { context with rex_r3 := (0b0 : Runtime.Bit) }
+  context := { context with rex_x3 := (0b0 : Runtime.Bit) }
+  context := { context with rex_b3 := (0b0 : Runtime.Bit) }
 
   return context
 

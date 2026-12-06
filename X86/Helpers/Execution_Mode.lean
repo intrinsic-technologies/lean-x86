@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Execution_Mode; do not edit.
--- Source SHA256: afef63815fec07e27fae27ec980b8da5bf4001b7ff513a1e58302f1fb0c7e4c0
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Execution_Mode)
 import X86.Runtime
 

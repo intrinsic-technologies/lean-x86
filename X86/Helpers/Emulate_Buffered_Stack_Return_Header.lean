@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: 857d4dac6ef7ee715c09ff6f2d456b31ba66543ee920cac09be81173b897ae17
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Cpuid
 import X86.Helpers.Calculate_And_Check_Descriptor_Linear_Address
@@ -56,20 +55,16 @@ inductive Stack_Return_Validation_Reason where
   | Return_Stack_Validation
   deriving Repr, DecidableEq, Inhabited
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Select_Buffered_Stack_Return_Swap.Binding (σ : Type) where
   call (group : Buffered_Stack_Return_Group) (operand_size : Int) (first second : Stack_Return_Read_Request) :
     ReaderT (State σ) (Except (Runtime.Error Empty)) (Bool)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Select_Buffered_Stack_Return_Swap.Binding
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Select_Stack_Return_Validation_Fault.Binding (σ : Type) where
   call (group : Buffered_Stack_Return_Group) (reason : Stack_Return_Validation_Reason) (known_value : Bits 64) (read_fault validation_fault : Exception_Info) :
     ReaderT (State σ) (Except (Runtime.Error Empty)) (Bool)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Select_Stack_Return_Validation_Fault.Binding
 
 variable {σ : Type}
@@ -83,6 +78,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Select_Buffered_Stack_Return_Swap
     (group : Buffered_Stack_Return_Group) (operand_size : Int) (first second : Stack_Return_Read_Request) :
@@ -106,7 +102,7 @@ def Emulate_Stack_Return_Order_Eligible
   Runtime.assert (operand_size == 16 || operand_size == 32 || operand_size == 64)
   Runtime.assert (slots == 2 || slots == 3)
 
-  if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← Is_64Bit_Code_Segment (← get).CS) then pure (← Runtime.readInitialized stack_segment.is_stack) else pure false)) then pure ((← get).VMX_Operation_Mode == VMX_Operation_Type.Outside_VMX_Operation) else pure false)) then pure ((← CR0.PG) == 1) else pure false)) then pure ((← CR0.PE) == 1) else pure false)) then pure ((← CR4.PAE) == 1) else pure false)) then pure ((← get).IA32_EFER.LME == 1) else pure false)) then pure ((← CR4.LA57) == 0) else pure false)) then pure ((← CR0.CD) == 0) else pure false)) then pure ((← CR0.NW) == 0) else pure false)) then pure ((← CR4.CET) == 0) else pure false)) then pure ((← CR4.FRED) == 0) else pure false)) then pure (not (← CPUID_LAM)) else pure false)) then pure (not (← CPUID_LASS) or (← CR4.LASS) == 0) else pure false)) then
+  if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← (do if (← Is_64Bit_Code_Segment (← get).CS) then pure (← Runtime.readInitialized stack_segment.is_stack) else pure false)) then pure ((← get).VMX_Operation_Mode == VMX_Operation_Type.Outside_VMX_Operation) else pure false)) then pure ((← CR0.PG) == 0b1) else pure false)) then pure ((← CR0.PE) == 0b1) else pure false)) then pure ((← CR4.PAE) == 0b1) else pure false)) then pure ((← get).IA32_EFER.LME == 0b1) else pure false)) then pure ((← CR4.LA57) == 0b0) else pure false)) then pure ((← CR0.CD) == 0b0) else pure false)) then pure ((← CR0.NW) == 0b0) else pure false)) then pure ((← CR4.CET) == 0b0) else pure false)) then pure ((← CR4.FRED) == 0b0) else pure false)) then pure (not (← CPUID_LAM)) else pure false)) then pure (not (← CPUID_LASS) or (← CR4.LASS) == 0b0) else pure false)) then
     let after_group : Bits 64 ← Std.Bits.Add_int (n := 64) old_rsp (← (do if slots == 3 then pure ((← Std.Integer.Positive_Divide operand_size 8) + (← Std.Integer.Positive_Divide operand_size 8) + (← Std.Integer.Positive_Divide operand_size 8)) else pure ((← Std.Integer.Positive_Divide operand_size 8) + (← Std.Integer.Positive_Divide operand_size 8))))
     let last_byte : Bits 64 ← Std.Bits.Subtract_int (n := 64) after_group 1
     return (← (do if (← (do if decide (Unsigned after_group ≥ Unsigned old_rsp) then pure (← Is_Canonical_Wrt_Position old_rsp 48) else pure false)) then pure (← Is_Canonical_Wrt_Position last_byte 48) else pure false))
@@ -162,7 +158,6 @@ def Emulate_Stack_Return_Read_After_CS
       | _ => throw exception
   return result
 
--- SDM093 Vol. 3A 11.2.3.1 permits constituent order choices within each group.
 def Emulate_Buffered_Stack_Return_Pair_Plan
     (group : Buffered_Stack_Return_Group) (operand_size : Int) (stack_segment : Segment) (old_rsp : Bits 64) :
     Runtime.SpecM Exception (State σ) (Bool) := do
@@ -340,7 +335,7 @@ def Emulate_Iret_Target_Check
     (new_cs : Segment) (new_rip : Bits 64) (new_64bit : Bool) :
     Runtime.SpecM Exception (State σ) Unit := do
   if new_64bit then
-    if (not (← Is_Canonical_Wrt_Position new_rip (if (← CR4.LA57) == 1 then 57 else 48))) then
+    if (not (← Is_Canonical_Wrt_Position new_rip (if (← CR4.LA57) == 0b1 then 57 else 48))) then
       liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
   else
     Check_Segment_Limit new_cs new_rip 1

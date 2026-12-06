@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Reset_Events; do not edit.
--- Source SHA256: 79746e2477c55a2274d0860e5911f7003967e740c2e4204e8d2d88bbef328ece
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Reset_Events)
 import X86.Runtime
 import X86.Helpers.Asynchronous_Event_Type

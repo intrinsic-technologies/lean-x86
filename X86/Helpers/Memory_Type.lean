@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Memory_Type; do not edit.
--- Source SHA256: d1eb82549ee316cd7dfe4f3ea4493dd54bcab97006723f317b058e51a64562ed
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Memory_Type)
 import X86.Runtime
 

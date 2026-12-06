@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Load_New_TSS; do not edit.
--- Source SHA256: 3869c75f0a39d08ec248101cb2da40caf5c55fca28051aba9ef872fcb438f90e
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Load_New_TSS)
 import X86.Runtime
 import X86.Helpers.Segment
@@ -15,12 +14,10 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Load_New_TSS.Binding (σ : Type) where
   call (new_task : Segment) (initiator : Task_Switch_Initiator) :
     Runtime.SpecM Exception (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Load_New_TSS.Binding
 
 variable {σ : Type}

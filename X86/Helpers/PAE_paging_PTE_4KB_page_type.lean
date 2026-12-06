@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: PAE_paging_PTE_4KB_page_type; do not edit.
--- Source SHA256: c570616f174173fa1eab4836798bf47a5299c5a97fb029ddb98f70b3a9bba389
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=PAE_paging_PTE_4KB_page_type)
 import X86.Runtime
 

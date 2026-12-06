@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms; do not edit.
+-- Generated; do not edit.
 import X86.Syntax.Forms.ADC
 import X86.Syntax.Forms.ADD
 import X86.Syntax.Forms.ADDPD
@@ -298,8 +298,6 @@ import X86.Syntax.Forms.XORPS
 
 namespace X86.Syntax
 
--- Groups keep payload constructor tags within Lean's runtime limit.
--- Each page still owns its typed instruction operands.
 inductive Instruction.Group0 where
   | ADC (operands : Forms.ADC)
   | ADD (operands : Forms.ADD)
@@ -1225,8 +1223,6 @@ def Instruction.encodingFits : Instruction → Bool
   | .group1 instruction => instruction.encodingFits
   | .group2 instruction => instruction.encodingFits
 
--- Constructor functions give exporters one entry point per XED form.
--- These patterns hide runtime groups while retaining typed operands.
 @[match_pattern] def Instruction.ADC_AL_IMMb (imm0 : Immediate) : Instruction :=
   .group0 (.ADC (.ADC_AL_IMMb imm0))
 @[match_pattern] def Instruction.ADC_GPR8_GPR8_10 (reg0 : Registers.GPR8) (reg1 : Registers.GPR8) : Instruction :=

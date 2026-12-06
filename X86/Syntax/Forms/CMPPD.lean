@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/CMPPD.xml; do not edit.
+-- Generated from data/instruction/CMPPD.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,9 +6,7 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.CMPPD where
-  -- CMPPD_XMMpd_MEMpd_IMMb: REG0=XMM_R():rw:pd MEM0:r:pd IMM0:r:b
   | CMPPD_XMMpd_MEMpd_IMMb (reg0 : Registers.XMM) (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- CMPPD_XMMpd_XMMpd_IMMb: REG0=XMM_R():rw:pd REG1=XMM_B():r:pd IMM0:r:b
   | CMPPD_XMMpd_XMMpd_IMMb (reg0 : Registers.XMM) (reg1 : Registers.XMM) (imm0 : Immediate)
   deriving Repr, BEq, Inhabited
 

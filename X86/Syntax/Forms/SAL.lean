@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/SAL-SAR-SHL-SHR.xml; do not edit.
+-- Generated from data/instruction/SAL-SAR-SHL-SHR.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,101 +6,53 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.SAL where
-  -- SAR_GPR8_CL: REG0=GPR8_B():rw REG1=XED_REG_CL:r:IMPL
   | SAR_GPR8_CL (reg0 : Registers.GPR8)
-  -- SAR_GPR8_IMMb: REG0=GPR8_B():rw IMM0:r:b
   | SAR_GPR8_IMMb (reg0 : Registers.GPR8) (imm0 : Immediate)
-  -- SAR_GPR8_ONE: REG0=GPR8_B():rw IMM0:r:b:IMPL
   | SAR_GPR8_ONE (reg0 : Registers.GPR8)
-  -- SAR_GPRv_CL: REG0=GPRv_B():rw REG1=XED_REG_CL:r:IMPL
   | SAR_GPRv_CL (reg0 : Registers.GPRv)
-  -- SAR_GPRv_IMMb: REG0=GPRv_B():rw IMM0:r:b
   | SAR_GPRv_IMMb (reg0 : Registers.GPRv) (imm0 : Immediate)
-  -- SAR_GPRv_ONE: REG0=GPRv_B():rw IMM0:r:b:IMPL
   | SAR_GPRv_ONE (reg0 : Registers.GPRv)
-  -- SAR_MEMb_CL: MEM0:rw:b REG0=XED_REG_CL:r:IMPL
   | SAR_MEMb_CL (mem0 : MemoryOperand)
-  -- SAR_MEMb_IMMb: MEM0:rw:b IMM0:r:b
   | SAR_MEMb_IMMb (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SAR_MEMb_ONE: MEM0:rw:b IMM0:r:b:IMPL
   | SAR_MEMb_ONE (mem0 : MemoryOperand)
-  -- SAR_MEMv_CL: MEM0:rw:v REG0=XED_REG_CL:r:IMPL
   | SAR_MEMv_CL (mem0 : MemoryOperand)
-  -- SAR_MEMv_IMMb: MEM0:rw:v IMM0:r:b
   | SAR_MEMv_IMMb (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SAR_MEMv_ONE: MEM0:rw:v IMM0:r:b:IMPL
   | SAR_MEMv_ONE (mem0 : MemoryOperand)
-  -- SHL_GPR8_CL_D2r4: REG0=GPR8_B():rw REG1=XED_REG_CL:r:IMPL
   | SHL_GPR8_CL_D2r4 (reg0 : Registers.GPR8)
-  -- SHL_GPR8_CL_D2r6: REG0=GPR8_B():rw REG1=XED_REG_CL:r:IMPL
   | SHL_GPR8_CL_D2r6 (reg0 : Registers.GPR8)
-  -- SHL_GPR8_IMMb_C0r4: REG0=GPR8_B():rw IMM0:r:b
   | SHL_GPR8_IMMb_C0r4 (reg0 : Registers.GPR8) (imm0 : Immediate)
-  -- SHL_GPR8_IMMb_C0r6: REG0=GPR8_B():rw IMM0:r:b
   | SHL_GPR8_IMMb_C0r6 (reg0 : Registers.GPR8) (imm0 : Immediate)
-  -- SHL_GPR8_ONE_D0r4: REG0=GPR8_B():rw IMM0:r:b:IMPL
   | SHL_GPR8_ONE_D0r4 (reg0 : Registers.GPR8)
-  -- SHL_GPR8_ONE_D0r6: REG0=GPR8_B():rw IMM0:r:b:IMPL
   | SHL_GPR8_ONE_D0r6 (reg0 : Registers.GPR8)
-  -- SHL_GPRv_CL_D3r4: REG0=GPRv_B():rw REG1=XED_REG_CL:r:IMPL
   | SHL_GPRv_CL_D3r4 (reg0 : Registers.GPRv)
-  -- SHL_GPRv_CL_D3r6: REG0=GPRv_B():rw REG1=XED_REG_CL:r:IMPL
   | SHL_GPRv_CL_D3r6 (reg0 : Registers.GPRv)
-  -- SHL_GPRv_IMMb_C1r4: REG0=GPRv_B():rw IMM0:r:b
   | SHL_GPRv_IMMb_C1r4 (reg0 : Registers.GPRv) (imm0 : Immediate)
-  -- SHL_GPRv_IMMb_C1r6: REG0=GPRv_B():rw IMM0:r:b
   | SHL_GPRv_IMMb_C1r6 (reg0 : Registers.GPRv) (imm0 : Immediate)
-  -- SHL_GPRv_ONE_D1r4: REG0=GPRv_B():rw IMM0:r:b:IMPL
   | SHL_GPRv_ONE_D1r4 (reg0 : Registers.GPRv)
-  -- SHL_GPRv_ONE_D1r6: REG0=GPRv_B():rw IMM0:r:b:IMPL
   | SHL_GPRv_ONE_D1r6 (reg0 : Registers.GPRv)
-  -- SHL_MEMb_CL_D2r4: MEM0:rw:b REG0=XED_REG_CL:r:IMPL
   | SHL_MEMb_CL_D2r4 (mem0 : MemoryOperand)
-  -- SHL_MEMb_CL_D2r6: MEM0:rw:b REG0=XED_REG_CL:r:IMPL
   | SHL_MEMb_CL_D2r6 (mem0 : MemoryOperand)
-  -- SHL_MEMb_IMMb_C0r4: MEM0:rw:b IMM0:r:b
   | SHL_MEMb_IMMb_C0r4 (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SHL_MEMb_IMMb_C0r6: MEM0:rw:b IMM0:r:b
   | SHL_MEMb_IMMb_C0r6 (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SHL_MEMb_ONE_D0r4: MEM0:rw:b IMM0:r:b:IMPL
   | SHL_MEMb_ONE_D0r4 (mem0 : MemoryOperand)
-  -- SHL_MEMb_ONE_D0r6: MEM0:rw:b IMM0:r:b:IMPL
   | SHL_MEMb_ONE_D0r6 (mem0 : MemoryOperand)
-  -- SHL_MEMv_CL_D3r4: MEM0:rw:v REG0=XED_REG_CL:r:IMPL
   | SHL_MEMv_CL_D3r4 (mem0 : MemoryOperand)
-  -- SHL_MEMv_CL_D3r6: MEM0:rw:v REG0=XED_REG_CL:r:IMPL
   | SHL_MEMv_CL_D3r6 (mem0 : MemoryOperand)
-  -- SHL_MEMv_IMMb_C1r4: MEM0:rw:v IMM0:r:b
   | SHL_MEMv_IMMb_C1r4 (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SHL_MEMv_IMMb_C1r6: MEM0:rw:v IMM0:r:b
   | SHL_MEMv_IMMb_C1r6 (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SHL_MEMv_ONE_D1r4: MEM0:rw:v IMM0:r:b:IMPL
   | SHL_MEMv_ONE_D1r4 (mem0 : MemoryOperand)
-  -- SHL_MEMv_ONE_D1r6: MEM0:rw:v IMM0:r:b:IMPL
   | SHL_MEMv_ONE_D1r6 (mem0 : MemoryOperand)
-  -- SHR_GPR8_CL: REG0=GPR8_B():rw REG1=XED_REG_CL:r:IMPL
   | SHR_GPR8_CL (reg0 : Registers.GPR8)
-  -- SHR_GPR8_IMMb: REG0=GPR8_B():rw IMM0:r:b
   | SHR_GPR8_IMMb (reg0 : Registers.GPR8) (imm0 : Immediate)
-  -- SHR_GPR8_ONE: REG0=GPR8_B():rw IMM0:r:b:IMPL
   | SHR_GPR8_ONE (reg0 : Registers.GPR8)
-  -- SHR_GPRv_CL: REG0=GPRv_B():rw REG1=XED_REG_CL:r:IMPL
   | SHR_GPRv_CL (reg0 : Registers.GPRv)
-  -- SHR_GPRv_IMMb: REG0=GPRv_B():rw IMM0:r:b
   | SHR_GPRv_IMMb (reg0 : Registers.GPRv) (imm0 : Immediate)
-  -- SHR_GPRv_ONE: REG0=GPRv_B():rw IMM0:r:b:IMPL
   | SHR_GPRv_ONE (reg0 : Registers.GPRv)
-  -- SHR_MEMb_CL: MEM0:rw:b REG0=XED_REG_CL:r:IMPL
   | SHR_MEMb_CL (mem0 : MemoryOperand)
-  -- SHR_MEMb_IMMb: MEM0:rw:b IMM0:r:b
   | SHR_MEMb_IMMb (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SHR_MEMb_ONE: MEM0:rw:b IMM0:r:b:IMPL
   | SHR_MEMb_ONE (mem0 : MemoryOperand)
-  -- SHR_MEMv_CL: MEM0:rw:v REG0=XED_REG_CL:r:IMPL
   | SHR_MEMv_CL (mem0 : MemoryOperand)
-  -- SHR_MEMv_IMMb: MEM0:rw:v IMM0:r:b
   | SHR_MEMv_IMMb (mem0 : MemoryOperand) (imm0 : Immediate)
-  -- SHR_MEMv_ONE: MEM0:rw:v IMM0:r:b:IMPL
   | SHR_MEMv_ONE (mem0 : MemoryOperand)
   deriving Repr, BEq, Inhabited
 

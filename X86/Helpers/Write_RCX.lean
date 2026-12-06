@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Write_RCX; do not edit.
--- Source SHA256: 08e5bb1c8f1a7fa0ccb142b6829f2211088fbd99d4007cbbf566c16a20dfcd53
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Write_RCX)
 import X86.Runtime
 import X86.Helpers.Merge_GPR

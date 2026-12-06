@@ -24,7 +24,7 @@ Prelude.lean            Umbrella import for the Prelude library.
 Prelude/                Common objects for defining statements about x86 programs.
 Elf.lean, Elf/          ELF64 reader for statements about ELF files; core Lean only.
 extraction/             x86-extract: writes Lean section bytes and symbols from a linked ELF.
-vendor/                 Intel XED and mbuild submodules, used by extraction.
+vendor/                 Intel XED and its build tool mbuild, used by extraction.
 tools/                  Trust audit and the authored-proof check used by extraction tests.
 .github/workflows/      CI workflows.
 ```
@@ -45,15 +45,17 @@ The translated definitions come from one commit of Intel's executable specificat
 [`35eface1b7ee003a1cda95005ec5fd83de658a64`](https://github.com/intel/SDM/commit/35eface1b7ee003a1cda95005ec5fd83de658a64)
 (`ia-spec` release 1.92.4, SDM 92).
 
+The decoder's instruction forms come from [Intel XED](https://github.com/intelxed/xed) commit
+[`0bcb6237345c5066726dcc08b3d87928df3b5b26`](https://github.com/intelxed/xed/commit/0bcb6237345c5066726dcc08b3d87928df3b5b26).
+
 ### Custom specifications and fixes
 
 Locally written ISA specifications supply what Intel's executable specification lacks: missing
 register and memory declarations, capability queries derived from CPUID, instruction definitions
 based on the manual, and missing floating-point helpers. Examples include NOP/PAUSE, CMPS, POPF,
 scalar port I/O, SYSRET and LTR. These modules sit beside the translated Intel modules; the first
-line of each names its local source, and its comments explain its origin and limits. Some
-translated Intel definitions also carry a reviewed correction based on the manual, and their first
-line says so.
+line of each is `-- Generated; do not edit.` and names no Intel source. Some translated Intel
+definitions also carry a reviewed correction based on the manual, and their first line says so.
 
 ## Machine and execution
 

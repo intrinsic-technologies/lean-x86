@@ -1,5 +1,4 @@
--- Generated from data/instruction/FPREM1.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 4eed333b964d607c5132d9d65d2af848a0185f828d0eada0cd040677869fb8e4
+-- Generated from data/instruction/FPREM1.xml; do not edit.
 -- Description: data/sdm/FPREM1.docbook
 -- Computes the IEEE remainder obtained from dividing the value in the ST(0) register (the
 -- dividend) by the value in the ST(1) register (the divisor or modulus), and stores the result in
@@ -40,6 +39,7 @@ variable
   [X86.Helpers.Select_FP87_Remainder_Reduction.Binding σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.FPREM1
     (src1 src2 : F80_Type) :
@@ -48,10 +48,10 @@ def Instructions.Operations.FPREM1
   let mut exceptions : FP_Exception_Flags_Type ← Std.Bits.Zero 6
 
   if ((← FP87.Is_STi_Empty 0) or (← FP87.Is_STi_Empty 1)) then
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
-    FP87_Status.setSF 1
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
+    FP87_Status.setSF 0b1
     FP87_Status.setC0 (← UNSPECIFIED (size := 1))
-    FP87_Status.setC1 0
+    FP87_Status.setC1 0b0
     FP87_Status.setC2 (← UNSPECIFIED (size := 1))
     FP87_Status.setC3 (← UNSPECIFIED (size := 1))
     result := Runtime.InitializedBits.ofValue (← FP87.QNaN_Indefinite)
@@ -63,15 +63,14 @@ def Instructions.Operations.FPREM1
     if (not (← FP87.Is_Unmasked_Pre_Computation_Exception exceptions)) then
       FP87_Status.setCC c3210
     else
-      FP87_Status.setC1 0
-      FP87_Status.setC2 0
+      FP87_Status.setC1 0b0
+      FP87_Status.setC2 0b0
 
   let write_result : Bool := not (← FP87.Is_Unmasked_Pre_Computation_Exception exceptions)
 
   FP87.Process_Exceptions exceptions
   return ((← Runtime.InitializedBits.read result), write_result)
 
--- FPREM1: D9 F5
 def Instructions.FPREM1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -91,6 +90,6 @@ def Instructions.FPREM1
 
   if write_result then
     ST_write 0 result
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
 end X86

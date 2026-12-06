@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Asynchronous_Event_Type; do not edit.
--- Source SHA256: d396e4c10978b3e54760f3e31c06ab653f7038ff1db6703c27b76cdec0237a4e
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Asynchronous_Event_Type)
 import X86.Runtime
 

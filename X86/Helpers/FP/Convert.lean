@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::Convert; do not edit.
--- Source SHA256: ea388c450a636124ffebaaca59ef9b0aa1b621a535e7a0b192290618f8d80bd1
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3AConvert)
 import X86.Runtime
 import X86.Helpers.FP.Pack
@@ -40,20 +39,12 @@ def FP.Convert {N : Int}
   let exceptions_bits_3_3 : Runtime.Bit ← Bit (← Runtime.readInitialized ur.overflow)
   let exceptions_bits_4_4 : Runtime.Bit ← Bit (← Runtime.readInitialized ur.underflow)
 
-  -- When overflow/underflow is masked, the masked response (saturating to
-  -- infinity/max-finite, or clamping into the subnormal range) always loses
-  -- information relative to the true result, so `ur.inexact` is (correctly)
-  -- forced True. When overflow/underflow is unmasked, the precision (#P)
-  -- exception must instead reflect only whether the significand itself
-  -- required rounding, independent of the exponent range clamping -- that
-  -- value is preserved in `ur.inexact_significand`.
-  -- This mirrors the equivalent logic in FP::Arithmetic.
   let exceptions_bits_5_5 : Runtime.Bit ← do
-    if (← Runtime.readInitialized ur.overflow) and (← MXCSR.OM) == 0 or (← Runtime.readInitialized ur.underflow) and (← MXCSR.UM) == 0 then
+    if (← Runtime.readInitialized ur.overflow) and (← MXCSR.OM) == 0b0 or (← Runtime.readInitialized ur.underflow) and (← MXCSR.UM) == 0b0 then
       Bit (← Runtime.readInitialized ur.inexact_significand)
     else
       Bit (← UFloatIsInexact (E := Er) (N := M) ur)
-  let exceptions : FP_Exception_Flags_Type ← concatBits (leftSize := 1) (rightSize := 5) exceptions_bits_5_5 (← concatBits (leftSize := 1) (rightSize := 4) exceptions_bits_4_4 (← concatBits (leftSize := 1) (rightSize := 3) exceptions_bits_3_3 (← concatBits (leftSize := 1) (rightSize := 2) (0 : Runtime.Bit) (← concatBits (leftSize := 1) (rightSize := 1) exceptions_bits_1_1 exceptions_bits_0_0))))
+  let exceptions : FP_Exception_Flags_Type := concatBits (leftSize := 1) (rightSize := 5) exceptions_bits_5_5 (concatBits (leftSize := 1) (rightSize := 4) exceptions_bits_4_4 (concatBits (leftSize := 1) (rightSize := 3) exceptions_bits_3_3 (concatBits (leftSize := 1) (rightSize := 2) (0b0 : Runtime.Bit) (concatBits (leftSize := 1) (rightSize := 1) exceptions_bits_1_1 exceptions_bits_0_0))))
 
   return (r, exceptions)
 

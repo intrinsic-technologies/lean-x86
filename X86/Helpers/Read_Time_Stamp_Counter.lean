@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Read_Time_Stamp_Counter; do not edit.
--- Source SHA256: aec19eafe0e57629bf7fe80b12e1ff2e45bcaca61dfc1d456778af9b1cc69dac
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Read_Time_Stamp_Counter)
 import X86.Runtime
 import X86.State
@@ -11,12 +10,10 @@ open scoped X86.Runtime.Syntax
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Read_Time_Stamp_Counter.Binding (σ : Type) where
   call  :
     Runtime.SpecM Empty (State σ) (Bits 64)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Read_Time_Stamp_Counter.Binding
 
 variable {σ : Type}

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Load_Environment; do not edit.
--- Source SHA256: 4a65625e22204f63f933b2f0510e72cfa8c0dcaf35a5309862589c101bfeb5c6
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3ALoad_Environment)
 import X86.Runtime
 import X86.Helpers.Calculate_Offset
@@ -34,6 +33,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def FP87.Load_Environment
     (segment : Segment) (offset : Bits 64) (operand_size address_size : Int) :
@@ -53,18 +53,17 @@ def FP87.Load_Environment
       let tag_word : Bits 16 ← Logical_Mem_Read segment (← Calculate_Offset offset 4 address_size) 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
       let mut fip : Bits 64 ← Std.Bits.Zero_Extend (source_size := 16) (← Logical_Mem_Read segment (← Calculate_Offset offset 6 address_size) 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false) 64
 
-      -- 16-Bit Real-Address Mode or Virtual-8086 Mode
       let (fdp, fop) : (Bits 64 × Bits 11) ← do
         if ((mode == Execution_Mode.Real_Address_Mode) || (mode == Execution_Mode.Virtual_8086_Mode)) then
           let fip_opcode : Bits 16 ← Logical_Mem_Read segment (← Calculate_Offset offset 8 address_size) 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
           let mut fdp : Bits 64 ← Std.Bits.Zero_Extend (source_size := 16) (← Logical_Mem_Read segment (← Calculate_Offset offset 10 address_size) 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false) 64
           let fdp_data : Bits 16 ← Logical_Mem_Read segment (← Calculate_Offset offset 12 address_size) 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
-          fip := (← setSliceChecked fip 16 4 (← fip_opcode[15:12]))
-          let fop : Bits 11 ← fip_opcode[0 +: 11]
-          fdp := (← setSliceChecked fdp 16 4 (← fdp_data[15:12]))
+          fip := (assignSlice fip 16 4 fip_opcode[15:12])
+          let fop : Bits 11 := fip_opcode[0 +: 11]
+          fdp := (assignSlice fdp 16 4 fdp_data[15:12])
           pure (fdp, fop)
         else
-          fcs := (← Runtime.InitializedBits.writeSlice fcs 0 16 (← Logical_Mem_Read segment (← Calculate_Offset offset 8 address_size) 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false))
+          fcs := Runtime.InitializedBits.writeSlice fcs 0 16 (← Logical_Mem_Read segment (← Calculate_Offset offset 8 address_size) 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
           let fdp : Bits 64 ← Std.Bits.Zero_Extend (source_size := 16) (← Logical_Mem_Read segment (← Calculate_Offset offset 10 address_size) 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false) 64
           fds := Runtime.InitializedBits.ofValue (← Logical_Mem_Read segment (← Calculate_Offset offset 12 address_size) 16 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
           let fop : Bits 11 ← Std.Bits.Zero 11
@@ -74,41 +73,40 @@ def FP87.Load_Environment
       let control_data : Bits 32 ← Logical_Mem_Read segment (← Calculate_Offset offset 0 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
       let status_data : Bits 32 ← Logical_Mem_Read segment (← Calculate_Offset offset 4 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
       let tag_word_data : Bits 32 ← Logical_Mem_Read segment (← Calculate_Offset offset 8 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
-      let control : FP87_Control_Type ← control_data[0 +: 16]
-      let status : FP87_Status_Type ← status_data[0 +: 16]
-      let tag_word : Bits 16 ← tag_word_data[0 +: 16]
+      let control : FP87_Control_Type := control_data[0 +: 16]
+      let status : FP87_Status_Type := status_data[0 +: 16]
+      let tag_word : Bits 16 := tag_word_data[0 +: 16]
 
-      -- 32-Bit Real-Address Mode or Virtual-8086 Mode
       let (fip, fdp, fop) : (Bits 64 × Bits 64 × Bits 11) ← do
         if ((mode == Execution_Mode.Real_Address_Mode) || (mode == Execution_Mode.Virtual_8086_Mode)) then
           let fip_data : Bits 32 ← Logical_Mem_Read segment (← Calculate_Offset offset 12 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
           let fip_opcode : Bits 32 ← Logical_Mem_Read segment (← Calculate_Offset offset 16 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
           let fdp_data_1 : Bits 32 ← Logical_Mem_Read segment (← Calculate_Offset offset 20 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
           let fdp_data_2 : Bits 32 ← Logical_Mem_Read segment (← Calculate_Offset offset 24 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
-          let fip : Bits 64 ← concatBits (leftSize := 48) (rightSize := 16) (← concatBits (leftSize := 32) (rightSize := 16) (← Std.Bits.Zero 32) (← fip_opcode[12 +: 16])) (← fip_data[0 +: 16])
-          let fop : Bits 11 ← fip_opcode[0 +: 11]
-          let fdp : Bits 64 ← concatBits (leftSize := 48) (rightSize := 16) (← concatBits (leftSize := 32) (rightSize := 16) (← Std.Bits.Zero 32) (← fdp_data_2[12 +: 16])) (← fdp_data_1[0 +: 16])
+          let fip : Bits 64 := concatBits (leftSize := 48) (rightSize := 16) (concatBits (leftSize := 32) (rightSize := 16) (← Std.Bits.Zero 32) fip_opcode[12 +: 16]) fip_data[0 +: 16]
+          let fop : Bits 11 := fip_opcode[0 +: 11]
+          let fdp : Bits 64 := concatBits (leftSize := 48) (rightSize := 16) (concatBits (leftSize := 32) (rightSize := 16) (← Std.Bits.Zero 32) fdp_data_2[12 +: 16]) fdp_data_1[0 +: 16]
           pure (fip, fdp, fop)
         else
           let fip : Bits 64 ← Std.Bits.Zero_Extend (source_size := 32) (← Logical_Mem_Read segment (← Calculate_Offset offset 12 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false) 64
           let fcs_opcode : Bits 32 ← Logical_Mem_Read segment (← Calculate_Offset offset 16 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
           let fdp : Bits 64 ← Std.Bits.Zero_Extend (source_size := 32) (← Logical_Mem_Read segment (← Calculate_Offset offset 20 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false) 64
           let fds_data : Bits 32 ← Logical_Mem_Read segment (← Calculate_Offset offset 24 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
-          let fop : Bits 11 ← fcs_opcode[16 +: 11]
-          fcs := Runtime.InitializedBits.ofValue (← fcs_opcode[0 +: 16])
-          fds := Runtime.InitializedBits.ofValue (← fds_data[0 +: 16])
+          let fop : Bits 11 := fcs_opcode[16 +: 11]
+          fcs := Runtime.InitializedBits.ofValue fcs_opcode[0 +: 16]
+          fds := Runtime.InitializedBits.ofValue fds_data[0 +: 16]
           pure (fip, fdp, fop)
       pure (control, status, tag_word, fip, fdp, fop)
 
-  control := FP87_Control_Type.setRESERVED_ONE control (1 : Runtime.Bit)
+  control := FP87_Control_Type.setRESERVED_ONE control (0b1 : Runtime.Bit)
   control := FP87_Control_Type.setRESERVED_ZERO control (← Std.Bits.Zero 4)
 
   if (← FP87.Is_Unmasked_Exception (FP87_Status_Type.Exception_Flags status) (FP87_Control_Type.Exception_Masks control)) then
-    status := FP87_Status_Type.setES status (1 : Runtime.Bit)
-    status := FP87_Status_Type.setB status (1 : Runtime.Bit)
+    status := FP87_Status_Type.setES status (0b1 : Runtime.Bit)
+    status := FP87_Status_Type.setB status (0b1 : Runtime.Bit)
   else
-    status := FP87_Status_Type.setES status (0 : Runtime.Bit)
-    status := FP87_Status_Type.setB status (0 : Runtime.Bit)
+    status := FP87_Status_Type.setES status (0b0 : Runtime.Bit)
+    status := FP87_Status_Type.setB status (0b0 : Runtime.Bit)
 
   return (control, status, tag_word, fip, (← Runtime.InitializedBits.read fcs), fop, fdp, (← Runtime.InitializedBits.read fds))
 

@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/PACKSSWB-PACKSSDW.xml; do not edit.
+-- Generated from data/instruction/PACKSSWB-PACKSSDW.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,21 +6,13 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.PACKSSWB where
-  -- PACKSSDW_MMXq_MEMq: REG0=MMX_R():rw:q:i32 MEM0:r:q:i32
   | PACKSSDW_MMXq_MEMq (reg0 : Registers.MMX) (mem0 : MemoryOperand)
-  -- PACKSSDW_MMXq_MMXq: REG0=MMX_R():rw:q:i32 REG1=MMX_B():r:q:i32
   | PACKSSDW_MMXq_MMXq (reg0 : Registers.MMX) (reg1 : Registers.MMX)
-  -- PACKSSDW_XMMdq_MEMdq: REG0=XMM_R():rw:dq:i32 MEM0:r:dq:i32
   | PACKSSDW_XMMdq_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- PACKSSDW_XMMdq_XMMdq: REG0=XMM_R():rw:dq:i32 REG1=XMM_B():r:dq:i32
   | PACKSSDW_XMMdq_XMMdq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
-  -- PACKSSWB_MMXq_MEMq: REG0=MMX_R():rw:q:i16 MEM0:r:q:i16
   | PACKSSWB_MMXq_MEMq (reg0 : Registers.MMX) (mem0 : MemoryOperand)
-  -- PACKSSWB_MMXq_MMXq: REG0=MMX_R():rw:q:i16 REG1=MMX_B():r:q:i16
   | PACKSSWB_MMXq_MMXq (reg0 : Registers.MMX) (reg1 : Registers.MMX)
-  -- PACKSSWB_XMMdq_MEMdq: REG0=XMM_R():rw:dq:i16 MEM0:r:dq:i16
   | PACKSSWB_XMMdq_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- PACKSSWB_XMMdq_XMMdq: REG0=XMM_R():rw:dq:i16 REG1=XMM_B():r:dq:i16
   | PACKSSWB_XMMdq_XMMdq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
   deriving Repr, BEq, Inhabited
 

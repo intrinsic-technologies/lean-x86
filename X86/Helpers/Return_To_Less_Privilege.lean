@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction; do not edit.
--- Source SHA256: e5c10bd1baa2ad48038315b4d53ee34bbdc852191ed76f4549ab24d82cb5eed0
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
 import X86.Helpers.Branch_Far
 import X86.Helpers.CET.Check_Target_And_Get_New_SSP
@@ -50,6 +49,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Return_To_Less_Privilege
     (new_cs : Segment) (new_rip curr_rsp : Bits 64) (operand_size : Int) (parameter_count : Bits 16) :
@@ -57,13 +57,12 @@ def Return_To_Less_Privilege
   let mut temp_rsp : Bits 64 := curr_rsp
   let mut new_rsp : Bits 64 ← Std.Bits.Zero 64
 
-  Runtime.assert (decide (operand_size ≤ 64))
-  Runtime.assert (decide (0 ≤ operand_size))
+  Runtime.assert (operand_size ≤ 64)
+  Runtime.assert (0 ≤ operand_size)
   let (new_rsp_part, temp_rsp_1) ← Pop_Stack (← get).SS temp_rsp operand_size operand_size
-  new_rsp := (← setSliceChecked new_rsp 0 operand_size new_rsp_part)
+  new_rsp := (← requireAssignSliceLow new_rsp 0 operand_size new_rsp_part)
   temp_rsp := temp_rsp_1
 
-  -- pop only 16 bits, but increment RSP by operand_size bits (high-order bits discarded)
   let (new_ss_selector, temp_rsp_2) ← Pop_Stack (← get).SS temp_rsp 16 operand_size
   temp_rsp := temp_rsp_2
 
@@ -76,7 +75,7 @@ def Return_To_Less_Privilege
 
   let new_ss_selector_1 : Segment_Selector ← do
     if (← Is_Null_Segment_Selector new_ss_selector) then
-      if (not (← Is_64Bit_Code_Segment new_cs) or Segment_Selector.RPL new_cs.selector == 3 or Segment_Selector.RPL new_ss_selector != Segment_Selector.RPL new_cs.selector) then
+      if (not (← Is_64Bit_Code_Segment new_cs) or Segment_Selector.RPL new_cs.selector == 0b11 or Segment_Selector.RPL new_ss_selector != Segment_Selector.RPL new_cs.selector) then
         liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector new_ss_selector))
 
       let new_ss_replacement : Segment ← Null_Segment (← get).SS
@@ -107,13 +106,13 @@ def Return_To_Less_Privilege
         is_stack := new_ss_is_stack,
         is_code := new_ss_is_code,
         is_64bit_mode_data_segment := new_ss_is_64bit_mode_data_segment
-      } : Segment)) or (← Segment_Descriptor.R.partial new_ss_descriptor) == 0 or (← Segment_Descriptor.DPL.partial new_ss_descriptor) != Segment_Selector.RPL new_cs.selector) then
+      } : Segment)) or (← Segment_Descriptor.R.partial new_ss_descriptor) == 0b0 or (← Segment_Descriptor.DPL.partial new_ss_descriptor) != Segment_Selector.RPL new_cs.selector) then
         liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector new_ss_selector_1))
 
-      if ((← Segment_Descriptor.P.partial new_ss_descriptor) == 0) then
+      if ((← Segment_Descriptor.P.partial new_ss_descriptor) == 0b0) then
         liftM (Report_Stack_Fault (← Get_Error_Code_From_Selector new_ss_selector_1))
 
-      if ((← Segment_Descriptor.A.partial new_ss_descriptor) == 0) then
+      if ((← Segment_Descriptor.A.partial new_ss_descriptor) == 0b0) then
         let new_ss_replacement_2 : Segment ← Set_Segment_Access_Bit ({
           selector := new_ss_selector_1,
           descriptor := new_ss_descriptor,
@@ -140,7 +139,7 @@ def Return_To_Less_Privilege
     if (not (← Is_Aligned (n := 64) (← get).SSP 8)) then
       Report_Control_Protection_Exception CP_Error_Code.FAR_RET_or_IRET
 
-    if (Segment_Selector.RPL new_cs.selector != 3) then
+    if (Segment_Selector.RPL new_cs.selector != 0b11) then
       let (new_ssp_1, old_ssp_1) ← CET.Check_Target_And_Get_New_SSP new_cs new_rip
       new_ssp := new_ssp_1
       old_ssp := old_ssp_1
@@ -148,7 +147,6 @@ def Return_To_Less_Privilege
   let old_cpl : Int := (← get).CPL
 
   Branch_Far new_cs new_rip
-  -- release parameters using the restored stack and destination code mode
   new_rsp := (← Release_Parameters ({
     selector := new_ss_selector_1,
     descriptor := new_ss_descriptor,
@@ -169,7 +167,7 @@ def Return_To_Less_Privilege
   } : Segment) new_rsp
 
   if (← CET.Is_Shadow_Stack_Enabled (← get).CPL) then
-    if (Segment_Selector.RPL new_cs.selector == 3) then
+    if (Segment_Selector.RPL new_cs.selector == 0b11) then
       new_ssp := (← get).IA32_PL3_SSP
 
     if (not (← CET.Is_Valid_Shadow_Stack_Address new_ssp new_cs)) then
@@ -178,8 +176,6 @@ def Return_To_Less_Privilege
     modify ({ · with SSP := new_ssp })
 
   if (← CET.Is_Shadow_Stack_Enabled old_cpl) then
-    -- Now past all faulting points; safe to free the token
-    -- The token free is done using the old SSP
     let _ ← CET.Shadow_Stack_Clear_Token_Busy_Bit old_ssp
 
   Invalidate_Inaccessible_Data_Segments (Segment_Selector.RPL new_cs.selector)

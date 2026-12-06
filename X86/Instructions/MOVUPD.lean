@@ -1,5 +1,4 @@
--- Generated from data/instruction/MOVUPD.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: c82736ec9c31ae95e99a94bc99143e500ea831dda742fb3416d9e39dcb1831bc
+-- Generated from data/instruction/MOVUPD.xml; do not edit.
 -- Description: data/sdm/MOVUPD.docbook
 -- Note: VEX.vvvv and EVEX.vvvv is reserved and must be 1111b otherwise instructions will #UD.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=MOVUPD)
@@ -52,10 +51,9 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
--- MOVUPD_XMMpd_MEMpd: 66 0F 10 /r
--- CPUID group: SSE2
 def Instructions.MOVUPD_XMMpd_MEMpd
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -74,13 +72,13 @@ def Instructions.MOVUPD_XMMpd_MEMpd
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   let src : Bits register_size ← Logical_Mem_Read segment effective_address register_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Explicitly_Unaligned false
@@ -88,10 +86,8 @@ def Instructions.MOVUPD_XMMpd_MEMpd
 
   let result : Bits register_size ← Instructions.Operations.MOVUP element_size register_size src
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- MOVUPD_XMMpd_XMMpd_0F10: 66 0F 10 /r
--- CPUID group: SSE2
 def Instructions.MOVUPD_XMMpd_XMMpd_0F10
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -106,23 +102,21 @@ def Instructions.MOVUPD_XMMpd_XMMpd_0F10
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP element_size register_size src
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- MOVUPD_MEMpd_XMMpd: 66 0F 11 /r
--- CPUID group: SSE2
 def Instructions.MOVUPD_MEMpd_XMMpd
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -133,7 +127,7 @@ def Instructions.MOVUPD_MEMpd_XMMpd
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src : Bits register_size ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
+  let src : Bits register_size ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
   if context.lock_prefix_present then
@@ -142,13 +136,13 @@ def Instructions.MOVUPD_MEMpd_XMMpd
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := next_ip0 })
@@ -157,15 +151,13 @@ def Instructions.MOVUPD_MEMpd_XMMpd
 
   Logical_Mem_Write (size := register_size) segment effective_address result Memory_Alignment_Type.Explicitly_Unaligned false false Memory_Type.Memory_Type_Unknown false
 
--- MOVUPD_XMMpd_XMMpd_0F11: 66 0F 11 /r
--- CPUID group: SSE2
 def Instructions.MOVUPD_XMMpd_XMMpd_0F11
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let register_size : Int := 128
   let element_size : Int := 64
 
-  let src : Bits register_size ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
+  let src : Bits register_size ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -173,13 +165,13 @@ def Instructions.MOVUPD_XMMpd_XMMpd_0F11
   if (context.rep_prefix != 0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSFXSR) == 0) then
+  if ((← CR4.OSFXSR) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.EM) == 1) then
+  if ((← CR0.EM) == 0b1) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
@@ -188,8 +180,6 @@ def Instructions.MOVUPD_XMMpd_XMMpd_0F11
 
   Write_XMM (size := register_size) (← Calculate_RM mod rm context) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VMOVUPD_XMMdq_MEMdq: VEX.L0.66.0F.WIG 10 /r
--- CPUID group: AVX
 def Instructions.VMOVUPD_XMMdq_MEMdq
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -202,7 +192,7 @@ def Instructions.VMOVUPD_XMMdq_MEMdq
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -211,13 +201,13 @@ def Instructions.VMOVUPD_XMMdq_MEMdq
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   let src : Bits register_size ← Logical_Mem_Read segment effective_address register_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Explicitly_Unaligned false
@@ -225,10 +215,8 @@ def Instructions.VMOVUPD_XMMdq_MEMdq
 
   let result : Bits register_size ← Instructions.Operations.MOVUP element_size register_size src
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VMOVUPD_XMMdq_XMMdq_10: VEX.L0.66.0F.WIG 10 /r
--- CPUID group: AVX
 def Instructions.VMOVUPD_XMMdq_XMMdq_10
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -237,7 +225,7 @@ def Instructions.VMOVUPD_XMMdq_XMMdq_10
 
   let src : Bits register_size ← Read_XMM (← Calculate_RM mod rm context) register_size
 
-  if (not (~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -246,23 +234,21 @@ def Instructions.VMOVUPD_XMMdq_XMMdq_10
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP element_size register_size src
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VMOVUPD_MEMdq_XMMdq: VEX.L0.66.0F.WIG 11 /r
--- CPUID group: AVX
 def Instructions.VMOVUPD_MEMdq_XMMdq
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -273,10 +259,10 @@ def Instructions.VMOVUPD_MEMdq_XMMdq
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src : Bits register_size ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
+  let src : Bits register_size ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -285,13 +271,13 @@ def Instructions.VMOVUPD_MEMdq_XMMdq
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := next_ip0 })
@@ -300,17 +286,15 @@ def Instructions.VMOVUPD_MEMdq_XMMdq
 
   Logical_Mem_Write (size := register_size) segment effective_address result Memory_Alignment_Type.Explicitly_Unaligned false false Memory_Type.Memory_Type_Unknown false
 
--- VMOVUPD_XMMdq_XMMdq_11: VEX.L0.66.0F.WIG 11 /r
--- CPUID group: AVX
 def Instructions.VMOVUPD_XMMdq_XMMdq_11
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let register_size : Int := 128
   let element_size : Int := 64
 
-  let src : Bits register_size ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
+  let src : Bits register_size ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
 
-  if (not (~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -319,13 +303,13 @@ def Instructions.VMOVUPD_XMMdq_XMMdq_11
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
@@ -334,8 +318,6 @@ def Instructions.VMOVUPD_XMMdq_XMMdq_11
 
   Write_XMM (size := register_size) (← Calculate_RM mod rm context) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VMOVUPD_YMMqq_MEMqq: VEX.L1.66.0F.WIG 10 /r
--- CPUID group: AVX
 def Instructions.VMOVUPD_YMMqq_MEMqq
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -348,7 +330,7 @@ def Instructions.VMOVUPD_YMMqq_MEMqq
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -357,13 +339,13 @@ def Instructions.VMOVUPD_YMMqq_MEMqq
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   let src : Bits register_size ← Logical_Mem_Read segment effective_address register_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Explicitly_Unaligned false
@@ -371,10 +353,8 @@ def Instructions.VMOVUPD_YMMqq_MEMqq
 
   let result : Bits register_size ← Instructions.Operations.MOVUP element_size register_size src
 
-  Write_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VMOVUPD_YMMqq_YMMqq_10: VEX.L1.66.0F.WIG 10 /r
--- CPUID group: AVX
 def Instructions.VMOVUPD_YMMqq_YMMqq_10
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -383,7 +363,7 @@ def Instructions.VMOVUPD_YMMqq_YMMqq_10
 
   let src : Bits 256 ← Read_YMM (← Calculate_RM mod rm context)
 
-  if (not (~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -392,23 +372,21 @@ def Instructions.VMOVUPD_YMMqq_YMMqq_10
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP element_size register_size src
 
-  Write_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VMOVUPD_MEMqq_YMMqq: VEX.L1.66.0F.WIG 11 /r
--- CPUID group: AVX
 def Instructions.VMOVUPD_MEMqq_YMMqq
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -419,10 +397,10 @@ def Instructions.VMOVUPD_MEMqq_YMMqq
 
   let disp8n : Int := 1
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let src : Bits 256 ← Read_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let src : Bits 256 ← Read_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -431,13 +409,13 @@ def Instructions.VMOVUPD_MEMqq_YMMqq
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := next_ip0 })
@@ -446,17 +424,15 @@ def Instructions.VMOVUPD_MEMqq_YMMqq
 
   Logical_Mem_Write (size := register_size) segment effective_address result Memory_Alignment_Type.Explicitly_Unaligned false false Memory_Type.Memory_Type_Unknown false
 
--- VMOVUPD_YMMqq_YMMqq_11: VEX.L1.66.0F.WIG 11 /r
--- CPUID group: AVX
 def Instructions.VMOVUPD_YMMqq_YMMqq_11
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let register_size : Int := 256
   let element_size : Int := 64
 
-  let src : Bits 256 ← Read_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let src : Bits 256 ← Read_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
 
-  if (not (~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7)) then
+  if (not (~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -465,13 +441,13 @@ def Instructions.VMOVUPD_YMMqq_YMMqq_11
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
@@ -480,8 +456,6 @@ def Instructions.VMOVUPD_YMMqq_YMMqq_11
 
   Write_YMM (← Calculate_RM mod rm context) result
 
--- VMOVUPD_XMMf64_MASKmskw_MEMf64_AVX512_MASK: EVEX.L0.66.0F.W1 10 /r
--- CPUID group: AVX512F_128 or AVX512F_128_AVX10
 def Instructions.VMOVUPD_XMMf64_MASKmskw_MEMf64_AVX512_MASK
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -492,11 +466,11 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_MEMf64_AVX512_MASK
 
   let disp8n : Int := 16
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let old : Bits register_size ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
+  let old : Bits register_size ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -505,38 +479,36 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_MEMf64_AVX512_MASK
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
-  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 1) k segment effective_address true
+  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 0b1) k segment effective_address true
   modify ({ · with Next_IP := next_ip0 })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_m element_size register_size old k src context mod
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_MASK_0: EVEX.L0.66.0F.W1 10 /r
--- CPUID group: AVX512F_128 or AVX512F_128_AVX10
 def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_MASK_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let register_size : Int := 128
   let element_size : Int := 64
 
-  let old : Bits register_size ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
+  let old : Bits register_size ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let src : Bits register_size ← Read_XMM (← Calculate_RM mod rm context) register_size
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -545,26 +517,24 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_MASK_0
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_m element_size register_size old k src context mod
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VMOVUPD_XMMf64_MASKmskw_MEMf64_AVX512_ZERO: EVEX.L0.66.0F.W1 10 /r
--- CPUID group: AVX512F_128 or AVX512F_128_AVX10
 def Instructions.VMOVUPD_XMMf64_MASKmskw_MEMf64_AVX512_ZERO
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -578,7 +548,7 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_MEMf64_AVX512_ZERO
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -587,27 +557,25 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_MEMf64_AVX512_ZERO
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
-  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 1) k segment effective_address true
+  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 0b1) k segment effective_address true
   modify ({ · with Next_IP := next_ip0 })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_z element_size register_size k src context mod
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_ZERO_0: EVEX.L0.66.0F.W1 10 /r
--- CPUID group: AVX512F_128 or AVX512F_128_AVX10
 def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_ZERO_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -617,7 +585,7 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_ZERO_0
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let src : Bits register_size ← Read_XMM (← Calculate_RM mod rm context) register_size
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -626,26 +594,24 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_ZERO_0
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_z element_size register_size k src context mod
 
-  Write_XMM (size := register_size) (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
+  Write_XMM (size := register_size) (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VMOVUPD_MEMf64_MASKmskw_XMMf64_AVX512_MASK: EVEX.L0.66.0F.W1 11 /r
--- CPUID group: AVX512F_128 or AVX512F_128_AVX10
 def Instructions.VMOVUPD_MEMf64_MASKmskw_XMMf64_AVX512_MASK
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -658,10 +624,10 @@ def Instructions.VMOVUPD_MEMf64_MASKmskw_XMMf64_AVX512_MASK
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
   let old : Bits register_size ← Std.Bits.Zero register_size
   let k : Bits 64 ← Read_Mask context.evex_aaa
-  let src : Bits register_size ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
+  let src : Bits register_size ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -670,16 +636,16 @@ def Instructions.VMOVUPD_MEMf64_MASKmskw_XMMf64_AVX512_MASK
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := next_ip0 })
@@ -688,8 +654,6 @@ def Instructions.VMOVUPD_MEMf64_MASKmskw_XMMf64_AVX512_MASK
 
   Masked_Vector_Mem_Write register_size element_size k segment effective_address result true
 
--- VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_MASK_1: EVEX.L0.66.0F.W1 11 /r
--- CPUID group: AVX512F_128 or AVX512F_128_AVX10
 def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_MASK_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -698,9 +662,9 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_MASK_1
 
   let old : Bits register_size ← Read_XMM (← Calculate_RM mod rm context) register_size
   let k : Bits 64 ← Read_Mask context.evex_aaa
-  let src : Bits register_size ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
+  let src : Bits register_size ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -709,16 +673,16 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_MASK_1
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
@@ -727,8 +691,6 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_MASK_1
 
   Write_XMM (size := register_size) (← Calculate_RM mod rm context) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_ZERO_1: EVEX.L0.66.0F.W1 11 /r
--- CPUID group: AVX512F_128 or AVX512F_128_AVX10
 def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_ZERO_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -736,9 +698,9 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_ZERO_1
   let element_size : Int := 64
 
   let k : Bits 64 ← Read_Mask context.evex_aaa
-  let src : Bits register_size ← Read_XMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
+  let src : Bits register_size ← Read_XMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) register_size
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -747,16 +709,16 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_ZERO_1
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
@@ -765,8 +727,6 @@ def Instructions.VMOVUPD_XMMf64_MASKmskw_XMMf64_AVX512_ZERO_1
 
   Write_XMM (size := register_size) (← Calculate_RM mod rm context) result (context.vex_prefix_present or context.evex_prefix_present)
 
--- VMOVUPD_YMMf64_MASKmskw_MEMf64_AVX512_MASK: EVEX.L1.66.0F.W1 10 /r
--- CPUID group: AVX512F_256 or AVX512F_256_AVX10
 def Instructions.VMOVUPD_YMMf64_MASKmskw_MEMf64_AVX512_MASK
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -777,11 +737,11 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_MEMf64_AVX512_MASK
 
   let disp8n : Int := 32
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let old : Bits 256 ← Read_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let old : Bits 256 ← Read_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -790,38 +750,36 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_MEMf64_AVX512_MASK
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
-  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 1) k segment effective_address true
+  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 0b1) k segment effective_address true
   modify ({ · with Next_IP := next_ip0 })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_m element_size register_size old k src context mod
 
-  Write_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_MASK_0: EVEX.L1.66.0F.W1 10 /r
--- CPUID group: AVX512F_256 or AVX512F_256_AVX10
 def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_MASK_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let register_size : Int := 256
   let element_size : Int := 64
 
-  let old : Bits 256 ← Read_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let old : Bits 256 ← Read_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let src : Bits 256 ← Read_YMM (← Calculate_RM mod rm context)
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -830,26 +788,24 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_MASK_0
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_m element_size register_size old k src context mod
 
-  Write_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VMOVUPD_YMMf64_MASKmskw_MEMf64_AVX512_ZERO: EVEX.L1.66.0F.W1 10 /r
--- CPUID group: AVX512F_256 or AVX512F_256_AVX10
 def Instructions.VMOVUPD_YMMf64_MASKmskw_MEMf64_AVX512_ZERO
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -863,7 +819,7 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_MEMf64_AVX512_ZERO
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -872,27 +828,25 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_MEMf64_AVX512_ZERO
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
-  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 1) k segment effective_address true
+  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 0b1) k segment effective_address true
   modify ({ · with Next_IP := next_ip0 })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_z element_size register_size k src context mod
 
-  Write_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_ZERO_0: EVEX.L1.66.0F.W1 10 /r
--- CPUID group: AVX512F_256 or AVX512F_256_AVX10
 def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_ZERO_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -902,7 +856,7 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_ZERO_0
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let src : Bits 256 ← Read_YMM (← Calculate_RM mod rm context)
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -911,26 +865,24 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_ZERO_0
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_z element_size register_size k src context mod
 
-  Write_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VMOVUPD_MEMf64_MASKmskw_YMMf64_AVX512_MASK: EVEX.L1.66.0F.W1 11 /r
--- CPUID group: AVX512F_256 or AVX512F_256_AVX10
 def Instructions.VMOVUPD_MEMf64_MASKmskw_YMMf64_AVX512_MASK
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -943,10 +895,10 @@ def Instructions.VMOVUPD_MEMf64_MASKmskw_YMMf64_AVX512_MASK
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
   let old : Bits register_size ← Std.Bits.Zero register_size
   let k : Bits 64 ← Read_Mask context.evex_aaa
-  let src : Bits 256 ← Read_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let src : Bits 256 ← Read_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -955,16 +907,16 @@ def Instructions.VMOVUPD_MEMf64_MASKmskw_YMMf64_AVX512_MASK
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := next_ip0 })
@@ -973,8 +925,6 @@ def Instructions.VMOVUPD_MEMf64_MASKmskw_YMMf64_AVX512_MASK
 
   Masked_Vector_Mem_Write register_size element_size k segment effective_address result true
 
--- VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_MASK_1: EVEX.L1.66.0F.W1 11 /r
--- CPUID group: AVX512F_256 or AVX512F_256_AVX10
 def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_MASK_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -983,9 +933,9 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_MASK_1
 
   let old : Bits 256 ← Read_YMM (← Calculate_RM mod rm context)
   let k : Bits 64 ← Read_Mask context.evex_aaa
-  let src : Bits 256 ← Read_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let src : Bits 256 ← Read_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -994,16 +944,16 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_MASK_1
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
@@ -1012,8 +962,6 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_MASK_1
 
   Write_YMM (← Calculate_RM mod rm context) result
 
--- VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_ZERO_1: EVEX.L1.66.0F.W1 11 /r
--- CPUID group: AVX512F_256 or AVX512F_256_AVX10
 def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_ZERO_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -1021,9 +969,9 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_ZERO_1
   let element_size : Int := 64
 
   let k : Bits 64 ← Read_Mask context.evex_aaa
-  let src : Bits 256 ← Read_YMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let src : Bits 256 ← Read_YMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -1032,16 +980,16 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_ZERO_1
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
@@ -1050,8 +998,6 @@ def Instructions.VMOVUPD_YMMf64_MASKmskw_YMMf64_AVX512_ZERO_1
 
   Write_YMM (← Calculate_RM mod rm context) result
 
--- VMOVUPD_ZMMf64_MASKmskw_MEMf64_AVX512_MASK: EVEX.L2.66.0F.W1 10 /r
--- CPUID group: AVX512F_512 or AVX512F_512_AVX10
 def Instructions.VMOVUPD_ZMMf64_MASKmskw_MEMf64_AVX512_MASK
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -1062,11 +1008,11 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_MEMf64_AVX512_MASK
 
   let disp8n : Int := 64
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
-  let old : Bits 512 ← Read_ZMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let old : Bits 512 ← Read_ZMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -1075,38 +1021,36 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_MEMf64_AVX512_MASK
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
-  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 1) k segment effective_address true
+  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 0b1) k segment effective_address true
   modify ({ · with Next_IP := next_ip0 })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_m element_size register_size old k src context mod
 
-  Write_ZMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_ZMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_MASK_0: EVEX.L2.66.0F.W1 10 /r
--- CPUID group: AVX512F_512 or AVX512F_512_AVX10
 def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_MASK_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let register_size : Int := 512
   let element_size : Int := 64
 
-  let old : Bits 512 ← Read_ZMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let old : Bits 512 ← Read_ZMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let src : Bits 512 ← Read_ZMM (← Calculate_RM mod rm context)
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -1115,26 +1059,24 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_MASK_0
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_m element_size register_size old k src context mod
 
-  Write_ZMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_ZMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VMOVUPD_ZMMf64_MASKmskw_MEMf64_AVX512_ZERO: EVEX.L2.66.0F.W1 10 /r
--- CPUID group: AVX512F_512 or AVX512F_512_AVX10
 def Instructions.VMOVUPD_ZMMf64_MASKmskw_MEMf64_AVX512_ZERO
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -1148,7 +1090,7 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_MEMf64_AVX512_ZERO
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -1157,27 +1099,25 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_MEMf64_AVX512_ZERO
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
-  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 1) k segment effective_address true
+  let src : Bits register_size ← Masked_Vector_Mem_Read register_size element_size (context.evex_b == 0b1) k segment effective_address true
   modify ({ · with Next_IP := next_ip0 })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_z element_size register_size k src context mod
 
-  Write_ZMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_ZMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_ZERO_0: EVEX.L2.66.0F.W1 10 /r
--- CPUID group: AVX512F_512 or AVX512F_512_AVX10
 def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_ZERO_0
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -1187,7 +1127,7 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_ZERO_0
   let k : Bits 64 ← Read_Mask context.evex_aaa
   let src : Bits 512 ← Read_ZMM (← Calculate_RM mod rm context)
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -1196,26 +1136,24 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_ZERO_0
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
 
   let result : Bits register_size ← Instructions.Operations.MOVUP_z element_size register_size k src context mod
 
-  Write_ZMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
+  Write_ZMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg) result
 
--- VMOVUPD_MEMf64_MASKmskw_ZMMf64_AVX512_MASK: EVEX.L2.66.0F.W1 11 /r
--- CPUID group: AVX512F_512 or AVX512F_512_AVX10
 def Instructions.VMOVUPD_MEMf64_MASKmskw_ZMMf64_AVX512_MASK
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -1228,10 +1166,10 @@ def Instructions.VMOVUPD_MEMf64_MASKmskw_ZMMf64_AVX512_MASK
   let (ea_offset, segment, next_ip0, is_rip_relative, _base_uses_rsp) ← Effective_Address address_size context mod rm disp8n ip
   let old : Bits register_size ← Std.Bits.Zero register_size
   let k : Bits 64 ← Read_Mask context.evex_aaa
-  let src : Bits 512 ← Read_ZMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let src : Bits 512 ← Read_ZMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
   let effective_address : Bits 64 ← Handle_RIP_Relative_Address address_size is_rip_relative ea_offset next_ip0
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -1240,16 +1178,16 @@ def Instructions.VMOVUPD_MEMf64_MASKmskw_ZMMf64_AVX512_MASK
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := next_ip0 })
@@ -1258,8 +1196,6 @@ def Instructions.VMOVUPD_MEMf64_MASKmskw_ZMMf64_AVX512_MASK
 
   Masked_Vector_Mem_Write register_size element_size k segment effective_address result true
 
--- VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_MASK_1: EVEX.L2.66.0F.W1 11 /r
--- CPUID group: AVX512F_512 or AVX512F_512_AVX10
 def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_MASK_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -1268,9 +1204,9 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_MASK_1
 
   let old : Bits 512 ← Read_ZMM (← Calculate_RM mod rm context)
   let k : Bits 64 ← Read_Mask context.evex_aaa
-  let src : Bits 512 ← Read_ZMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let src : Bits 512 ← Read_ZMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -1279,16 +1215,16 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_MASK_1
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })
@@ -1297,8 +1233,6 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_MASK_1
 
   Write_ZMM (← Calculate_RM mod rm context) result
 
--- VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_ZERO_1: EVEX.L2.66.0F.W1 11 /r
--- CPUID group: AVX512F_512 or AVX512F_512_AVX10
 def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_ZERO_1
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -1306,9 +1240,9 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_ZERO_1
   let element_size : Int := 64
 
   let k : Bits 64 ← Read_Mask context.evex_aaa
-  let src : Bits 512 ← Read_ZMM (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
+  let src : Bits 512 ← Read_ZMM (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_r4 context.rex_r3) reg)
 
-  if (not (context.evex_b == 0 and ~~~ (← context.vvvv[3 +: 1]) == 1 and ~~~ (← context.vvvv[2:0]) == 7 and context.evex_v4 == 0)) then
+  if (not (context.evex_b == 0b0 and ~~~ context.vvvv[3 +: 1] == 0b1 and ~~~ context.vvvv[2:0] == 0b111 and context.evex_v4 == 0b0)) then
     liftM (Report_Invalid_Opcode)
 
   if context.lock_prefix_present then
@@ -1317,16 +1251,16 @@ def Instructions.VMOVUPD_ZMMf64_MASKmskw_ZMMf64_AVX512_ZERO_1
   if ((← Current_Mode) == Execution_Mode.Real_Address_Mode or (← Current_Mode) == Execution_Mode.Virtual_8086_Mode) then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR4.OSXSAVE) == 0) then
+  if ((← CR4.OSXSAVE) == 0b0) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← sliceInclusive (← get).XCR0 2 1) != 3) then
+  if (Runtime.sliceInclusive (← get).XCR0 2 1 != 0b11) then
     liftM (Report_Invalid_Opcode)
 
-  if ((← CR0.TS) == 1) then
+  if ((← CR0.TS) == 0b1) then
     liftM (Report_Not_Available_Exception)
 
   modify ({ · with Next_IP := ip })

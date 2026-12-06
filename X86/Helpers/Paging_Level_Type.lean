@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Paging_Level_Type; do not edit.
--- Source SHA256: 130fdbd375f39b1972c05aaf376ee60aa65925c017ae86fe2ea101fed6b3c9a4
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Paging_Level_Type)
 import X86.Runtime
 

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: In_VME_Mode; do not edit.
--- Source SHA256: f330cc48b17426ba5fe8bfac99494e0f7a9589579fa7c723f2b577839f469aa5
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=In_VME_Mode)
 import X86.Runtime
 import X86.State
@@ -14,6 +13,6 @@ namespace X86.Helpers
 variable {σ : Type}
 
 def In_VME_Mode  : Runtime.SpecM Exception (State σ) (Bool) := do
-  return (← CR0.PE) == 1 and (← RFLAGS.VM) == 1 and (← CR4.VME) == 1
+  return (← CR0.PE) == 0b1 and (← RFLAGS.VM) == 0b1 and (← CR4.VME) == 0b1
 
 end X86.Helpers

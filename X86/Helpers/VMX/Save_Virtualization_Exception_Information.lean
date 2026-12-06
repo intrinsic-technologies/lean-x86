@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: VMX::Save_Virtualization_Exception_Information; do not edit.
--- Source SHA256: f67608ac3b5bce9da719a3169d96b550cac22bdac1881ed8175432ed1aa4f3cc
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=VMX%3A%3ASave_Virtualization_Exception_Information)
 import X86.Runtime
 import X86.Helpers.Address_Translation

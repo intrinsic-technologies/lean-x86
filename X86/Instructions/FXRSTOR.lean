@@ -1,5 +1,4 @@
--- Generated from data/instruction/FXRSTOR.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 93d557ae00a4d01a5ef0aa95f0e957f3ecb8c4897b31b0ba95bd0289cbb09cbf
+-- Generated from data/instruction/FXRSTOR.xml; do not edit.
 -- Description: data/sdm/FXRSTOR.docbook
 -- Reloads the x87 FPU, MMX technology, XMM, and MXCSR registers from the 512-byte memory image
 -- specified in the source operand.
@@ -55,6 +54,7 @@ variable
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Max_Linear_Address]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.FXRSTOR
@@ -69,7 +69,6 @@ def Instructions.Operations.FXRSTOR
   if (not (← Is_Aligned (n := 64) linear_address 16)) then
     liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
 
-  -- check readability of the last byte
   Check_Logical_Address_Is_Readable segment (← Calculate_Offset effective_address 511 address_size) 8
 
   let cw_sw : Bits 32 ← Logical_Mem_Read segment (← Calculate_Offset effective_address 0 address_size) 32 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
@@ -81,16 +80,15 @@ def Instructions.Operations.FXRSTOR
   Check_MXCSR_Reserved_Bits new_mxcsr
   modify ({ · with MXCSR := new_mxcsr })
 
-  -- begin to commit FP state
-  FP87_Control.assign (← cw_sw[0 +: 16])
-  FP87_Control.setRESERVED_ONE 1
+  modify ({ · with FP87_Control := cw_sw[0 +: 16] })
+  FP87_Control.setRESERVED_ONE 0b1
   FP87_Control.setRESERVED_ZERO (← Std.Bits.Zero 4)
 
-  FP87_Status.assign (← cw_sw[16 +: 16])
-  FP87_Status.setES 0
-  FP87_Status.setB 0
+  modify ({ · with FP87_Status := cw_sw[16 +: 16] })
+  FP87_Status.setES 0b0
+  FP87_Status.setB 0b0
 
-  FP87_FOP.assign (← tag_opcode[16 +: 11])
+  modify ({ · with FP87_FOP := tag_opcode[16 +: 11] })
 
   if is_FXRSTOR64 then
     FP87_FIP.assign (← Set_Canonical_Wrt_Max_Size fip_fcs)
@@ -98,23 +96,20 @@ def Instructions.Operations.FXRSTOR
     modify ({ · with FP87_FDP := fdp_fds })
     FP87_FDS.assign (← Std.Bits.Zero 16)
   else
-    FP87_FIP.assign (← Std.Bits.Zero_Extend (source_size := 32) (← fip_fcs[0 +: 32]) 64)
-    FP87_FCS.assign (← fip_fcs[32 +: 16])
-    FP87_FDP.assign (← Std.Bits.Zero_Extend (source_size := 32) (← fdp_fds[0 +: 32]) 64)
-    FP87_FDS.assign (← fdp_fds[32 +: 16])
+    FP87_FIP.assign (← Std.Bits.Zero_Extend (source_size := 32) fip_fcs[0 +: 32] 64)
+    modify ({ · with FP87_FCS := fip_fcs[32 +: 16] })
+    FP87_FDP.assign (← Std.Bits.Zero_Extend (source_size := 32) fdp_fds[0 +: 32] 64)
+    modify ({ · with FP87_FDS := fdp_fds[32 +: 16] })
 
   FP87.Process_Exceptions (← FP87_Status.Exception_Flags)
 
-  -- FP registers
   let fp_offset : Int := 32
   for i in intRange (0 : Int) (7 : Int) do
     ST_write i (← Logical_Mem_Read segment (← Calculate_Offset effective_address (fp_offset + i * 16) address_size) 80 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
 
-  -- now that FP regsister are loaded, update tag word information
-  FP87_Tag_Word.assign (← FP87.Expand_Abridged_Tag_Word (← tag_opcode[0 +: 8]))
+  FP87_Tag_Word.assign (← FP87.Expand_Abridged_Tag_Word tag_opcode[0 +: 8])
 
-  if ((← CR4.OSFXSR) == 1) then
-    -- XMM registers
+  if ((← CR4.OSFXSR) == 0b1) then
     let xmm_offset : Int := 160
     let num_xmm_regs : Int ← do
       if (← In_64Bit_Mode) then
@@ -124,8 +119,6 @@ def Instructions.Operations.FXRSTOR
     for i in intRange (0 : Int) (num_xmm_regs - 1) do
       XMM_write i (← Logical_Mem_Read segment (← Calculate_Offset effective_address (xmm_offset + i * 16) address_size) 128 Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false)
 
--- FXRSTOR64_MEMmfpxenv: NP 0F AE /1
--- CPUID group: FXSAVE64
 def Instructions.FXRSTOR64_MEMmfpxenv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -140,7 +133,7 @@ def Instructions.FXRSTOR64_MEMmfpxenv
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -156,8 +149,6 @@ def Instructions.FXRSTOR64_MEMmfpxenv
 
   Instructions.Operations.FXRSTOR is_FXRSTOR64 segment effective_address address_size
 
--- FXRSTOR_MEMmfpxenv: NP 0F AE /1
--- CPUID group: FXSAVE
 def Instructions.FXRSTOR_MEMmfpxenv
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -172,7 +163,7 @@ def Instructions.FXRSTOR_MEMmfpxenv
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then

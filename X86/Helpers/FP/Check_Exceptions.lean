@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::Check_Exceptions; do not edit.
--- Source SHA256: 3b29cbb2635f7600a53df8111a0da1e88c9d6476cf725f06db9610d5171bd954
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3ACheck_Exceptions)
 import X86.Runtime
 import X86.Helpers.Clear_Debug_Traps
@@ -29,7 +28,7 @@ def FP.Check_Exceptions
   let unmasked_exceptions : Bits 6 := exceptions and ~~~ mask
   if (not (← Std.Bits.Is_Zero (size := 6) unmasked_exceptions)) then
     Clear_Debug_Traps
-    if ((← CR4.OSXMMEXCPT) == 0) then
+    if ((← CR4.OSXMMEXCPT) == 0b0) then
       liftM (Report_Invalid_Opcode)
     else
       liftM (Report_SIMD_FP_Exception)

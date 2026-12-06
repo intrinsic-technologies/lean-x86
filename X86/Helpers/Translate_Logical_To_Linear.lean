@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Translate_Logical_To_Linear; do not edit.
--- Source SHA256: 6478c4054feba79d3b843ee22021b92aca12c09e9c29aac5349c559fa19557af
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Translate_Logical_To_Linear)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -37,6 +36,7 @@ variable {σ : Type}
 variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Translate_Logical_To_Linear
     (logical : Address_Translation) (alignment_type : Memory_Alignment_Type) (code_segment : Segment) (is_instruction_fetch : Bool := false) :
@@ -55,7 +55,6 @@ def Translate_Logical_To_Linear
         Check_Alignment linear.linear_address linear.num_bytes
 
   if (← Is_64Bit_Code_Segment code_segment) then
-    -- LAM masking applies to data accesses only, never to instruction fetches
     if (not (← Is_Canonical_Wrt_Paging_Mode linear.linear_address (linear.num_bytes * 8) is_instruction_fetch)) then
       if (← Runtime.readInitialized logical.segment.is_stack) then
         liftM (Report_Stack_Fault (← Std.Bits.Zero 32))
@@ -65,7 +64,7 @@ def Translate_Logical_To_Linear
         else
           liftM (Report_General_Protection_Exception (← Std.Bits.Zero 32))
   else
-    if (not (← Runtime.readInitialized logical.segment.descriptor_valid) or (← Segment_Descriptor.P.partial logical.segment.descriptor) == 0) then
+    if (not (← Runtime.readInitialized logical.segment.descriptor_valid) or (← Segment_Descriptor.P.partial logical.segment.descriptor) == 0b0) then
       if (← Runtime.readInitialized logical.segment.is_stack) then
         liftM (Report_Stack_Fault (← Std.Bits.Zero 32))
       else

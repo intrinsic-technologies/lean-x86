@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Std::Bits::Length; do not edit.
--- Source SHA256: dbdabc3885d4e7e9850dbd02f4f78cc4eee7c17d42620a875abe536b70d2af5a
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Std%3A%3ABits%3A%3ALength)
 import X86.Runtime
 import X86.State

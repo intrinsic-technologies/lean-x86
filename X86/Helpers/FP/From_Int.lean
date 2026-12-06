@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::From_Int; do not edit.
--- Source SHA256: bbd93f9a7b8c13f364c334d7893ab172ed80f933da86a62a701887904805a909
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3AFrom_Int)
 import X86.Runtime
 import X86.Helpers.FP.Pack
@@ -40,7 +39,7 @@ def FP.From_Int {source_size : Int}
   let exceptions_bits_3_3 : Runtime.Bit ← Bit (← Runtime.readInitialized ur.overflow)
   let exceptions_bits_4_4 : Runtime.Bit ← Bit (← Runtime.readInitialized ur.underflow)
   let exceptions_bits_5_5 : Runtime.Bit ← Bit (← UFloatIsInexact (E := e_size) (N := target_size) ur)
-  let exceptions : FP_Exception_Flags_Type ← concatBits (leftSize := 1) (rightSize := 5) exceptions_bits_5_5 (← concatBits (leftSize := 1) (rightSize := 4) exceptions_bits_4_4 (← concatBits (leftSize := 1) (rightSize := 3) exceptions_bits_3_3 (← concatBits (leftSize := 1) (rightSize := 2) (0 : Runtime.Bit) (← concatBits (leftSize := 1) (rightSize := 1) (0 : Runtime.Bit) (0 : Runtime.Bit)))))
+  let exceptions : FP_Exception_Flags_Type := concatBits (leftSize := 1) (rightSize := 5) exceptions_bits_5_5 (concatBits (leftSize := 1) (rightSize := 4) exceptions_bits_4_4 (concatBits (leftSize := 1) (rightSize := 3) exceptions_bits_3_3 (concatBits (leftSize := 1) (rightSize := 2) (0b0 : Runtime.Bit) (concatBits (leftSize := 1) (rightSize := 1) (0b0 : Runtime.Bit) (0b0 : Runtime.Bit)))))
 
   return (r, exceptions)
 

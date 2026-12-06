@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Logical_Mem_Write; do not edit.
--- Source SHA256: 46940ac17e24c9d33a92c65a6fcc9a4e4c1e72a60eeda95f3f57f4ea38eac8bd
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Logical_Mem_Write)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -34,6 +33,7 @@ variable
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Logical_Mem_Write {size : Int}
     (segment : Segment) (offset : Bits 64) (value : Bits size) (alignment_type : Memory_Alignment_Type := Memory_Alignment_Type.Normal_Alignment) (release_lock : Bool := false) (override_memory_type : Bool := false) (memory_type : Memory_Type := Memory_Type.Memory_Type_Unknown) (non_temporal_hint : Bool := false) :
@@ -54,10 +54,6 @@ def Logical_Mem_Write {size : Int}
     physical := { physical with translation1 := { physical.translation1 with memory_type := memory_type } }
   else
     if non_temporal_hint then
-      -- The memory type of the region being written to can override the non-temporal hint,
-      -- if the memory address specified for the non-temporal store is in uncacheable memory.
-      -- Uncacheable as referred to here means that the region being written to has been
-      -- mapped with either an uncacheable (UC) or write protected (WP) memory type.
       if (not ((physical.translation1.memory_type == Memory_Type.Memory_Type_Strong_Uncacheable) || (physical.translation1.memory_type == Memory_Type.Memory_Type_Write_Protected))) then
         physical := { physical with translation1 := { physical.translation1 with memory_type := Memory_Type.Memory_Type_Write_Combining } }
 

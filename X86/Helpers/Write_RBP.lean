@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Write_RBP; do not edit.
--- Source SHA256: 3bf4d9708a41651f708750b238a29e042f06a8248c7e7a23f4de3de442bb9e21
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Write_RBP)
 import X86.Runtime
 import X86.Helpers.Merge_GPR

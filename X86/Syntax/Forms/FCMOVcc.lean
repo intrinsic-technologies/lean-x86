@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/FCMOVcc.xml; do not edit.
+-- Generated from data/instruction/FCMOVcc.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,21 +6,13 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.FCMOVcc where
-  -- FCMOVBE_ST0_X87: REG0=XED_REG_ST0:cw:IMPL:f80 REG1=X87():r:f80 REG2=XED_REG_X87STATUS:w:SUPP
   | FCMOVBE_ST0_X87 (reg1 : Registers.X87)
-  -- FCMOVB_ST0_X87: REG0=XED_REG_ST0:cw:IMPL:f80 REG1=X87():r:f80 REG2=XED_REG_X87STATUS:w:SUPP
   | FCMOVB_ST0_X87 (reg1 : Registers.X87)
-  -- FCMOVE_ST0_X87: REG0=XED_REG_ST0:cw:IMPL:f80 REG1=X87():r:f80 REG2=XED_REG_X87STATUS:w:SUPP
   | FCMOVE_ST0_X87 (reg1 : Registers.X87)
-  -- FCMOVNBE_ST0_X87: REG0=XED_REG_ST0:cw:IMPL:f80 REG1=X87():r:f80 REG2=XED_REG_X87STATUS:w:SUPP
   | FCMOVNBE_ST0_X87 (reg1 : Registers.X87)
-  -- FCMOVNB_ST0_X87: REG0=XED_REG_ST0:cw:IMPL:f80 REG1=X87():r:f80 REG2=XED_REG_X87STATUS:w:SUPP
   | FCMOVNB_ST0_X87 (reg1 : Registers.X87)
-  -- FCMOVNE_ST0_X87: REG0=XED_REG_ST0:cw:IMPL:f80 REG1=X87():r:f80 REG2=XED_REG_X87STATUS:w:SUPP
   | FCMOVNE_ST0_X87 (reg1 : Registers.X87)
-  -- FCMOVNU_ST0_X87: REG0=XED_REG_ST0:cw:IMPL:f80 REG1=X87():r:f80 REG2=XED_REG_X87STATUS:w:SUPP
   | FCMOVNU_ST0_X87 (reg1 : Registers.X87)
-  -- FCMOVU_ST0_X87: REG0=XED_REG_ST0:cw:IMPL:f80 REG1=X87():r:f80 REG2=XED_REG_X87STATUS:w:SUPP
   | FCMOVU_ST0_X87 (reg1 : Registers.X87)
   deriving Repr, BEq, Inhabited
 

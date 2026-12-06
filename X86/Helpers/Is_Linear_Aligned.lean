@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Is_Linear_Aligned; do not edit.
--- Source SHA256: e7ae6be0a1bc6b4bf7dd95cfb1dd22999e417c4d64e985adcd8b34c0fa170c40
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Is_Linear_Aligned)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -20,6 +19,9 @@ open X86.Helpers
 namespace X86.Helpers
 
 variable {σ : Type}
+
+variable
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Is_Linear_Aligned
     (segment : Segment) (offset : Bits 64) (size : Int) :

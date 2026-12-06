@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_TSS_Readability; do not edit.
--- Source SHA256: 684e1592d9f9b316b7c508052a52a10b39a29e63aa42701765edbb0780d09626
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_TSS_Readability)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -30,6 +29,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Check_TSS_Readability (task : Segment) : Runtime.SpecM Exception (State σ) Unit := do
   let offset : Bits 64 ← do
@@ -45,7 +45,7 @@ def Check_TSS_Readability (task : Segment) : Runtime.SpecM Exception (State σ) 
     if (← Is_16Bit_Task task) then
       pure TSS_LIMIT_16
     else
-      if (← CR4.CET) == 1 then
+      if (← CR4.CET) == 0b1 then
         Std.Bits.Add_int (n := 64) TSS_LIMIT 4
       else
         pure TSS_LIMIT

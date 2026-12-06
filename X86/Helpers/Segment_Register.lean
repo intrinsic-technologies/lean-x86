@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Segment_Register; do not edit.
--- Source SHA256: fc3d1101a340986ed32cd7305eceb7e83368e70505d77d5b2b04dd628aa0e5f4
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Segment_Register)
 import X86.Runtime
 import X86.Helpers.Seg_Reg

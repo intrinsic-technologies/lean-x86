@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: VMX::Get_CR3_Target_Value; do not edit.
--- Source SHA256: d5e08c65519feadd82447c12af8815837613a6a165dbcde1603efc8bc1e25ad5
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=VMX%3A%3AGet_CR3_Target_Value)
 import X86.Runtime
 import X86.Helpers.Std.Unreachable

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Page_AD_Bit_Update; do not edit.
--- Source SHA256: 5fd3089c3073b3d6e040fcf50041319745dca1e018af122fc466ea704f4568f1
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Page_AD_Bit_Update)
 import X86.Runtime
 import X86.Helpers.AD_Assist_Byte
@@ -51,13 +50,13 @@ def Page_AD_Bit_Update
   let mut data : AD_Assist_Byte := value
   let mut physical_address : Bits 64 := pa
 
-  if (AD_Assist_Byte.A data == 1 and (AD_Assist_Byte.D data == 1 or not update_D_bit)) then
+  if (AD_Assist_Byte.A data == 0b1 and (AD_Assist_Byte.D data == 0b1 or not update_D_bit)) then
     return ()
 
-  data := AD_Assist_Byte.setA data (1 : Runtime.Bit)
+  data := AD_Assist_Byte.setA data (0b1 : Runtime.Bit)
 
-  if (update_D_bit and AD_Assist_Byte.D data == 0) then
-    data := AD_Assist_Byte.setD data (1 : Runtime.Bit)
+  if (update_D_bit and AD_Assist_Byte.D data == 0b0) then
+    data := AD_Assist_Byte.setD data (0b1 : Runtime.Bit)
 
   if (← Is_EPT_Enabled) then
     let mut ptw_translation : Translation := ({

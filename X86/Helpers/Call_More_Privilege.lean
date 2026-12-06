@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Call_More_Privilege; do not edit.
--- Source SHA256: 06d6cc9d5a2aacc50459b352e8983dbcdf1fa0691b6126e3a356444d730c5a0a
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Call_More_Privilege)
 import X86.Runtime
 import X86.Helpers.Push_Parameters
@@ -29,6 +28,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Call_More_Privilege
     (new_cs : Segment) (parameter_count : Bits 5) (stack_access_size : Int) :
@@ -36,16 +36,14 @@ def Call_More_Privilege
 
   let mut (new_ss, new_rsp) ← Stack_Switch new_cs
 
-  -- the stack accesses below should be done at the new CPL
-
   match stack_access_size with
   | 16 => do
     new_rsp := (← Push_Stack new_ss new_rsp new_cs 16 16 (← get).SS.selector false)
-    new_rsp := (← Push_Stack new_ss new_rsp new_cs 16 16 (← Runtime.CheckedSlice.read (← RSP) 0 16) false)
+    new_rsp := (← Push_Stack new_ss new_rsp new_cs 16 16 (Runtime.BitSlice.get (← RSP) 0 16) false)
     new_rsp := (← Push_Parameters new_ss new_rsp new_cs parameter_count 16)
   | 32 => do
     new_rsp := (← Push_Stack new_ss new_rsp new_cs 32 32 (← Std.Bits.Zero_Extend (source_size := 16) (← get).SS.selector 32) false)
-    new_rsp := (← Push_Stack new_ss new_rsp new_cs 32 32 (← Runtime.CheckedSlice.read (← RSP) 0 32) false)
+    new_rsp := (← Push_Stack new_ss new_rsp new_cs 32 32 (Runtime.BitSlice.get (← RSP) 0 32) false)
     new_rsp := (← Push_Parameters new_ss new_rsp new_cs parameter_count 32)
   | 64 => do
     new_rsp := (← Push_Stack new_ss new_rsp new_cs 64 64 (← Std.Bits.Zero_Extend (source_size := 16) (← get).SS.selector 64) false)

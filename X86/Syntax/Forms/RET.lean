@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/RET.xml; do not edit.
+-- Generated from data/instruction/RET.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,13 +6,9 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.RET where
-  -- RET_FAR: REG0=XED_REG_STACKPOP:rw:spw2:SUPP REG1=rIP():w:SUPP
   | RET_FAR
-  -- RET_FAR_IMMw: IMM0:r:w REG0=XED_REG_STACKPOP:rw:spw2:SUPP REG1=rIP():w:SUPP
   | RET_FAR_IMMw (imm0 : Immediate)
-  -- RET_NEAR: REG0=XED_REG_STACKPOP:rw:spw:SUPP REG1=rIP():w:SUPP
   | RET_NEAR
-  -- RET_NEAR_IMMw: IMM0:r:w REG0=XED_REG_STACKPOP:rw:spw:SUPP REG1=rIP():w:SUPP
   | RET_NEAR_IMMw (imm0 : Immediate)
   deriving Repr, BEq, Inhabited
 

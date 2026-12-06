@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Get_System_Segment_Size; do not edit.
--- Source SHA256: 8b33344a2422a86c448a9e3d21d60aeaf770e21ddb9344407eec324321cb052a
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Get_System_Segment_Size)
 import X86.Runtime
 import X86.Helpers.Segment
@@ -18,10 +17,10 @@ namespace X86.Helpers
 variable {σ : Type}
 
 def Get_System_Segment_Size (segment : Segment) : Runtime.SpecM Exception (State σ) (Int) := do
-  Runtime.assert ((← Segment_Descriptor.S.partial segment.descriptor) == 0)
+  Runtime.assert ((← Segment_Descriptor.S.partial segment.descriptor) == 0b0)
 
-  if ((← Runtime.CheckedSlice.read (← Segment_Descriptor.«Type».partial segment.descriptor) 3 1) == 1) then
-    if ((← get).IA32_EFER.LMA == 1) then
+  if (Runtime.BitSlice.get (← Segment_Descriptor.«Type».partial segment.descriptor) 3 1 == 0b1) then
+    if ((← get).IA32_EFER.LMA == 0b1) then
       return 64
     else
       return 32

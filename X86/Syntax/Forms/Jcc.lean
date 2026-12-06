@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/Jcc.xml; do not edit.
+-- Generated from data/instruction/Jcc.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,75 +6,40 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.Jcc where
-  -- JBE_RELBRb: RELBR:r:b:i8  REG0=XED_REG_RIP:rw:SUPP
   | JBE_RELBRb (relbr : RelativeOperand)
-  -- JBE_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JBE_RELBRd (relbr : RelativeOperand)
-  -- JB_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JB_RELBRb (relbr : RelativeOperand)
-  -- JB_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JB_RELBRd (relbr : RelativeOperand)
-  -- JCXZ_RELBRb: RELBR:r:b:i8 REG0=XED_REG_CX:r:SUPP REG1=XED_REG_IP:rw:SUPP
   | JCXZ_RELBRb (relbr : RelativeOperand)
-  -- JECXZ_RELBRb: RELBR:r:b:i8 REG0=XED_REG_ECX:r:SUPP REG1=XED_REG_RIP:rw:SUPP
   | JECXZ_RELBRb (relbr : RelativeOperand)
-  -- JLE_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JLE_RELBRb (relbr : RelativeOperand)
-  -- JLE_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JLE_RELBRd (relbr : RelativeOperand)
-  -- JL_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JL_RELBRb (relbr : RelativeOperand)
-  -- JL_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JL_RELBRd (relbr : RelativeOperand)
-  -- JNBE_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JNBE_RELBRb (relbr : RelativeOperand)
-  -- JNBE_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JNBE_RELBRd (relbr : RelativeOperand)
-  -- JNB_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JNB_RELBRb (relbr : RelativeOperand)
-  -- JNB_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JNB_RELBRd (relbr : RelativeOperand)
-  -- JNLE_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JNLE_RELBRb (relbr : RelativeOperand)
-  -- JNLE_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JNLE_RELBRd (relbr : RelativeOperand)
-  -- JNL_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JNL_RELBRb (relbr : RelativeOperand)
-  -- JNL_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JNL_RELBRd (relbr : RelativeOperand)
-  -- JNO_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JNO_RELBRb (relbr : RelativeOperand)
-  -- JNO_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JNO_RELBRd (relbr : RelativeOperand)
-  -- JNP_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JNP_RELBRb (relbr : RelativeOperand)
-  -- JNP_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JNP_RELBRd (relbr : RelativeOperand)
-  -- JNS_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JNS_RELBRb (relbr : RelativeOperand)
-  -- JNS_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JNS_RELBRd (relbr : RelativeOperand)
-  -- JNZ_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JNZ_RELBRb (relbr : RelativeOperand)
-  -- JNZ_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JNZ_RELBRd (relbr : RelativeOperand)
-  -- JO_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JO_RELBRb (relbr : RelativeOperand)
-  -- JO_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JO_RELBRd (relbr : RelativeOperand)
-  -- JP_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JP_RELBRb (relbr : RelativeOperand)
-  -- JP_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JP_RELBRd (relbr : RelativeOperand)
-  -- JRCXZ_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RCX:r:SUPP REG1=XED_REG_RIP:rw:SUPP
   | JRCXZ_RELBRb (relbr : RelativeOperand)
-  -- JS_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JS_RELBRb (relbr : RelativeOperand)
-  -- JS_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JS_RELBRd (relbr : RelativeOperand)
-  -- JZ_RELBRb: RELBR:r:b:i8 REG0=XED_REG_RIP:rw:SUPP
   | JZ_RELBRb (relbr : RelativeOperand)
-  -- JZ_RELBRd: RELBR:r:d REG0=XED_REG_RIP:rw:SUPP
   | JZ_RELBRd (relbr : RelativeOperand)
   deriving Repr, BEq, Inhabited
 

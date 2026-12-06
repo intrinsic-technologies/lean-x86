@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/PADDUSB-PADDUSW.xml; do not edit.
+-- Generated from data/instruction/PADDUSB-PADDUSW.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,21 +6,13 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.PADDUSB where
-  -- PADDUSB_MMXq_MEMq: REG0=MMX_R():rw:q MEM0:r:q
   | PADDUSB_MMXq_MEMq (reg0 : Registers.MMX) (mem0 : MemoryOperand)
-  -- PADDUSB_MMXq_MMXq: REG0=MMX_R():rw:q REG1=MMX_B():r:q
   | PADDUSB_MMXq_MMXq (reg0 : Registers.MMX) (reg1 : Registers.MMX)
-  -- PADDUSB_XMMdq_MEMdq: REG0=XMM_R():rw:dq MEM0:r:dq
   | PADDUSB_XMMdq_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- PADDUSB_XMMdq_XMMdq: REG0=XMM_R():rw:dq REG1=XMM_B():r:dq
   | PADDUSB_XMMdq_XMMdq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
-  -- PADDUSW_MMXq_MEMq: REG0=MMX_R():rw:q MEM0:r:q
   | PADDUSW_MMXq_MEMq (reg0 : Registers.MMX) (mem0 : MemoryOperand)
-  -- PADDUSW_MMXq_MMXq: REG0=MMX_R():rw:q REG1=MMX_B():r:q
   | PADDUSW_MMXq_MMXq (reg0 : Registers.MMX) (reg1 : Registers.MMX)
-  -- PADDUSW_XMMdq_MEMdq: REG0=XMM_R():rw:dq MEM0:r:dq
   | PADDUSW_XMMdq_MEMdq (reg0 : Registers.XMM) (mem0 : MemoryOperand)
-  -- PADDUSW_XMMdq_XMMdq: REG0=XMM_R():rw:dq REG1=XMM_B():r:dq
   | PADDUSW_XMMdq_XMMdq (reg0 : Registers.XMM) (reg1 : Registers.XMM)
   deriving Repr, BEq, Inhabited
 

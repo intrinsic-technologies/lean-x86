@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::Prioritize_Operand_Exceptions; do not edit.
--- Source SHA256: ddea82d77b1ef6ed9d658fc81ba4780ef177ec8583de12efc50ecc9018b29b51
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3APrioritize_Operand_Exceptions)
 import X86.Runtime
 import X86.Helpers.FP_Exception_Flags_Type
@@ -18,14 +17,14 @@ def FP.Prioritize_Operand_Exceptions
     (exceptions : FP_Exception_Flags_Type) (mask : Bits 6) :
     Except (Runtime.Error Empty) (FP_Exception_Flags_Type) := do
   let unmasked_exceptions : FP_Exception_Flags_Type := exceptions and ~~~ mask
-  if (FP_Exception_Flags_Type.IE exceptions == 1) then
-    return 1
+  if (FP_Exception_Flags_Type.IE exceptions == 0b1) then
+    return 0b000001
   else
-    if (FP_Exception_Flags_Type.ZE exceptions == 1) then
-      return 4
+    if (FP_Exception_Flags_Type.ZE exceptions == 0b1) then
+      return 0b000100
     else
-      if (FP_Exception_Flags_Type.DE unmasked_exceptions == 1) then
-        return 2
+      if (FP_Exception_Flags_Type.DE unmasked_exceptions == 0b1) then
+        return 0b000010
       else
         return exceptions
 

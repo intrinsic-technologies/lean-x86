@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_LASS_Violation; do not edit.
--- Source SHA256: b0fceefe05f96b03678faaaed548f8128cd68c318c56eec177c171407bff9718
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_LASS_Violation)
 import X86.Runtime
 import X86.Cpuid
@@ -26,11 +25,11 @@ variable
 def Check_LASS_Violation
     (linear : Address_Translation) :
     Runtime.SpecM Exception (State σ) Unit := do
-  if (not (← CPUID_LASS) or (← CR4.LASS) == 0 or (← get).IA32_EFER.LMA == 0) then
+  if (not (← CPUID_LASS) or (← CR4.LASS) == 0b0 or (← get).IA32_EFER.LMA == 0b0) then
     return ()
 
   if ((← get).CPL == 3 and not linear.is_implicit_supervisor_mode_access) then
-    if ((← linear.linear_address[63 +: 1]) == 1) then
+    if (linear.linear_address[63 +: 1] == 0b1) then
       if (← (do
         let operand_2 := linear.segment.is_stack
         let operand_3 := some linear.is_shadow_stack_access
@@ -44,9 +43,9 @@ def Check_LASS_Violation
     if ((← get).CPL != 3) then
       let sup_fault : Bool ← do
         if (← Runtime.readInitialized linear.segment.is_code) then
-          pure ((← linear.linear_address[63 +: 1]) == 0)
+          pure (linear.linear_address[63 +: 1] == 0b0)
         else
-          pure ((← CR4.SMAP) == 1 and ((← RFLAGS.AC) == 0 or linear.is_implicit_supervisor_mode_access) and (← linear.linear_address[63 +: 1]) == 0)
+          pure ((← CR4.SMAP) == 0b1 and ((← RFLAGS.AC) == 0b0 or linear.is_implicit_supervisor_mode_access) and linear.linear_address[63 +: 1] == 0b0)
 
       if sup_fault then
         if (← (do

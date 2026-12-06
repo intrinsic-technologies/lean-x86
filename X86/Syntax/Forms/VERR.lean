@@ -1,4 +1,4 @@
--- Generated from pinned Intel XED operand tables and selected SDM forms: data/instruction/VERR-VERW.xml; do not edit.
+-- Generated from data/instruction/VERR-VERW.xml; do not edit.
 import X86.Syntax.Operands
 import X86.Syntax.Registers
 import X86.Syntax.FormIds
@@ -6,13 +6,9 @@ import X86.Syntax.FormIds
 namespace X86.Syntax
 
 inductive Forms.VERR where
-  -- VERR_GPR16: REG0=GPR16_B():r
   | VERR_GPR16 (reg0 : Registers.GPR16)
-  -- VERR_MEMw: MEM0:r:w
   | VERR_MEMw (mem0 : MemoryOperand)
-  -- VERW_GPR16: REG0=GPR16_B():r
   | VERW_GPR16 (reg0 : Registers.GPR16)
-  -- VERW_MEMw: MEM0:r:w
   | VERW_MEMw (mem0 : MemoryOperand)
   deriving Repr, BEq, Inhabited
 

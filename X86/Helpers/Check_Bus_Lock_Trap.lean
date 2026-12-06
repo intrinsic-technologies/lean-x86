@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_Bus_Lock_Trap; do not edit.
--- Source SHA256: 79c700e755942a045a0c61cba91fcc445e1de9e3729b888bd61c71b6f4cc2495
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_Bus_Lock_Trap)
 import X86.Runtime
 import X86.Cpuid
@@ -28,7 +27,7 @@ def Check_Bus_Lock_Trap
   if (not (← CPUID_BUS_LOCK_DETECT)) then
     return ()
 
-  if ((← IA32_DEBUGCTL.BUS_LOCK_DETECT) == 1 and (← get).CPL != 0) then
+  if ((← IA32_DEBUGCTL.BUS_LOCK_DETECT) == 0b1 and (← get).CPL != 0) then
     if ((← Is_Cache_Split_Access address size) or memory_type != Memory_Type.Memory_Type_Write_Back) then
       modify ({ · with Debug_Bus_Lock_Trap_Detected := true })
 

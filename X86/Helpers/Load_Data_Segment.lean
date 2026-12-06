@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Load_Data_Segment; do not edit.
--- Source SHA256: 7f858be862b998e91ccdb314d9b1ea33dece12aab9aabde6f7527449cf648b8c
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Load_Data_Segment)
 import X86.Runtime
 import X86.Helpers.Current_Mode
@@ -38,6 +37,7 @@ variable
   [X86.Helpers.Physical_Mem_Read.Binding σ]
   [X86.Helpers.Physical_Mem_Write.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Load_Data_Segment
     (segment_selector : Bits 16) (segment : Segment) (new_flags : RFLAGS_Type) (is_task_switch : Bool := false) :
@@ -49,7 +49,7 @@ def Load_Data_Segment
   if ((mode == Execution_Mode.Real_Address_Mode) || (mode == Execution_Mode.Virtual_8086_Mode)) then
     return (← Load_Real_Or_VM86_Segment mode segment_selector segment)
   else
-    if (mode == Execution_Mode.Protected_Mode and RFLAGS_Type.VM new_flags == 1) then
+    if (mode == Execution_Mode.Protected_Mode and RFLAGS_Type.VM new_flags == 0b1) then
       return (← Load_Real_Or_VM86_Segment Execution_Mode.Virtual_8086_Mode segment_selector segment)
     else
       if (← Is_Null_Segment_Selector segment_selector) then
@@ -60,8 +60,7 @@ def Load_Data_Segment
         let new_segment : Segment ← Load_Segment_Descriptor segment_selector segment is_task_switch
         let error_code : Selector_Error_Code ← Get_Error_Code_From_Selector new_segment.selector
 
-        -- data segment register can only be loaded with a data segment or readable code segment
-        if (not (← Is_Data_Segment new_segment) and not ((← Is_Code_Segment new_segment) and (← Segment_Descriptor.R.partial new_segment.descriptor) == 1)) then
+        if (not (← Is_Data_Segment new_segment) and not ((← Is_Code_Segment new_segment) and (← Segment_Descriptor.R.partial new_segment.descriptor) == 0b1)) then
           if is_task_switch then
             liftM (Report_Invalid_TSS error_code)
           else
@@ -77,10 +76,10 @@ def Load_Data_Segment
             else
               liftM (Report_General_Protection_Exception error_code)
 
-        if ((← Segment_Descriptor.P.partial new_segment.descriptor) == 0) then
+        if ((← Segment_Descriptor.P.partial new_segment.descriptor) == 0b0) then
           liftM (Report_Segment_Not_Present error_code)
 
-        if ((← Segment_Descriptor.A.partial new_segment.descriptor) == 0) then
+        if ((← Segment_Descriptor.A.partial new_segment.descriptor) == 0b0) then
           return (← Set_Segment_Access_Bit new_segment is_task_switch)
 
         return new_segment

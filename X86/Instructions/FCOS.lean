@@ -1,5 +1,4 @@
--- Generated from data/instruction/FCOS.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 7028c5547f6bb715d2803f04507e339cb79a6b90763c560d17d9fa36d2a6175b
+-- Generated from data/instruction/FCOS.xml; do not edit.
 -- Description: data/sdm/FCOS.docbook
 -- Computes the approximate cosine of the source operand in register ST(0) and stores the result in
 -- ST(0).
@@ -41,6 +40,7 @@ variable
   [X86.Helpers.Emulate_FCOS.Binding σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.FCOS
     (src : F80_Type) :
@@ -49,31 +49,29 @@ def Instructions.Operations.FCOS
   let mut exceptions : FP_Exception_Flags_Type ← Std.Bits.Zero 6
 
   Runtime.liftTotal (FP87_Status.setC0 (← Runtime.liftTotal (UNSPECIFIED (size := 1))))
-  Runtime.liftTotal (FP87_Status.setC1 0)
-  Runtime.liftTotal (FP87_Status.setC2 0)
+  Runtime.liftTotal (FP87_Status.setC1 0b0)
+  Runtime.liftTotal (FP87_Status.setC2 0b0)
   Runtime.liftTotal (FP87_Status.setC3 (← Runtime.liftTotal (UNSPECIFIED (size := 1))))
 
   if (← Runtime.liftTotal (FP87.Is_STi_Empty 0)) then
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
-    Runtime.liftTotal (FP87_Status.setSF 1)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
+    Runtime.liftTotal (FP87_Status.setSF 0b1)
     result := Runtime.InitializedBits.ofValue (← FP87.QNaN_Indefinite)
   else
     let (result_1, rounded_up, out_of_range, exceptions_1) ← FP87.Cos src
     result := Runtime.InitializedBits.ofValue result_1
     exceptions := exceptions_1
     Runtime.liftTotal (FP87_Status.setC2 (← Bit out_of_range))
-    -- C1 is undefined when the source operand is out of range (C2 == 1)
     if out_of_range then
       Runtime.liftTotal (FP87_Status.setC1 (← Runtime.liftTotal (UNSPECIFIED (size := 1))))
     else
       Runtime.liftTotal (FP87_Status.setC1 (← Bit rounded_up))
 
-  let write_result : Bool := (← Runtime.liftTotal (FP87_Status.C2)) == 0 and not (← Runtime.liftTotal (FP87.Is_Unmasked_Pre_Computation_Exception exceptions))
+  let write_result : Bool := (← Runtime.liftTotal (FP87_Status.C2)) == 0b0 and not (← Runtime.liftTotal (FP87.Is_Unmasked_Pre_Computation_Exception exceptions))
 
   Runtime.liftTotal (FP87.Process_Exceptions exceptions)
   return ((← Runtime.InitializedBits.read result), write_result)
 
--- FCOS: D9 FF
 def Instructions.FCOS
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -92,6 +90,6 @@ def Instructions.FCOS
 
   if write_result then
     Runtime.liftTotal (ST_write 0 result)
-  Runtime.liftTotal (FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64))
+  Runtime.liftTotal (FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64))
 
 end X86

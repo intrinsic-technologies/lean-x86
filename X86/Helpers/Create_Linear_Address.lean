@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Create_Linear_Address; do not edit.
--- Source SHA256: f5906576c7facbc2f45257110abb2aab39e1cf4a5c29e4c40e1cfed12915d85b
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Create_Linear_Address)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -31,7 +30,7 @@ def Create_Linear_Address
     num_bytes := (← Std.Integer.Positive_Divide size 8),
     segment := (← Null_Segment (← get).DS),
     offset := (← UNSPECIFIED (size := 64)),
-    linear_address := (← (do if (← get).IA32_EFER.LMA == 1 then pure linear_address else pure (← Std.Bits.Zero_Extend (source_size := 32) (← linear_address[0 +: 32]) 64))),
+    linear_address := (← (do if (← get).IA32_EFER.LMA == 0b1 then pure linear_address else pure (← Std.Bits.Zero_Extend (source_size := 32) linear_address[0 +: 32] 64))),
     is_implicit_supervisor_mode_access := false,
     is_shadow_stack_access := false,
     translation_cpl := (← get).CPL,

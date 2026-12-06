@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: ad84d0008aff375ee3e19c6371be9c8f47c0aa03ffc081975c08ccc0bb9d2026
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.Rounding_Mode
 import X86.Helpers.Std.Bits.Is_All_Ones
@@ -19,9 +18,7 @@ open X86.Helpers
 namespace X86.Helpers
 
 structure RoundingContext (E N : Int) where
-  -- None preserves a source field that has not been initialized.
   rm : Option (Rounding_Mode) := none
-  -- None preserves a source field that has not been initialized.
   flush_subnormals : Option (Bool) := none
   mask_overflow : Bool
   mask_underflow : Bool
@@ -34,15 +31,10 @@ structure PackedFloat (E N : Int) where
 structure UFloat (E N : Int) where
   sign : Bool
   magnitude : Bits (N - (1 : Int))
-  -- None preserves a source field that has not been initialized.
   overflow : Option (Bool) := none
-  -- None preserves a source field that has not been initialized.
   underflow : Option (Bool) := none
-  -- None preserves a source field that has not been initialized.
   inexact : Option (Bool) := none
-  -- None preserves a source field that has not been initialized.
   inexact_significand : Option (Bool) := none
-  -- None preserves a source field that has not been initialized.
   invalid : Option (Bool) := none
   isnan : Bool
   isinf : Bool
@@ -69,12 +61,10 @@ def IEEE754Context (E N : Int) : Runtime.SpecM Exception (State σ) (RoundingCon
   Runtime.assert (0 ≤ E)
   Runtime.assert (0 ≤ N)
 
-  -- The missing library context captures the supplied machine's exception masks.
-  -- FP::Convert does not pass them separately, but narrowing needs them.
   let mut ctx_rm : Option (Rounding_Mode) := none
   let mut ctx_flush_subnormals : Option (Bool) := none
-  let ctx_mask_overflow : Bool := (← MXCSR.OM) == 1
-  let ctx_mask_underflow : Bool := (← MXCSR.UM) == 1
+  let ctx_mask_overflow : Bool := (← MXCSR.OM) == 0b1
+  let ctx_mask_underflow : Bool := (← MXCSR.UM) == 0b1
   return ({
     rm := ctx_rm,
     flush_subnormals := ctx_flush_subnormals,
@@ -102,10 +92,10 @@ def PFloatUnpack {E : Int} {N : Int}
   let mut result_inexact : Option (Bool) := none
   let mut result_inexact_significand : Option (Bool) := none
   let mut result_invalid : Option (Bool) := none
-  let result_sign : Bool := (← x.bits[N - 1 +: 1]) == 1
-  let result_magnitude : Bits (N - (1 : Int)) ← x.bits[0 +: N - 1]
-  let result_isnan : Bool := (← Std.Bits.Is_All_Ones (size := E) (← x.bits[N - E - 1 +: E])) and not (← Std.Bits.Is_Zero (size := ((N - E) - (1 : Int))) (← x.bits[0 +: N - E - 1]))
-  let result_isinf : Bool := (← Std.Bits.Is_All_Ones (size := E) (← x.bits[N - E - 1 +: E])) and (← Std.Bits.Is_Zero (size := ((N - E) - (1 : Int))) (← x.bits[0 +: N - E - 1]))
+  let result_sign : Bool := x.bits[N - 1 +: 1] == 0b1
+  let result_magnitude : Bits (N - (1 : Int)) := x.bits[0 +: N - 1]
+  let result_isnan : Bool := (← Std.Bits.Is_All_Ones (size := E) (← require x.bits[N - E - 1 +: E])) and not (← Std.Bits.Is_Zero (size := ((N - E) - (1 : Int))) (← require x.bits[0 +: N - E - 1]))
+  let result_isinf : Bool := (← Std.Bits.Is_All_Ones (size := E) (← require x.bits[N - E - 1 +: E])) and (← Std.Bits.Is_Zero (size := ((N - E) - (1 : Int))) (← require x.bits[0 +: N - E - 1]))
   return ({
     sign := result_sign,
     magnitude := result_magnitude,
@@ -124,7 +114,7 @@ def ContextZero {E : Int} {N : Int}
   Runtime.assert (0 ≤ E)
   Runtime.assert (0 ≤ N)
 
-  Runtime.assert (decide (N ≥ 3))
+  Runtime.assert (N ≥ 3)
   let mut result_overflow : Option (Bool) := none
   let mut result_underflow : Option (Bool) := none
   let mut result_inexact : Option (Bool) := none
@@ -151,14 +141,14 @@ def UFloatIsNaN {E : Int} {N : Int} (x : UFloat E N) : Except (Runtime.Error Emp
   Runtime.assert (0 ≤ N)
 
   Runtime.assert (decide (N ≥ 3) and decide (E ≥ 2) and decide (E ≤ N - 2))
-  return (← Std.Bits.Is_All_Ones (size := E) (← (do Runtime.assert (decide (N - E - 1 + E ≤ N - 1)); Runtime.assert (decide (0 ≤ N - E - 1)); pure (← x.magnitude[N - E - 1 +: E])))) and not (← Std.Bits.Is_Zero (size := ((N - E) - (1 : Int))) (← (do Runtime.assert (decide (N - E - 1 ≤ N - 1)); Runtime.assert (decide (0 ≤ N - E - 1)); pure (← x.magnitude[0 +: N - E - 1]))))
+  return (← Std.Bits.Is_All_Ones (size := E) (← (do Runtime.assert (0 ≤ N - E - 1); pure x.magnitude[N - E - 1 +: E]))) and not (← Std.Bits.Is_Zero (size := ((N - E) - (1 : Int))) (← (do Runtime.assert (0 ≤ N - E - 1); pure x.magnitude[0 +: N - E - 1])))
 
 def UFloatIsSNaN {E : Int} {N : Int} (x : UFloat E N) : Except (Runtime.Error Empty) (Bool) := do
   Runtime.assert (0 ≤ E)
   Runtime.assert (0 ≤ N)
 
   Runtime.assert (decide (N ≥ 3) and decide (E ≥ 2) and decide (E ≤ N - 2))
-  return (← UFloatIsNaN (E := E) (N := N) x) and (← (do Runtime.assert (decide (N - E - 2 < N - 1)); Runtime.assert (decide (0 ≤ N - E - 2)); pure (← x.magnitude[N - E - 2 +: 1]))) == 0
+  return (← UFloatIsNaN (E := E) (N := N) x) and (← (do Runtime.assert (0 ≤ N - E - 2); pure x.magnitude[N - E - 2 +: 1])) == 0b0
 
 def UFloatIsSubnormal {E : Int} {N : Int}
     (x : UFloat E N) :
@@ -167,7 +157,7 @@ def UFloatIsSubnormal {E : Int} {N : Int}
   Runtime.assert (0 ≤ N)
 
   Runtime.assert (decide (N ≥ 3) and decide (E ≥ 2) and decide (E ≤ N - 2))
-  return (← Std.Bits.Is_Zero (size := E) (← (do Runtime.assert (decide (N - E - 1 + E ≤ N - 1)); Runtime.assert (decide (0 ≤ N - E - 1)); pure (← x.magnitude[N - E - 1 +: E])))) and not (← Std.Bits.Is_Zero (size := ((N - E) - (1 : Int))) (← (do Runtime.assert (decide (N - E - 1 ≤ N - 1)); Runtime.assert (decide (0 ≤ N - E - 1)); pure (← x.magnitude[0 +: N - E - 1]))))
+  return (← Std.Bits.Is_Zero (size := E) (← (do Runtime.assert (0 ≤ N - E - 1); pure x.magnitude[N - E - 1 +: E]))) and not (← Std.Bits.Is_Zero (size := ((N - E) - (1 : Int))) (← (do Runtime.assert (0 ≤ N - E - 1); pure x.magnitude[0 +: N - E - 1])))
 
 def UFloatCompare {E : Int} {N : Int}
     (x y : UFloat E N) :
@@ -188,7 +178,6 @@ def UFloatCompare {E : Int} {N : Int}
     else
       return FloatCompare.FPCompare_EQUAL
 
--- Preserve the XML conversion name using the existing standard-library body.
 def Bit (x : Bool) : Except (Runtime.Error Empty) (Runtime.Bit) := do
   return (← Std.Boolean.To_Bit x)
 
@@ -198,7 +187,7 @@ def UFloatIsInfinite {E : Int} {N : Int}
   Runtime.assert (0 ≤ E)
   Runtime.assert (0 ≤ N)
 
-  return (← Std.Bits.Is_All_Ones (size := E) (← (do Runtime.assert (decide (N - E - 1 + E ≤ N - 1)); Runtime.assert (decide (0 ≤ N - E - 1)); pure (← x.magnitude[N - E - 1 +: E])))) and (← Std.Bits.Is_Zero (size := ((N - E) - (1 : Int))) (← (do Runtime.assert (decide (N - E - 1 ≤ N - 1)); Runtime.assert (decide (0 ≤ N - E - 1)); pure (← x.magnitude[0 +: N - E - 1]))))
+  return (← Std.Bits.Is_All_Ones (size := E) (← (do Runtime.assert (0 ≤ N - E - 1); pure (← require x.magnitude[N - E - 1 +: E])))) and (← Std.Bits.Is_Zero (size := ((N - E) - (1 : Int))) (← (do Runtime.assert (0 ≤ N - E - 1); pure (← require x.magnitude[0 +: N - E - 1]))))
 
 def UFloatIsZero {E : Int} {N : Int} (x : UFloat E N) : Except (Runtime.Error Empty) (Bool) := do
   Runtime.assert (0 ≤ E)

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Compare; do not edit.
--- Source SHA256: d8f7351c3aa1c5a73f1d3e530064a37e1460e2a499f061925535f4c41fa8555c
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3ACompare)
 import X86.Runtime
 import X86.Helpers.Emulate_FSUB_For_Compare
@@ -36,59 +35,56 @@ def FP87.Compare
 
   match (x_class, y_class) with
   | (FP87_Class_Type.FP87_Class_Unsupported, _) | (_, FP87_Class_Type.FP87_Class_Unsupported) | (FP87_Class_Type.FP87_Class_SNaN, _) | (_, FP87_Class_Type.FP87_Class_SNaN) => do
-    exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     c320 := FP87_COMPARE_INVALID
 
   | (FP87_Class_Type.FP87_Class_QNaN, _) | (_, FP87_Class_Type.FP87_Class_QNaN) => do
     if is_ordered then
-      exceptions := FP_Exception_Flags_Type.setIE exceptions (1 : Runtime.Bit)
+      exceptions := FP_Exception_Flags_Type.setIE exceptions (0b1 : Runtime.Bit)
     c320 := FP87_COMPARE_INVALID
 
-  -- Denormal
   | (FP87_Class_Type.FP87_Class_Denormal, FP87_Class_Type.FP87_Class_Denormal) | (FP87_Class_Type.FP87_Class_Denormal, FP87_Class_Type.FP87_Class_Normal) | (FP87_Class_Type.FP87_Class_Normal, FP87_Class_Type.FP87_Class_Denormal) => do
-    exceptions := FP_Exception_Flags_Type.setDE exceptions (1 : Runtime.Bit)
+    exceptions := FP_Exception_Flags_Type.setDE exceptions (0b1 : Runtime.Bit)
     difference := Runtime.InitializedBits.ofValue (← Emulate_FSUB_For_Compare x y)
     if ((← FP87.Classify (← Runtime.InitializedBits.read difference)) == FP87_Class_Type.FP87_Class_Zero) then
       c320 := FP87_COMPARE_EQUAL
     else
-      if ((← F80_Type.Sign.partial difference) == 1) then
+      if ((← F80_Type.Sign.partial difference) == 0b1) then
         c320 := FP87_COMPARE_LESS_THAN
       else
         c320 := FP87_COMPARE_GREATER_THAN
   | (FP87_Class_Type.FP87_Class_Infinity, FP87_Class_Type.FP87_Class_Denormal) | (FP87_Class_Type.FP87_Class_Denormal, FP87_Class_Type.FP87_Class_Zero) => do
-    exceptions := FP_Exception_Flags_Type.setDE exceptions (1 : Runtime.Bit)
-    if (F80_Type.Sign x == 1) then
+    exceptions := FP_Exception_Flags_Type.setDE exceptions (0b1 : Runtime.Bit)
+    if (F80_Type.Sign x == 0b1) then
       c320 := FP87_COMPARE_LESS_THAN
     else
       c320 := FP87_COMPARE_GREATER_THAN
   | (FP87_Class_Type.FP87_Class_Denormal, FP87_Class_Type.FP87_Class_Infinity) | (FP87_Class_Type.FP87_Class_Zero, FP87_Class_Type.FP87_Class_Denormal) => do
-    exceptions := FP_Exception_Flags_Type.setDE exceptions (1 : Runtime.Bit)
-    if (F80_Type.Sign y == 1) then
+    exceptions := FP_Exception_Flags_Type.setDE exceptions (0b1 : Runtime.Bit)
+    if (F80_Type.Sign y == 0b1) then
       c320 := FP87_COMPARE_GREATER_THAN
     else
       c320 := FP87_COMPARE_LESS_THAN
 
-  -- Infinity
   | (FP87_Class_Type.FP87_Class_Infinity, FP87_Class_Type.FP87_Class_Infinity) => do
     if (F80_Type.Sign x == F80_Type.Sign y) then
       c320 := FP87_COMPARE_EQUAL
     else
-      if (F80_Type.Sign x == 1) then
+      if (F80_Type.Sign x == 0b1) then
         c320 := FP87_COMPARE_LESS_THAN
       else
         c320 := FP87_COMPARE_GREATER_THAN
   | (FP87_Class_Type.FP87_Class_Infinity, FP87_Class_Type.FP87_Class_Zero) | (FP87_Class_Type.FP87_Class_Infinity, FP87_Class_Type.FP87_Class_Normal) | (FP87_Class_Type.FP87_Class_Normal, FP87_Class_Type.FP87_Class_Zero) => do
-    if (F80_Type.Sign x == 1) then
+    if (F80_Type.Sign x == 0b1) then
       c320 := FP87_COMPARE_LESS_THAN
     else
       c320 := FP87_COMPARE_GREATER_THAN
   | (FP87_Class_Type.FP87_Class_Zero, FP87_Class_Type.FP87_Class_Infinity) | (FP87_Class_Type.FP87_Class_Zero, FP87_Class_Type.FP87_Class_Normal) | (FP87_Class_Type.FP87_Class_Normal, FP87_Class_Type.FP87_Class_Infinity) => do
-    if (F80_Type.Sign y == 1) then
+    if (F80_Type.Sign y == 0b1) then
       c320 := FP87_COMPARE_GREATER_THAN
     else
       c320 := FP87_COMPARE_LESS_THAN
 
-  -- Zero
   | (FP87_Class_Type.FP87_Class_Zero, FP87_Class_Type.FP87_Class_Zero) => do
     c320 := FP87_COMPARE_EQUAL
 
@@ -97,7 +93,7 @@ def FP87.Compare
     if ((← FP87.Classify (← Runtime.InitializedBits.read difference)) == FP87_Class_Type.FP87_Class_Zero) then
       c320 := FP87_COMPARE_EQUAL
     else
-      if ((← F80_Type.Sign.partial difference) == 1) then
+      if ((← F80_Type.Sign.partial difference) == 0b1) then
         c320 := FP87_COMPARE_LESS_THAN
       else
         c320 := FP87_COMPARE_GREATER_THAN

@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Unimplemented_Feature; do not edit.
--- Source SHA256: 0fbb2d7b5d9c012bc29326689ed69227315ca006c4d115869ce11d7f6ce97b5b
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Unimplemented_Feature)
 import X86.Runtime
 import X86.State
@@ -11,12 +10,10 @@ open scoped X86.Runtime.Syntax
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Unimplemented_Feature.Binding (σ : Type) where
   call (name : String) (continue_with_step fuzz_result : Bool) :
     Runtime.SpecM Empty (State σ) (Unit)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Unimplemented_Feature.Binding
 
 variable {σ : Type}

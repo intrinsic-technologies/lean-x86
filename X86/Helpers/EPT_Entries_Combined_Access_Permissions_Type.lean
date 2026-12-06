@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: EPT_Entries_Combined_Access_Permissions_Type; do not edit.
--- Source SHA256: 9cfc489c7e48bef824152fe80d292bf0668f381b83fe8cb10053fc08cebd0a39
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=EPT_Entries_Combined_Access_Permissions_Type)
 import X86.Runtime
 

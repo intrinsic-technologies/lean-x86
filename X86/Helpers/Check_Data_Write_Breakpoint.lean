@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Check_Data_Write_Breakpoint; do not edit.
--- Source SHA256: 09214fe5f9b59572fa36653e841cbc570c5bf12fcf3328c61ee2dbf818ce97ed
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Check_Data_Write_Breakpoint)
 import X86.Runtime
 import X86.Helpers.BP
@@ -25,10 +24,12 @@ def Check_Data_Write_Breakpoint
   for i in intRange (0 : Int) (Num_Debug_Breakpoints - 1) do
     let (bp_enabled, bp_cond, bp_address, bp_length) ← Get_Breakpoint_Properties i
 
-    if (bp_enabled and (← bp_cond[0 +: 1]) == BP_DataWrite) then
+    if (bp_enabled and bp_cond[0 +: 1] == BP_DataWrite) then
       if (← Is_Breakpoint_Address_Match bp_address bp_length linear_address num_bytes) then
         modify ({ · with Debug_Breakpoint_Trap_Detected := true })
-        Runtime.assert (decide (i < 4))
-        Debug_Breakpoints_Matched.setSlice i 1 (1 : Runtime.Bit)
+        Runtime.assert (i < 4)
+        let original := (← get).Debug_Breakpoints_Matched
+        let updated := assignSlice original i 1 (0b1 : Runtime.Bit)
+        modify ({ · with Debug_Breakpoints_Matched := updated })
 
 end X86.Helpers

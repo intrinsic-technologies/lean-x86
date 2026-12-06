@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP87::Natural_Log_Two; do not edit.
--- Source SHA256: 5718d945b0b50364e85fd6c65e3dd6e21701cc8765dcdd3d37a7dde57239b5ea
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP87%3A%3ANatural_Log_Two)
 import X86.Runtime
 import X86.Helpers.F80_Type
@@ -23,12 +22,12 @@ def FP87.Natural_Log_Two  : Runtime.SpecM Exception (State σ) (F80_Type) := do
 
   match (← FP87.Get_Rounding_Mode) with
   | Rounding_Mode.Rounding_Mode_RTN | Rounding_Mode.Rounding_Mode_RTZ => do
-    log_2 := (← F80_Type.setMantissa.partial log_2 (12786308645202655659 : Bits 64))
+    log_2 := (← F80_Type.setMantissa.partial log_2 (0xB17217F7D1CF79AB : Bits 64))
   | Rounding_Mode.Rounding_Mode_RNE | Rounding_Mode.Rounding_Mode_RTP => do
-    log_2 := (← F80_Type.setMantissa.partial log_2 (12786308645202655660 : Bits 64))
+    log_2 := (← F80_Type.setMantissa.partial log_2 (0xB17217F7D1CF79AC : Bits 64))
 
-  log_2 := (← F80_Type.setExponent.partial log_2 (← (16382 : Bits 16)[0 +: 15]))
-  log_2 := (← F80_Type.setSign.partial log_2 (0 : Runtime.Bit))
+  log_2 := (← F80_Type.setExponent.partial log_2 (0x3FFE : Bits 16)[0 +: 15])
+  log_2 := (← F80_Type.setSign.partial log_2 (0b0 : Runtime.Bit))
   return (← Runtime.InitializedBits.read log_2)
 
 end X86.Helpers

@@ -1,5 +1,4 @@
--- Generated from data/instruction/RET.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 1235374ff2933d995c2bc61704444194320f6692b8505a6c10463954d9e03d42
+-- Generated from data/instruction/RET.xml; do not edit.
 -- Description: data/sdm/RET.docbook
 -- Transfers program control to a return address located on the top of the stack.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=RET)
@@ -60,6 +59,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.RET_NEAR
@@ -70,9 +70,8 @@ def Instructions.Operations.RET_NEAR
 
   let mut return_address : Bits 64 ← Std.Bits.Zero 64
 
-  Runtime.assert (decide (operand_size ≤ 64))
   let (return_address_part, new_rsp) ← Pop_Stack (← get).SS (← RSP) operand_size operand_size
-  return_address := (← setSliceChecked return_address 0 operand_size return_address_part)
+  return_address := (assignSlice return_address 0 operand_size return_address_part)
 
   if (← CET.Is_Shadow_Stack_Enabled (← get).CPL) then
     SSP.assign (← CET.Check_Return_RIP operand_size return_address)
@@ -81,10 +80,9 @@ def Instructions.Operations.RET_NEAR
 
   Branch_Near return_address
 
-  Runtime.assert (decide (stack_address_size ≤ 64))
-  let RSP_part_value := (← new_rsp[0 +: stack_address_size]) + (← Std.Bits.Zero_Extend (source_size := 16) src stack_address_size)
+  let RSP_part_value := new_rsp[0 +: stack_address_size] + (← Std.Bits.Zero_Extend (source_size := 16) src stack_address_size)
   let mut RSP_target ← RSP
-  RSP_target := (← setSliceChecked RSP_target 0 stack_address_size RSP_part_value)
+  RSP_target := (assignSlice RSP_target 0 stack_address_size RSP_part_value)
   RSP_write RSP_target
 
 def Instructions.Operations.RET_FAR
@@ -102,12 +100,9 @@ def Instructions.Operations.RET_FAR
   let mut new_cs_is_code : Option (Bool) := none
   let mut new_cs_is_64bit_mode_data_segment : Option (Bool) := none
 
-  -- pop CS before RIP
-  -- pop only 16 bits, but increment RSP by operand_size (high-order bits discarded)
   let mut (new_cs_selector, new_rsp) ← Pop_Stack (← get).SS (← Std.Bits.Add_int (n := 64) (← RSP) (← Std.Integer.Positive_Divide operand_size 8)) 16 operand_size
-  Runtime.assert (decide (operand_size ≤ 64))
   let (new_rip_part, _) ← Pop_Stack (← get).SS (← RSP) operand_size operand_size
-  new_rip := (← setSliceChecked new_rip 0 operand_size new_rip_part)
+  new_rip := (assignSlice new_rip 0 operand_size new_rip_part)
 
   if ((mode == Execution_Mode.Real_Address_Mode) || (mode == Execution_Mode.Virtual_8086_Mode)) then
     let new_cs_replacement : Segment ← Load_Real_Or_VM86_Segment mode new_cs_selector (← get).CS
@@ -119,8 +114,7 @@ def Instructions.Operations.RET_FAR
     new_cs_is_code := new_cs_replacement.is_code
     new_cs_is_64bit_mode_data_segment := new_cs_replacement.is_64bit_mode_data_segment
 
-    -- handle optional operand to release parameters from the stack
-    new_rsp := (← setSliceChecked new_rsp 0 16 ((← new_rsp[0 +: 16]) + src))
+    new_rsp := (assignSlice new_rsp 0 16 (new_rsp[0 +: 16] + src))
 
     Check_New_RIP ({
       selector := new_cs_selector,
@@ -154,7 +148,7 @@ def Instructions.Operations.RET_FAR
     new_cs_is_code := new_cs_replacement_1.is_code
     new_cs_is_64bit_mode_data_segment := new_cs_replacement_1.is_64bit_mode_data_segment
 
-    if ((← CR4.FRED) == 1 and decide (Unsigned (Segment_Selector.RPL new_cs_selector) > (← get).CPL) or decide (Unsigned (Segment_Selector.RPL new_cs_selector) < (← get).CPL) or not (← Is_Valid_Code_Segment ({
+    if ((← CR4.FRED) == 0b1 and decide (Unsigned (Segment_Selector.RPL new_cs_selector) > (← get).CPL) or decide (Unsigned (Segment_Selector.RPL new_cs_selector) < (← get).CPL) or not (← Is_Valid_Code_Segment ({
       selector := new_cs_selector,
       descriptor := new_cs_descriptor,
       descriptor_high := new_cs_descriptor_high,
@@ -175,7 +169,7 @@ def Instructions.Operations.RET_FAR
       is_64bit_mode_data_segment := new_cs_is_64bit_mode_data_segment
     } : Segment)
 
-    if ((← Segment_Descriptor.A.partial new_cs_descriptor) == 0) then
+    if ((← Segment_Descriptor.A.partial new_cs_descriptor) == 0b0) then
       let new_cs_replacement_2 : Segment ← Set_Segment_Access_Bit ({
         selector := new_cs_selector,
         descriptor := new_cs_descriptor,
@@ -216,7 +210,6 @@ def Instructions.Operations.RET_FAR
         is_64bit_mode_data_segment := new_cs_is_64bit_mode_data_segment
       } : Segment) new_rip new_rsp operand_size src
 
--- RET_NEAR_IMMw: C2 iw
 def Instructions.RET_NEAR_IMMw
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -232,7 +225,6 @@ def Instructions.RET_NEAR_IMMw
 
   Instructions.Operations.RET_NEAR operand_size stack_address_size src
 
--- RET_FAR_IMMw: CA iw
 def Instructions.RET_FAR_IMMw
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -247,7 +239,6 @@ def Instructions.RET_FAR_IMMw
 
   Instructions.Operations.RET_FAR operand_size src
 
--- RET_NEAR: C3
 def Instructions.RET_NEAR
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -263,7 +254,6 @@ def Instructions.RET_NEAR
 
   Instructions.Operations.RET_NEAR operand_size stack_address_size src
 
--- RET_FAR: CB
 def Instructions.RET_FAR
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

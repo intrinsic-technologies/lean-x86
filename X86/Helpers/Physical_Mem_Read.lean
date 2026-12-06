@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: Physical_Mem_Read; do not edit.
--- Source SHA256: 1f541dcc11d9d0240699f885a0bcc57f90102db9269fce256f323d5f25510241
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Physical_Mem_Read)
 import X86.Runtime
 import X86.Helpers.Address_Translation
@@ -14,12 +13,10 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- The caller supplies a binding for this source declaration, which has no body.
 class Physical_Mem_Read.Binding (σ : Type) where
   call (physical : Address_Translation) (size : Int) :
     Runtime.SpecM Empty (State σ) (Bits size)
 
--- Callers are compiled once and receive the supplied implementation at run time.
 attribute [nospecialize] Physical_Mem_Read.Binding
 
 variable {σ : Type}

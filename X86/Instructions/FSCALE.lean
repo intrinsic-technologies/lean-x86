@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: d3559b49dffd13186d35836fd276faab68d5336e537e61b15858fb411ba3c832
+-- Generated from data/instruction/FSCALE.xml, with a local correction; do not edit.
 -- Truncates the value in the source operand (toward 0) to an integral value and adds that value to
 -- the exponent of the destination operand.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=FSCALE)
@@ -39,6 +38,7 @@ variable
   [X86.Get_CPUID_Value.Binding σ]
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_FIP_Use_Linear_Address]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.FSCALE
     (src1 src2 : F80_Type) :
@@ -47,13 +47,13 @@ def Instructions.Operations.FSCALE
   let mut status : FP87_Status_Type := (← get).FP87_Status
 
   status := FP87_Status_Type.setC0 status (← UNSPECIFIED (size := 1))
-  status := FP87_Status_Type.setC1 status (0 : Runtime.Bit)
+  status := FP87_Status_Type.setC1 status (0b0 : Runtime.Bit)
   status := FP87_Status_Type.setC2 status (← UNSPECIFIED (size := 1))
   status := FP87_Status_Type.setC3 status (← UNSPECIFIED (size := 1))
 
   if ((← FP87.Is_STi_Empty 0) or (← FP87.Is_STi_Empty 1)) then
-    status := FP87_Status_Type.setIE status (1 : Runtime.Bit)
-    status := FP87_Status_Type.setSF status (1 : Runtime.Bit)
+    status := FP87_Status_Type.setIE status (0b1 : Runtime.Bit)
+    status := FP87_Status_Type.setSF status (0b1 : Runtime.Bit)
     result := Runtime.InitializedBits.ofValue (← FP87.QNaN_Indefinite)
   else
     let mut rounded_up : Bool := false
@@ -61,10 +61,9 @@ def Instructions.Operations.FSCALE
     result := Runtime.InitializedBits.ofValue result_1
     rounded_up := rounded_up_1
     status := FP87_Status_Type.setException_Flags status exceptions
-    status := FP87_Status_Type.setC1 status (if rounded_up and not (← FP87.Is_Unmasked_Pre_Computation_Exception exceptions) then (1 : Runtime.Bit) else (0 : Runtime.Bit))
+    status := FP87_Status_Type.setC1 status (if rounded_up and not (← FP87.Is_Unmasked_Pre_Computation_Exception exceptions) then (0b1 : Runtime.Bit) else (0b0 : Runtime.Bit))
   return ((← Runtime.InitializedBits.read result), status)
 
--- FSCALE: D9 FD
 def Instructions.FSCALE
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (reg rm : Bits 3) (opcode : Bits 8) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -91,6 +90,6 @@ def Instructions.FSCALE
   FP87_Status.setC1 (FP87_Status_Type.C1 status)
   FP87_Status.setC2 (← UNSPECIFIED (size := 1))
   FP87_Status.setC3 (← UNSPECIFIED (size := 1))
-  FP87.Update_Instruction_Info opcode (← concatBits (leftSize := 5) (rightSize := 3) (← concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
+  FP87.Update_Instruction_Info opcode (concatBits (leftSize := 5) (rightSize := 3) (concatBits (leftSize := 2) (rightSize := 3) mod reg) rm) false (← Null_Segment (← get).DS) (← Std.Bits.Zero 64)
 
 end X86

@@ -1,5 +1,4 @@
--- Generated from a local ISA specification; do not edit.
--- Source SHA256: cd4042d3c4c6383ce650098f27072182af37d76e1704ad985c98df33943efc04
+-- Generated; do not edit.
 import X86.Runtime
 import X86.Helpers.BinaryFloat_Multiply
 import X86.Helpers.Rounding_Mode
@@ -17,9 +16,6 @@ open X86.Helpers
 
 namespace X86.Helpers
 
--- Intel declares SignedToUFloat and UnsignedToUFloat without bodies.
--- Convert exact integers through the shared binary32/binary64 rounding operation.
--- Intel's instruction bodies retain exception handling and destination writes.
 def IntegerToUFloat {E : Int} {N : Int} {width : Int}
     (ctx : RoundingContext E N) (x : Bits width) (is_signed : Bool) :
     Except (Runtime.Error Empty) (UFloat E N) := do
@@ -39,7 +35,7 @@ def IntegerToUFloat {E : Int} {N : Int} {width : Int}
   let value_1 ← Runtime.readInitialized operand
   let value_2 ← Runtime.readInitialized operand_1
   pure (value_1 == value_2))) then
-      pure 0
+      pure 0b00
     else
       if (← (do
   let operand_2 := ctx.rm
@@ -47,7 +43,7 @@ def IntegerToUFloat {E : Int} {N : Int} {width : Int}
   let value_3 ← Runtime.readInitialized operand_2
   let value_4 ← Runtime.readInitialized operand_3
   pure (value_3 == value_4))) then
-        pure 1
+        pure 0b01
       else
         if (← (do
   let operand_4 := ctx.rm
@@ -55,10 +51,10 @@ def IntegerToUFloat {E : Int} {N : Int} {width : Int}
   let value_5 ← Runtime.readInitialized operand_4
   let value_6 ← Runtime.readInitialized operand_5
   pure (value_5 == value_6))) then
-          pure 2
+          pure 0b10
         else
-          pure 3
-  let (bits, overflow, underflow, inexact, precision_loss) ← BinaryFloat_Round (E := E) (N := N) (width := width) (← magnitude[0 +: width]) (← (1 : Int)[0 +: width]) 0 (← Bit sign) rc ctx
+          pure 0b11
+  let (bits, overflow, underflow, inexact, precision_loss) ← BinaryFloat_Round (E := E) (N := N) (width := width) magnitude[0 +: width] (1 : Int)[0 +: width] 0 (← Bit sign) rc ctx
   return (← BinaryFloat_Produced E N bits overflow underflow inexact precision_loss false)
 
 def SignedToUFloat {E : Int} {N : Int} {width : Int}

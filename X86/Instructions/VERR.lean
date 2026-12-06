@@ -1,5 +1,4 @@
--- Generated from data/instruction/VERR-VERW.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: 1b18d8486f23e9a2990e471d69e19be5659ab335b67fc8efd192ee5e135fa432
+-- Generated from data/instruction/VERR-VERW.xml; do not edit.
 -- Description: data/sdm/VERR-VERW.docbook
 -- Verifies whether the code or data segment specified with the source operand is readable (VERR)
 -- or writable (VERW) from the current privilege level (CPL).
@@ -52,6 +51,7 @@ variable
   [X86.__Trace_Physical_Mem.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Instructions.Operations.VERRW
@@ -67,7 +67,7 @@ def Instructions.Operations.VERRW
         Get_Segment_Base (← get).LDTR
       else
         pure (← get).GDTR.base
-    let descriptor_index : Int := Unsigned (← concatBits (leftSize := 13) (rightSize := 3) (Segment_Selector.Index selector) (0 : Bits 3))
+    let descriptor_index : Int := Unsigned (concatBits (leftSize := 13) (rightSize := 3) (Segment_Selector.Index selector) (0b000 : Bits 3))
     let descriptor_linear_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := 64) (← Std.Bits.Add_int (n := 64) base descriptor_index) 64
     let limit : Int ← do
       if (← Is_Local_Segment_Selector selector) then
@@ -95,7 +95,7 @@ def Instructions.Operations.VERRW
         is_stack := segment_is_stack,
         is_code := segment_is_code,
         is_64bit_mode_data_segment := segment_is_64bit_mode_data_segment
-      } : Segment)) or verify_segment_for_read and (← Segment_Descriptor.Code.partial segment_descriptor) == 1 and (← Segment_Descriptor.R.partial segment_descriptor) == 0 or not verify_segment_for_read and ((← Segment_Descriptor.R.partial segment_descriptor) == 0 or not (← Is_Data_Segment ({
+      } : Segment)) or verify_segment_for_read and (← Segment_Descriptor.Code.partial segment_descriptor) == 0b1 and (← Segment_Descriptor.R.partial segment_descriptor) == 0b0 or not verify_segment_for_read and ((← Segment_Descriptor.R.partial segment_descriptor) == 0b0 or not (← Is_Data_Segment ({
         selector := segment_selector_1,
         descriptor := segment_descriptor,
         descriptor_high := segment_descriptor_high,
@@ -120,13 +120,12 @@ def Instructions.Operations.VERRW
 
   RFLAGS.setZF (← Bit verified)
 
--- VERR_GPR16: 0F 00 /4
 def Instructions.VERR_GPR16
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let verify_segment_for_read : Bool := true
 
-  let segment_selector : Bits 16 ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
+  let segment_selector : Bits 16 ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -144,7 +143,6 @@ def Instructions.VERR_GPR16
 
   Instructions.Operations.VERRW verify_segment_for_read segment_selector
 
--- VERR_MEMw: 0F 00 /4
 def Instructions.VERR_MEMw
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -173,13 +171,12 @@ def Instructions.VERR_MEMw
 
   Instructions.Operations.VERRW verify_segment_for_read segment_selector
 
--- VERW_GPR16: 0F 00 /5
 def Instructions.VERW_GPR16
     (ip : Bits 64) (context : Instruction_Context) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do
   let verify_segment_for_read : Bool := false
 
-  let segment_selector : Bits 16 ← Read_GPR (← concatBits (leftSize := 2) (rightSize := 3) (← concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
+  let segment_selector : Bits 16 ← Read_GPR (concatBits (leftSize := 2) (rightSize := 3) (concatBits (leftSize := 1) (rightSize := 1) context.rex_b4 context.rex_b3) rm) 16
 
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
@@ -197,7 +194,6 @@ def Instructions.VERW_GPR16
 
   Instructions.Operations.VERRW verify_segment_for_read segment_selector
 
--- VERW_MEMw: 0F 00 /5
 def Instructions.VERW_MEMw
     (ip : Bits 64) (context : Instruction_Context) (mod : Bits 2) (rm : Bits 3) :
     Runtime.SpecM Exception (State σ) Unit := do

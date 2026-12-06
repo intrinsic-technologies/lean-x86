@@ -1,5 +1,4 @@
--- Generated from data/instruction/SCAS-SCASB-SCASW-SCASD.xml: selected operations and instruction forms; Intel XED 0bcb6237345c5066726dcc08b3d87928df3b5b26: datafiles/xed-isa.txt, datafiles/xed-amd-prefetch.txt, datafiles/cet/cet-isa.xed.txt, datafiles/cet/cet-nop-remove.xed.txt, datafiles/hsw/lzcnt-isa.xed.txt, datafiles/xed-eOSZ.txt; do not edit.
--- Source SHA256: c79a6890fa6b7fb70c457ac66f7f80ab0cb24ac07b13cdad0a321ac03b5e78d1
+-- Generated from data/instruction/SCAS-SCASB-SCASW-SCASD.xml; do not edit.
 -- Description: data/sdm/SCAS-SCASB-SCASW-SCASD.docbook
 -- In non-64-bit modes and in default 64-bit mode: this instruction compares a byte, word,
 -- doubleword or quadword specified using a memory operand with the value in AL, AX, or EAX.
@@ -48,6 +47,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Instructions.Operations.SCAN_STRING
     (address_size : Int) (operand_size : Int) (_context : Instruction_Context) :
@@ -60,32 +60,29 @@ def Instructions.Operations.SCAN_STRING
       Null_Segment (← get).ES
     else
       pure (← get).ES
-  let effective_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); pure (← Runtime.CheckedSlice.read (← RDI) 0 address_size))) 64
+  let effective_address : Bits 64 ← Std.Bits.Zero_Extend (source_size := address_size) (Runtime.BitSlice.get (← RDI) 0 address_size) 64
 
-  let src1 : Bits operand_size ← do
-    Runtime.assert (decide (operand_size ≤ 64))
-    pure (← Runtime.CheckedSlice.read (← RAX) 0 operand_size)
+  let src1 : Bits operand_size := Runtime.BitSlice.get (← RAX) 0 operand_size
   let src2 : Bits operand_size ← Logical_Mem_Read effective_segment effective_address operand_size Memory_Access_Type.Memory_Read Memory_Alignment_Type.Normal_Alignment false
 
   let size_in_bytes : Int ← Std.Integer.Positive_Divide operand_size 8
   let address_increment : Int ← do
-    if (← RFLAGS.DF) == 0 then
+    if (← RFLAGS.DF) == 0b0 then
       pure size_in_bytes
     else
       pure (- size_in_bytes)
-  Write_RDI (size := address_size) (← Std.Bits.Add_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); pure (← Runtime.CheckedSlice.read (← RDI) 0 address_size))) address_increment)
+  Write_RDI (size := address_size) (← Std.Bits.Add_int (n := address_size) (Runtime.BitSlice.get (← RDI) 0 address_size) address_increment)
 
   let (result, carry_out, overflow, alternative_carry) ← Subtract (size := operand_size) src1 src2
 
   RFLAGS.setOF overflow
-  RFLAGS.setSF (← (do Runtime.assert (decide (operand_size - 1 < operand_size)); Runtime.assert (decide (0 ≤ operand_size - 1)); pure (← result[operand_size - 1 +: 1])))
+  RFLAGS.setSF result[operand_size - 1 +: 1]
   RFLAGS.setZF (← Bit (← Std.Bits.Is_Zero (size := operand_size) result))
   RFLAGS.setAF alternative_carry
-  RFLAGS.setPF (← Bit (← Std.Bits.Is_Parity_Even (size := 8) (← (do Runtime.assert (decide (8 ≤ operand_size)); pure (← result[0 +: 8])))))
+  RFLAGS.setPF (← Bit (← Std.Bits.Is_Parity_Even (size := 8) result[0 +: 8]))
   RFLAGS.setCF carry_out
 
 open scoped X86.Runtime.PartialSyntax in
--- REPNE_SCASB: F2 AE
 def Instructions.REPNE_SCASB
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -103,26 +100,24 @@ def Instructions.REPNE_SCASB
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -132,7 +127,6 @@ def Instructions.REPNE_SCASB
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPE_SCASB: F3 AE
 def Instructions.REPE_SCASB
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -150,26 +144,24 @@ def Instructions.REPE_SCASB
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -179,7 +171,6 @@ def Instructions.REPE_SCASB
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPNE_SCASD_0: F2 AF
 def Instructions.REPNE_SCASD_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -194,26 +185,24 @@ def Instructions.REPNE_SCASD_0
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -223,7 +212,6 @@ def Instructions.REPNE_SCASD_0
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPNE_SCASD_1: F2 AF
 def Instructions.REPNE_SCASD_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -241,26 +229,24 @@ def Instructions.REPNE_SCASD_1
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -270,7 +256,6 @@ def Instructions.REPNE_SCASD_1
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPNE_SCASD_2: F2 AF
 def Instructions.REPNE_SCASD_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -284,7 +269,7 @@ def Instructions.REPNE_SCASD_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -294,26 +279,24 @@ def Instructions.REPNE_SCASD_2
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -323,8 +306,6 @@ def Instructions.REPNE_SCASD_2
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPNE_SCASQ: F2 AF
--- CPUID group: LONGMODE
 def Instructions.REPNE_SCASQ
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -338,33 +319,31 @@ def Instructions.REPNE_SCASQ
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -374,7 +353,6 @@ def Instructions.REPNE_SCASQ
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPNE_SCASW_0: F2 AF
 def Instructions.REPNE_SCASW_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -392,26 +370,24 @@ def Instructions.REPNE_SCASW_0
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -421,7 +397,6 @@ def Instructions.REPNE_SCASW_0
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPNE_SCASW_1: F2 AF
 def Instructions.REPNE_SCASW_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -436,26 +411,24 @@ def Instructions.REPNE_SCASW_1
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -465,7 +438,6 @@ def Instructions.REPNE_SCASW_1
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPNE_SCASW_2: F2 AF
 def Instructions.REPNE_SCASW_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -479,33 +451,31 @@ def Instructions.REPNE_SCASW_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b0))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -515,7 +485,6 @@ def Instructions.REPNE_SCASW_2
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPE_SCASD_0: F3 AF
 def Instructions.REPE_SCASD_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -530,26 +499,24 @@ def Instructions.REPE_SCASD_0
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -559,7 +526,6 @@ def Instructions.REPE_SCASD_0
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPE_SCASD_1: F3 AF
 def Instructions.REPE_SCASD_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -577,26 +543,24 @@ def Instructions.REPE_SCASD_1
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -606,7 +570,6 @@ def Instructions.REPE_SCASD_1
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPE_SCASD_2: F3 AF
 def Instructions.REPE_SCASD_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -620,7 +583,7 @@ def Instructions.REPE_SCASD_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -630,26 +593,24 @@ def Instructions.REPE_SCASD_2
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -659,8 +620,6 @@ def Instructions.REPE_SCASD_2
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPE_SCASQ: F3 AF
--- CPUID group: LONGMODE
 def Instructions.REPE_SCASQ
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -674,33 +633,31 @@ def Instructions.REPE_SCASQ
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -710,7 +667,6 @@ def Instructions.REPE_SCASQ
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPE_SCASW_0: F3 AF
 def Instructions.REPE_SCASW_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -728,26 +684,24 @@ def Instructions.REPE_SCASW_0
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -757,7 +711,6 @@ def Instructions.REPE_SCASW_0
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPE_SCASW_1: F3 AF
 def Instructions.REPE_SCASW_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -772,26 +725,24 @@ def Instructions.REPE_SCASW_1
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -801,7 +752,6 @@ def Instructions.REPE_SCASW_1
     | _ => throw exception
 
 open scoped X86.Runtime.PartialSyntax in
--- REPE_SCASW_2: F3 AF
 def Instructions.REPE_SCASW_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.PartialSpecM Exception (State σ) Unit := do
@@ -815,33 +765,31 @@ def Instructions.REPE_SCASW_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   modify ({ · with Next_IP := ip })
 
   let old_rflags : RFLAGS_Type := (← get).RFLAGS
   try
-    let count : Int := Unsigned (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))
+    let count : Int := Unsigned (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))
     if (count == 0) then
       modify ({ · with Repeat_String_Operation := false })
     else
       let mut stride : Int ← Runtime.liftTotal (Get_Repeat_String_Stride operand_size count)
       while decide (stride > 0) do
         Runtime.liftTotal (Instructions.Operations.SCAN_STRING address_size operand_size context)
-        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
-        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+        Runtime.liftTotal (Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size))) 1))
+        Runtime.liftTotal (Repeat_String_Operation.assign ((← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
         stride := stride - 1
         if (not (← get).Repeat_String_Operation) then
           stride := 0
-    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (decide (address_size ≤ 64)); Runtime.assert (decide (0 ≤ address_size)); pure (← Runtime.CheckedSlice.read (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 1))
+    Runtime.liftTotal (Repeat_String_Operation.assign (not (← Std.Bits.Is_Zero (size := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← Runtime.liftTotal (RCX)) 0 address_size)))) and (← Runtime.liftTotal (RFLAGS.ZF)) == 0b1))
     if (← get).Repeat_String_Operation then
-      -- delay update of RFLAGS until the end of the repeat operation
       modify ({ · with RFLAGS := old_rflags })
   catch exception =>
     match exception with
     | .raised (.Exception_Info e) =>
-      -- Restore entry flags on faulting exits, but keep completed RCX/RDI updates.
       modify ({ · with RFLAGS := old_rflags })
       throw (.raised (↑({
         vector := e.vector,
@@ -850,7 +798,6 @@ def Instructions.REPE_SCASW_2
       } : Exception_Info) : Exception))
     | _ => throw exception
 
--- SCASB: NFx AE
 def Instructions.SCASB
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -871,7 +818,6 @@ def Instructions.SCASB
 
   Instructions.Operations.SCAN_STRING address_size operand_size context
 
--- SCASD_0: NFx AF
 def Instructions.SCASD_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -889,8 +835,6 @@ def Instructions.SCASD_0
 
   Instructions.Operations.SCAN_STRING address_size operand_size context
 
--- SCASQ: NFx AF
--- CPUID group: LONGMODE
 def Instructions.SCASQ
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -904,7 +848,7 @@ def Instructions.SCASQ
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 0) then
+  if (context.rex_w == 0b0) then
     liftM (Report_Invalid_Opcode)
 
   if (context.rep_prefix != 0) then
@@ -914,7 +858,6 @@ def Instructions.SCASQ
 
   Instructions.Operations.SCAN_STRING address_size operand_size context
 
--- SCASW_1: NFx AF
 def Instructions.SCASW_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -932,7 +875,6 @@ def Instructions.SCASW_1
 
   Instructions.Operations.SCAN_STRING address_size operand_size context
 
--- SCASW_2: NFx AF
 def Instructions.SCASW_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -946,7 +888,7 @@ def Instructions.SCASW_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if (context.rep_prefix != 0) then
@@ -956,7 +898,6 @@ def Instructions.SCASW_2
 
   Instructions.Operations.SCAN_STRING address_size operand_size context
 
--- SCASD_1: NP AF
 def Instructions.SCASD_1
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -977,7 +918,6 @@ def Instructions.SCASD_1
 
   Instructions.Operations.SCAN_STRING address_size operand_size context
 
--- SCASD_2: NP AF
 def Instructions.SCASD_2
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do
@@ -991,7 +931,7 @@ def Instructions.SCASD_2
   if context.lock_prefix_present then
     liftM (Report_Invalid_Opcode)
 
-  if (context.rex_w == 1) then
+  if (context.rex_w == 0b1) then
     liftM (Report_Invalid_Opcode)
 
   if context.osz_prefix_present then
@@ -1004,7 +944,6 @@ def Instructions.SCASD_2
 
   Instructions.Operations.SCAN_STRING address_size operand_size context
 
--- SCASW_0: NP AF
 def Instructions.SCASW_0
     (ip : Bits 64) (context : Instruction_Context) :
     Runtime.SpecM Exception (State σ) Unit := do

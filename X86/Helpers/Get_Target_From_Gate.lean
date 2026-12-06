@@ -1,5 +1,4 @@
--- Generated from Intel XML with an explicit local correction; do not edit.
--- Source SHA256: 410caa24e7c645f81eb6e585acbd5edbd960a76b8717e23ad8ee7367f6dd7959
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
 import X86.Helpers.Check_Segment_Limit
 import X86.Helpers.Current_Mode
@@ -43,6 +42,7 @@ variable
   [X86.Helpers.Physical_Mem_Read.Binding σ]
   [X86.Helpers.Translate_Linear_To_Physical.Semantics σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
+  [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
 def Get_Target_From_Gate
     (gate : Segment) (event_type : Vectored_Event_Type := Vectored_Event_Type.Hardware_Exception) (vector : Int := 0) :
@@ -55,11 +55,9 @@ def Get_Target_From_Gate
     let new_cs : Segment ← Load_Real_Or_VM86_Segment Execution_Mode.Real_Address_Mode new_cs_selector (← get).CS
     let new_rip : Bits 64 ← Std.Bits.Zero_Extend (source_size := 16) (← (do
       let __check59 : Int := 16 + 16
-      Runtime.assert (decide (16 ≤ __check59))
-      pure (← Runtime.CheckedSlice.read (← Segment_Descriptor.Offset.partial gate.descriptor) 0 16))) 64
+      Runtime.assert (16 ≤ __check59)
+      pure (Runtime.BitSlice.get (← Segment_Descriptor.Offset.partial gate.descriptor) 0 16))) 64
 
-    -- In real-address mode, the new RIP limit check is done
-    -- before the registers are pushed to the stack
     Check_Segment_Limit new_cs new_rip 1
 
     return (new_cs, new_rip)
@@ -67,22 +65,22 @@ def Get_Target_From_Gate
     let gate_type : Segment_Type ← Get_Segment_Type gate
     Runtime.assert ((gate_type == Segment_Type.System16Bit_Call_Gate) || (gate_type == Segment_Type.System_Call_Gate) || (gate_type == Segment_Type.System_16Bit_Interrupt_Gate) || (gate_type == Segment_Type.System_Interrupt_Gate) || (gate_type == Segment_Type.System_16Bit_Trap_Gate) || (gate_type == Segment_Type.System_Trap_Gate) || (gate_type == Segment_Type.System_Task_Gate))
 
-    if ((← get).IA32_EFER.LMA == 1 and ((gate_type == Segment_Type.System16Bit_Call_Gate) || (gate_type == Segment_Type.System_16Bit_Interrupt_Gate) || (gate_type == Segment_Type.System_16Bit_Trap_Gate))) then
+    if ((← get).IA32_EFER.LMA == 0b1 and ((gate_type == Segment_Type.System16Bit_Call_Gate) || (gate_type == Segment_Type.System_16Bit_Interrupt_Gate) || (gate_type == Segment_Type.System_16Bit_Trap_Gate))) then
       liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector gate.selector))
 
-    if ((← Segment_Descriptor.P.partial gate.descriptor) == 0) then
+    if ((← Segment_Descriptor.P.partial gate.descriptor) == 0b0) then
       liftM (Report_Segment_Not_Present (← Get_Error_Code_From_Selector gate.selector))
 
     let mut new_rip : Bits 64 ← Std.Bits.Zero_Extend (source_size := 32) (← Segment_Descriptor.Offset.partial gate.descriptor) 64
 
-    if ((← get).IA32_EFER.LMA == 1) then
+    if ((← get).IA32_EFER.LMA == 0b1) then
       let gate_descriptor_high : Descriptor_High ← do
         if gate_type == Segment_Type.System_Call_Gate then
           Load_Segment_Descriptor_High gate.selector
         else
           Load_Interrupt_Or_Trap_Gate_Descriptor_High gate.selector event_type vector true
 
-      new_rip := (← setSliceChecked new_rip 32 32 (Descriptor_High.Base_High gate_descriptor_high))
+      new_rip := (assignSlice new_rip 32 32 (Descriptor_High.Base_High gate_descriptor_high))
 
       if (not (← Std.Bits.Is_Zero (size := 5) (Descriptor_High.Type2 gate_descriptor_high))) then
         liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector gate.selector))
@@ -95,13 +93,13 @@ def Get_Target_From_Gate
     if (not (← Is_Code_Segment new_cs) or decide (Unsigned (← Segment_Descriptor.DPL.partial new_cs.descriptor) > (← get).CPL)) then
       liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector new_cs.selector))
 
-    if ((← get).IA32_EFER.LMA == 1 and not (← Is_64Bit_Code_Segment new_cs)) then
+    if ((← get).IA32_EFER.LMA == 0b1 and not (← Is_64Bit_Code_Segment new_cs)) then
       liftM (Report_General_Protection_Exception (← Get_Error_Code_From_Selector new_cs.selector))
 
     new_cs := { new_cs with selector := Segment_Selector.setRPL new_cs.selector (← Segment_Descriptor.DPL.partial new_cs.descriptor) }
 
     if ((← Get_System_Segment_Size gate) == 16) then
-      new_rip := (← setSliceChecked new_rip 16 48 (← Std.Bits.Zero 48))
+      new_rip := (assignSlice new_rip 16 48 (← Std.Bits.Zero 48))
 
     return (new_cs, new_rip)
 

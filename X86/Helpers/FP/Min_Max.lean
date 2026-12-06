@@ -1,5 +1,4 @@
--- Generated from data/definitions.xml.gz: FP::Min_Max; do not edit.
--- Source SHA256: d044380489bf5bc30b24a4cff4aa15ac02b92f640ad3ca18ce439a1a6ec64bb8
+-- Generated from data/definitions.xml.gz; do not edit.
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=FP%3A%3AMin_Max)
 import X86.Runtime
 import X86.Helpers.FP.Pack
@@ -46,7 +45,7 @@ def FP.Min_Max {N : Int}
 
   let exceptions_bits_0_0 : Runtime.Bit ← Bit ((← UFloatIsNaN (E := E) (N := N) ux) or (← UFloatIsNaN (E := E) (N := N) uy))
   let exceptions_bits_1_1 : Runtime.Bit ← Bit (not ux.isnan and not uy.isnan and ((← UFloatIsSubnormal (E := E) (N := N) ux) or (← UFloatIsSubnormal (E := E) (N := N) uy)))
-  let exceptions : FP_Exception_Flags_Type ← concatBits (leftSize := 1) (rightSize := 5) (0 : Runtime.Bit) (← concatBits (leftSize := 1) (rightSize := 4) (0 : Runtime.Bit) (← concatBits (leftSize := 1) (rightSize := 3) (0 : Runtime.Bit) (← concatBits (leftSize := 1) (rightSize := 2) (0 : Runtime.Bit) (← concatBits (leftSize := 1) (rightSize := 1) exceptions_bits_1_1 exceptions_bits_0_0))))
+  let exceptions : FP_Exception_Flags_Type := concatBits (leftSize := 1) (rightSize := 5) (0b0 : Runtime.Bit) (concatBits (leftSize := 1) (rightSize := 4) (0b0 : Runtime.Bit) (concatBits (leftSize := 1) (rightSize := 3) (0b0 : Runtime.Bit) (concatBits (leftSize := 1) (rightSize := 2) (0b0 : Runtime.Bit) (concatBits (leftSize := 1) (rightSize := 1) exceptions_bits_1_1 exceptions_bits_0_0))))
 
   return (r, exceptions)
 
