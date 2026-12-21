@@ -16,6 +16,7 @@ import X86.Helpers.Std.Integer.Exp
 import X86.Helpers.Std.Integer.Max
 import X86.Helpers.Std.Integer.Min
 import X86.Helpers.Std.Integer.Power2
+import X86.Helpers.Unimplemented_Feature
 import X86.State
 
 set_option autoImplicit false
@@ -29,7 +30,10 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
--- Intel SDM Vol. 2 FADD/FSUB specifies exact-cancellation zero; round_result.isa
+variable
+  [X86.Helpers.Unimplemented_Feature.Binding σ]
+
+-- Intel SDM Vol. 2 FADD/FSUB specifies exact-cancellation zero; Emulate_FP87_Result
 -- supplies the shared precision, rounding and range rules.
 def Emulate_FP87_ExactSum
     (x y : F80_Type) (subtract : Bool) :
@@ -65,7 +69,8 @@ def Emulate_FP87_Add
   Runtime.assert ((x_class == FP87_Class_Type.FP87_Class_Normal) || (x_class == FP87_Class_Type.FP87_Class_Denormal) || (x_class == FP87_Class_Type.FP87_Class_Zero))
   Runtime.assert ((y_class == FP87_Class_Type.FP87_Class_Normal) || (y_class == FP87_Class_Type.FP87_Class_Denormal) || (y_class == FP87_Class_Type.FP87_Class_Zero))
   Runtime.assert (x_class != FP87_Class_Type.FP87_Class_Zero or y_class != FP87_Class_Type.FP87_Class_Zero)
-  Runtime.assert ((← FP87_Control.PC) != 0b01)
+  if ((← FP87_Control.PC) == 0b01) then
+    Unimplemented_Feature "x87 precision control 01 (reserved)" false true
   let (exact, exponent) ← Emulate_FP87_ExactSum x y subtract
   if (exact == 0) then
     let sign : Runtime.Bit ← do

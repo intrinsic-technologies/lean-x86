@@ -66,6 +66,8 @@ variable
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+  [X86.Accelerate (X86.Helpers.Logical_Mem_Read.source (σ := σ))]
+  [∀ {size : Int}, X86.Accelerate (X86.Helpers.Logical_Mem_Write.source (σ := σ) (size := size))]
 
 def Task_Switch
     (new_task : Segment) (initiator : Task_Switch_Initiator) (old_tss_flags : RFLAGS_Type) (return_ip : Bits 64) (push_error_code : Bool) (error_code : Bits 32) :

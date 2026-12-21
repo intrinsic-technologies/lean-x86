@@ -28,6 +28,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+  [∀ {size : Int}, X86.Accelerate (X86.Helpers.Logical_Mem_Write.source (σ := σ) (size := size))]
 
 def Store_Old_TSS
     (return_ip : Bits 64) (initiator : Task_Switch_Initiator) (old_tss_flags : RFLAGS_Type) :

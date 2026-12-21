@@ -14,6 +14,7 @@ import X86.Helpers.Std.Bits.Length
 import X86.Helpers.Std.Integer.Max
 import X86.Helpers.Std.Integer.Min
 import X86.Helpers.Std.Integer.Power2
+import X86.Helpers.Unimplemented_Feature
 import X86.State
 
 set_option autoImplicit false
@@ -27,6 +28,9 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Helpers.Unimplemented_Feature.Binding σ]
+
 def Emulate_FMUL
     (x y : F80_Type) :
     Runtime.SpecM Exception (State σ) (F80_Type × Bool × FP_Exception_Flags_Type) := do
@@ -34,7 +38,8 @@ def Emulate_FMUL
   let y_class : FP87_Class_Type ← FP87.Classify y
   Runtime.assert ((x_class == FP87_Class_Type.FP87_Class_Normal) || (x_class == FP87_Class_Type.FP87_Class_Denormal))
   Runtime.assert ((y_class == FP87_Class_Type.FP87_Class_Normal) || (y_class == FP87_Class_Type.FP87_Class_Denormal))
-  Runtime.assert ((← FP87_Control.PC) != 0b01)
+  if ((← FP87_Control.PC) == 0b01) then
+    Unimplemented_Feature "x87 precision control 01 (reserved)" false true
 
   let one : F80_Type ← FP87.One 0b0
   let ⟨mantissa_size, mantissa_size_result⟩ ← liftM (Runtime.remember (Std.Bits.Length (size := 64) (F80_Type.Mantissa one) : Except (Runtime.Error Exception) Int))

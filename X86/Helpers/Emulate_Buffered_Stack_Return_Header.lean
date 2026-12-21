@@ -79,6 +79,7 @@ variable
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+  [X86.Accelerate (X86.Helpers.Logical_Mem_Read.source (σ := σ))]
 
 def Select_Buffered_Stack_Return_Swap
     (group : Buffered_Stack_Return_Group) (operand_size : Int) (first second : Stack_Return_Read_Request) :

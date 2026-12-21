@@ -692,7 +692,7 @@ fn dumps_reproducible_artifacts_that_lean_checks() {
 }
 
 /// A section of over 16 MiB of random bytes, and thousands of panic functions: one literal of
-/// either exceeded Lean's recursion depth, so the generated modules did not build.
+/// either would exceed Lean's recursion depth, and the generated modules must still build.
 #[test]
 #[ignore = "requires make -C extraction and lake build"]
 fn builds_large_sections_and_symbol_lists() {
@@ -715,7 +715,7 @@ fn builds_large_sections_and_symbol_lists() {
         assembly += &format!("_ZN4core9panicking5panic17h{index:016x}E:\n    ret\n");
     }
     assembly += ".section .rodata\n.incbin \"data.bin\"\n";
-    // Thousands of sections: one list literal of them exceeded Lean's recursion depth.
+    // Thousands of sections: one list literal of them would exceed Lean's recursion depth.
     for index in 0..2100 {
         assembly += &format!(".section .r{index},\"a\"\n.byte {}\n", index % 256);
     }
@@ -782,8 +782,8 @@ fn estimates_stack_and_discovers_opt_in_rust_panics() {
     success(result);
     let directory = tmp.path().join("Fixture/Extracted");
     let symbols = fs::read_to_string(directory.join("Symbols.lean")).unwrap();
-    // The entry and permutation reproduce Keccak's stack layout, including
-    // direct, GOT-style and register calls, and the full 128-byte red zone.
+    // The entry and permutation cover direct, GOT-style and register calls, and the full
+    // 128-byte red zone.
     for (name, bytes) in [
         ("entry", 800),
         ("permutation", 272),

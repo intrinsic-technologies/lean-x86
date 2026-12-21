@@ -1,7 +1,6 @@
-//! Candidate System V stack budgets, not proofs. Like MLKEM's original exporter,
-//! this recognizes compiler patterns and approximates indirect calls using loaded
-//! function addresses and the function pointers the image holds at startup. Consumers must
-//! prove the chosen budget.
+//! Candidate System V stack budgets, not proofs. This recognizes compiler patterns and
+//! approximates indirect calls using loaded function addresses and the function pointers the
+//! image holds at startup. Consumers must prove the chosen budget.
 use crate::elf::Image;
 use anyhow::{ensure, Result};
 use std::collections::{BTreeMap, BTreeSet};

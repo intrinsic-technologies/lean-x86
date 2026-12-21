@@ -35,8 +35,8 @@ variable
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
-def Logical_Mem_Write {size : Int}
-    (segment : Segment) (offset : Bits 64) (value : Bits size) (alignment_type : Memory_Alignment_Type := Memory_Alignment_Type.Normal_Alignment) (release_lock : Bool := false) (override_memory_type : Bool := false) (memory_type : Memory_Type := Memory_Type.Memory_Type_Unknown) (non_temporal_hint : Bool := false) :
+def Logical_Mem_Write.source {size : Int}
+    (segment : Segment) (offset : Bits 64) (value : Bits size) (alignment_type : Memory_Alignment_Type) (release_lock override_memory_type : Bool) (memory_type : Memory_Type) (non_temporal_hint : Bool) :
     Runtime.SpecM Exception (State σ) Unit := do
   Runtime.assert (size == 8 || size == 16 || size == 32 || size == 64 || size == 80 || size == 112 || size == 128 || size == 224 || size == 256 || size == 384 || size == 512 || size == 1024)
 
@@ -58,5 +58,10 @@ def Logical_Mem_Write {size : Int}
         physical := { physical with translation1 := { physical.translation1 with memory_type := Memory_Type.Memory_Type_Write_Combining } }
 
   Physical_Mem_Write physical size value
+
+def Logical_Mem_Write [∀ {size : Int}, X86.Accelerate (Logical_Mem_Write.source (σ := σ) (size := size))] {size : Int}
+    (segment : Segment) (offset : Bits 64) (value : Bits size) (alignment_type : Memory_Alignment_Type := Memory_Alignment_Type.Normal_Alignment) (release_lock : Bool := false) (override_memory_type : Bool := false) (memory_type : Memory_Type := Memory_Type.Memory_Type_Unknown) (non_temporal_hint : Bool := false) :
+    Runtime.SpecM Exception (State σ) Unit := do
+  accelerated (Logical_Mem_Write.source (size := size)) segment offset value alignment_type release_lock override_memory_type memory_type non_temporal_hint
 
 end X86.Helpers

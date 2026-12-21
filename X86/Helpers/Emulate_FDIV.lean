@@ -9,6 +9,7 @@ import X86.Helpers.FP_Exception_Flags_Type
 import X86.Helpers.Std.Bits.Count_Leading_Zero_Bits
 import X86.Helpers.Std.Bits.Is_Zero
 import X86.Helpers.Std.Integer.Exp
+import X86.Helpers.Unimplemented_Feature
 import X86.State
 
 set_option autoImplicit false
@@ -22,9 +23,12 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Helpers.Unimplemented_Feature.Binding σ]
+
 -- Intel XML declares Emulate_FDIV but supplies no body. This local body
--- uses exact integer division and the shared SDM rounding/range rules in
--- round_result.isa. FP87::Divide owns special values and denormal-input flags.
+-- uses exact integer division and the shared SDM rounding/range rules of
+-- Emulate_FP87_Result. FP87::Divide owns special values and denormal-input flags.
 def Emulate_FDIV
     (x y : F80_Type) :
     Runtime.SpecM Exception (State σ) (F80_Type × Bool × FP_Exception_Flags_Type) := do
@@ -34,7 +38,8 @@ def Emulate_FDIV
   Runtime.assert (← (do
     let __check146 : FP87_Class_Type ← FP87.Classify y
     pure ((__check146 == FP87_Class_Type.FP87_Class_Normal) || (__check146 == FP87_Class_Type.FP87_Class_Denormal))))
-  Runtime.assert ((← FP87_Control.PC) != 0b01)
+  if ((← FP87_Control.PC) == 0b01) then
+    Unimplemented_Feature "x87 precision control 01 (reserved)" false true
 
   let numerator : Int := Unsigned (F80_Type.Mantissa x)
   let denominator : Int := Unsigned (F80_Type.Mantissa y)

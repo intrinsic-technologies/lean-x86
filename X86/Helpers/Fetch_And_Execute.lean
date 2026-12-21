@@ -117,10 +117,12 @@ variable
   [X86.Config.Value.Feature_Ingore_FCS_FDS_Deprecation]
   [X86.Config.Value.Feature_LAM_Moffs_Displacement]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+  [X86.Accelerate (X86.Helpers.Logical_Mem_Read.source (σ := σ))]
+  [∀ {size : Int}, X86.Accelerate (X86.Helpers.Logical_Mem_Write.source (σ := σ) (size := size))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 @[noinline, nospecialize]
-def Fetch_And_Execute  : Runtime.PartialSpecM Exception (State σ) Unit := do
+def Fetch_And_Execute.source  : Runtime.PartialSpecM Exception (State σ) Unit := do
   let (context, map, opcode_ip, byte) ← Decode_Prefixes (← get).RIP
 
   -- SDM Vol.2B REP: a repeat prefix belongs to one string instruction.
@@ -174,5 +176,11 @@ def Fetch_And_Execute  : Runtime.PartialSpecM Exception (State σ) Unit := do
 
   if (not preserve_repeat) then
     modify ({ · with Repeat_String_Operation := false })
+
+@[noinline, nospecialize]
+def Fetch_And_Execute [X86.Accelerate (Fetch_And_Execute.source (σ := σ))]
+     :
+    Runtime.PartialSpecM Exception (State σ) Unit := do
+  accelerated Fetch_And_Execute.source
 
 end X86.Helpers

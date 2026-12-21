@@ -11,6 +11,7 @@ import X86.Helpers.Std.Bits.Is_Zero
 import X86.Helpers.Std.Bits.Length
 import X86.Helpers.Std.Bits.Zero
 import X86.Helpers.Std.Integer.Exp
+import X86.Helpers.Unimplemented_Feature
 import X86.State
 
 set_option autoImplicit false
@@ -24,6 +25,9 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Helpers.Unimplemented_Feature.Binding σ]
+
 -- Intel XML omits Emulate_FSQRT. This local body implements the finite positive
 -- case using exact integer comparisons and SDM Vol. 1 Section 4.8.4 rounding.
 def Emulate_FSQRT
@@ -33,7 +37,8 @@ def Emulate_FSQRT
     let __check147 : FP87_Class_Type ← FP87.Classify x
     pure ((__check147 == FP87_Class_Type.FP87_Class_Normal) || (__check147 == FP87_Class_Type.FP87_Class_Denormal))))
   Runtime.assert (F80_Type.Sign x == 0b0)
-  Runtime.assert ((← FP87_Control.PC) != 0b01)
+  if ((← FP87_Control.PC) == 0b01) then
+    Unimplemented_Feature "x87 precision control 01 (reserved)" false true
   let one : F80_Type ← FP87.One 0b0
   let ⟨width, width_result⟩ ← liftM (Runtime.remember (Std.Bits.Length (size := 64) (F80_Type.Mantissa x) : Except (Runtime.Error Exception) Int))
   have width_value : width = (64 : Int) := by

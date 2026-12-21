@@ -40,6 +40,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+  [∀ {size : Int}, X86.Accelerate (X86.Helpers.Logical_Mem_Write.source (σ := σ) (size := size))]
 
 def Masked_Vector_Mem_Write
     (size element_size : Int) (k : Bits 64) (ea_segment : Segment) (effective_address : Bits 64) (value : Bits size) (fault_suppression : Bool) :
