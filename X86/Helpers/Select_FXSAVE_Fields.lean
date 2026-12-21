@@ -107,6 +107,7 @@ variable
   [X86.Helpers.Unimplemented_Feature.Binding σ]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+  [∀ {size : Int}, X86.Accelerate (X86.Helpers.Logical_Mem_Write.source (σ := σ) (size := size))]
 
 def Select_FXSAVE_Fields
     (wide : Bool) (linear_address : Bits 64) :
@@ -201,8 +202,8 @@ def Emulate_FXSAVE_Canonical_Paging_Check
       if (← Is_Canonical_Wrt_Paging_Mode second.linear_address (second.num_bytes * 8) false) then
         let _ ← Translate_Linear_To_Physical.interpreted second Memory_Access_Type.Memory_Write
 
--- Keep the existing first-16-byte and byte-415 checks; the SDM's 512-byte area
--- description does not establish arbitrary freedom to change this footprint.
+-- This checks the first 16 bytes and byte 415: the SDM's description of the 512-byte
+-- area does not justify another footprint.
 def Emulate_FXSAVE_Initial_Addresses
     (wide : Bool) (segment : Segment) (offset : Bits 64) (address_size : Int) :
     Runtime.SpecM Exception (State σ) (Address_Translation × Address_Translation) := do

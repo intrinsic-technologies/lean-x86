@@ -1,7 +1,8 @@
--- Generated from data/definitions.xml.gz; do not edit.
--- [Intel SDM](https://intel.github.io/SDM/sdm.html?helper=Fetch_Extended_Prefix_Bytes)
+-- Generated from data/definitions.xml.gz, with a local correction; do not edit.
 import X86.Runtime
+import X86.Cpuid
 import X86.Helpers.Mem_Fetch
+import X86.Helpers.Report_Invalid_Opcode
 import X86.Helpers.Std.Bits.Add_int
 import X86.Helpers.Std.Bits.Zero
 import X86.State
@@ -32,6 +33,9 @@ def Fetch_Extended_Prefix_Bytes
   if (byte == 0b01100010) then
     let byte1 : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) current_ip 1) 8
     if (is_mode64 or byte1[7:6] == 0b11) then
+      if (is_mode64 and byte1[2:0] == 0b100) then
+        if (not (← CPUID_APX_F)) then
+          liftM (Report_Invalid_Opcode)
       let byte2 : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) current_ip 2) 8
       let byte3 : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) current_ip 3) 8
       return (true, byte1, byte2, byte3)
@@ -39,6 +43,8 @@ def Fetch_Extended_Prefix_Bytes
     if (byte == 0b11000100) then
       let byte1 : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) current_ip 1) 8
       if (is_mode64 or byte1[7:6] == 0b11) then
+        if (is_mode64 and byte1[4:0] == 0b00100) then
+          liftM (Report_Invalid_Opcode)
         let byte2 : Bits 8 ← Mem_Fetch (← Std.Bits.Add_int (n := 64) current_ip 2) 8
         return (true, byte1, byte2, (← Std.Bits.Zero 8))
     else

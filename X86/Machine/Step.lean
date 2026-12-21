@@ -24,6 +24,16 @@ structure Accelerators.Dependent
   debugTraps : X86.Accelerate (X86.Helpers.Check_Debug_Traps.source (σ := σ)) := ⟨_, rfl⟩
   asynchronousEvent : letI := translation; letI := events
     X86.Accelerate (X86.Helpers.Handle_Asynchronous_Event.source (σ := σ)) := ⟨_, rfl⟩
+  dataRead : letI := translation
+    X86.Accelerate (X86.Helpers.Logical_Mem_Read.source (σ := σ)) := ⟨_, rfl⟩
+  dataWrite : letI := translation
+    ∀ {size : Int}, X86.Accelerate (X86.Helpers.Logical_Mem_Write.source (σ := σ) (size := size)) :=
+    fun {_} => ⟨_, rfl⟩
+  execute : letI := translation; letI := events; letI := codeSegment64; letI := fetch
+    letI := dataRead
+    letI : ∀ {size : Int},
+        X86.Accelerate (X86.Helpers.Logical_Mem_Write.source (σ := σ) (size := size)) := dataWrite
+    X86.Accelerate (X86.Helpers.Fetch_And_Execute.source (σ := σ)) := ⟨_, rfl⟩
 
 /-- The accelerated helpers the step runs, with `translation` and `events`: Intel's bodies by
 default, or implementations proved equal to them. -/
@@ -61,6 +71,10 @@ def step (state : X86.State σ)
   letI := accelerators.dependent.fetch
   letI := accelerators.dependent.debugTraps
   letI := accelerators.dependent.asynchronousEvent
+  letI := accelerators.dependent.dataRead
+  letI : ∀ {size : Int},
+      X86.Accelerate (X86.Helpers.Logical_Mem_Write.source (σ := σ) (size := size)) :=
+    accelerators.dependent.dataWrite
   letI := Bindings.cpuidBinding (σ := σ)
   letI := Bindings.numerical (σ := σ)
   letI := Bindings.remainderReduction (σ := σ)
@@ -86,6 +100,7 @@ def step (state : X86.State σ)
   letI := Bindings.timestamp (σ := σ)
   letI := Bindings.daz16 (σ := σ)
   letI := Bindings.ftz16 (σ := σ)
+  letI := accelerators.dependent.execute
   (X86.Helpers.Step.run state).map fun (result, after) =>
     match result with
     | .error (.executionEnded success) => .ended success after

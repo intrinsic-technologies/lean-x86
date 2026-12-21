@@ -26,6 +26,9 @@ namespace X86.Helpers
 
 variable {σ : Type}
 
+variable
+  [X86.Helpers.Unimplemented_Feature.Binding σ]
+
 def FP87.Divide
     (x y : F80_Type) (is_x_denormal : Bool := false) (is_y_denormal : Bool := false) :
     Runtime.SpecM Exception (State σ) (F80_Type × Bool × FP_Exception_Flags_Type) := do

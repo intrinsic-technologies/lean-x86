@@ -1,5 +1,7 @@
 -- Generated; do not edit.
 import X86.Runtime
+import X86.Cpuid
+import X86.Helpers.Fetch_Operand_Bytes
 import X86.Helpers.In_64Bit_Mode
 import X86.Helpers.Instruction_Context
 import X86.Helpers.Mem_Fetch
@@ -173,6 +175,8 @@ variable
   [X86.Config.Value.Feature_Ingore_FCS_FDS_Deprecation]
   [X86.Config.Value.Feature_LAM_Moffs_Displacement]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+  [X86.Accelerate (X86.Helpers.Logical_Mem_Read.source (σ := σ))]
+  [∀ {size : Int}, X86.Accelerate (X86.Helpers.Logical_Mem_Write.source (σ := σ) (size := size))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
 
 def Select_Legacy_0_Opcode_00
@@ -1890,6 +1894,25 @@ def Select_Legacy_0_Opcode_C6
     return 2
   return 0
 
+def Fault_Legacy_0_Opcode_C6_CPUID
+    (ip : Bits 64) (context : Instruction_Context) (modrm : Bits 8) :
+    Runtime.SpecM Exception (State σ) Unit := do
+  -- #UD when CPUID reports no instruction set that owns the encoding, as Intel SDM pages state (LAHF: #UD If CPUID.80000001H:ECX.LAHF_SAHF_64[0] = 0; POPCNT: #UD If CPUID.01H:ECX.POPCNT[23] = 0); owners are XED records, their bits from XED's cpuid tables, from the manuals where those give none or too few, and, for a feature that a processor may execute without reporting it, the bits of such processors
+  -- the whole instruction is fetched before its decode fault: faults from fetching the next instruction precede faults from decoding it (Intel SDM 325462-093 Vol.3A 7.9, Table 7-2), and its length follows the opcode maps, not CPUID; the bytes after the opcode are those XED's instruction length decoder reads, or Intel's where they differ
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b111 and modrm[2:0] == 0b000 and (← In_64Bit_Mode)) then
+    Fetch_After_ModRM (← Std.Bits.Add_int (n := 64) ip 2) context modrm 8
+    let mut reported : Bool := false
+    if (not reported) then
+      reported := (← CPUID_Bit 0x00000007 0x00000000 0b01 0b01011)
+    if (not reported) then
+      reported := (← CPUID_Bit 0x00000007 0x00000000 0b11 0b01011)
+    if (not reported) then
+      reported := (← CPUID_Bit 0x00000007 0x00000000 0b11 0b01101)
+    if (not reported) then
+      reported := (← CPUID_Bit 0x00000007 0x00000000 0b11 0b11101)
+    if (not reported) then
+      liftM (Report_Invalid_Opcode)
+
 def Select_Legacy_0_Opcode_C7
     (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
@@ -1901,6 +1924,25 @@ def Select_Legacy_0_Opcode_C7
   if (_mod != 0b11 and _reg == 0b000 and _mode64) then
     return 2
   return 0
+
+def Fault_Legacy_0_Opcode_C7_CPUID
+    (ip : Bits 64) (context : Instruction_Context) (modrm : Bits 8) :
+    Runtime.SpecM Exception (State σ) Unit := do
+  -- #UD when CPUID reports no instruction set that owns the encoding, as Intel SDM pages state (LAHF: #UD If CPUID.80000001H:ECX.LAHF_SAHF_64[0] = 0; POPCNT: #UD If CPUID.01H:ECX.POPCNT[23] = 0); owners are XED records, their bits from XED's cpuid tables, from the manuals where those give none or too few, and, for a feature that a processor may execute without reporting it, the bits of such processors
+  -- the whole instruction is fetched before its decode fault: faults from fetching the next instruction precede faults from decoding it (Intel SDM 325462-093 Vol.3A 7.9, Table 7-2), and its length follows the opcode maps, not CPUID; the bytes after the opcode are those XED's instruction length decoder reads, or Intel's where they differ
+  if (modrm[7:6] == 0b11 and modrm[5:3] == 0b111 and modrm[2:0] == 0b000 and (← In_64Bit_Mode)) then
+    Fetch_After_ModRM (← Std.Bits.Add_int (n := 64) ip 2) context modrm (if context.operand_size == 16 then 16 else 32)
+    let mut reported : Bool := false
+    if (not reported) then
+      reported := (← CPUID_Bit 0x00000007 0x00000000 0b01 0b01011)
+    if (not reported) then
+      reported := (← CPUID_Bit 0x00000007 0x00000000 0b11 0b01011)
+    if (not reported) then
+      reported := (← CPUID_Bit 0x00000007 0x00000000 0b11 0b01101)
+    if (not reported) then
+      reported := (← CPUID_Bit 0x00000007 0x00000000 0b11 0b11101)
+    if (not reported) then
+      liftM (Report_Invalid_Opcode)
 
 def Select_Legacy_0_Opcode_C8
     (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
@@ -2335,6 +2377,16 @@ def Select_Legacy_0_Opcode_DB
     return 16
   return 0
 
+def Fault_Legacy_0_Opcode_DB_CPUID
+    (ip : Bits 64) (context : Instruction_Context) (modrm : Bits 8) :
+    Runtime.SpecM Exception (State σ) Unit := do
+  -- #UD when CPUID reports no instruction set that owns the encoding, as Intel SDM pages state (LAHF: #UD If CPUID.80000001H:ECX.LAHF_SAHF_64[0] = 0; POPCNT: #UD If CPUID.01H:ECX.POPCNT[23] = 0); owners are XED records, their bits from XED's cpuid tables, from the manuals where those give none or too few, and, for a feature that a processor may execute without reporting it, the bits of such processors
+  -- the whole instruction is fetched before its decode fault: faults from fetching the next instruction precede faults from decoding it (Intel SDM 325462-093 Vol.3A 7.9, Table 7-2), and its length follows the opcode maps, not CPUID; the bytes after the opcode are those XED's instruction length decoder reads, or Intel's where they differ
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b001 and (← In_64Bit_Mode)) then
+    Fetch_After_ModRM (← Std.Bits.Add_int (n := 64) ip 2) context modrm 0
+    if (not (← CPUID_Bit 0x00000001 0x00000000 0b10 0b00000)) then
+      liftM (Report_Invalid_Opcode)
+
 def Select_Legacy_0_Opcode_DC
     (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
@@ -2415,6 +2467,16 @@ def Select_Legacy_0_Opcode_DD
     return 16
   return 0
 
+def Fault_Legacy_0_Opcode_DD_CPUID
+    (ip : Bits 64) (context : Instruction_Context) (modrm : Bits 8) :
+    Runtime.SpecM Exception (State σ) Unit := do
+  -- #UD when CPUID reports no instruction set that owns the encoding, as Intel SDM pages state (LAHF: #UD If CPUID.80000001H:ECX.LAHF_SAHF_64[0] = 0; POPCNT: #UD If CPUID.01H:ECX.POPCNT[23] = 0); owners are XED records, their bits from XED's cpuid tables, from the manuals where those give none or too few, and, for a feature that a processor may execute without reporting it, the bits of such processors
+  -- the whole instruction is fetched before its decode fault: faults from fetching the next instruction precede faults from decoding it (Intel SDM 325462-093 Vol.3A 7.9, Table 7-2), and its length follows the opcode maps, not CPUID; the bytes after the opcode are those XED's instruction length decoder reads, or Intel's where they differ
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b001 and (← In_64Bit_Mode)) then
+    Fetch_After_ModRM (← Std.Bits.Add_int (n := 64) ip 2) context modrm 0
+    if (not (← CPUID_Bit 0x00000001 0x00000000 0b10 0b00000)) then
+      liftM (Report_Invalid_Opcode)
+
 def Select_Legacy_0_Opcode_DE
     (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
     Except (Runtime.Error Empty) (Int) := do
@@ -2490,6 +2552,16 @@ def Select_Legacy_0_Opcode_DF
   if (_mod == 0b11 and _reg == 0b100 and _rm == 0b000 and _mode64) then
     return 14
   return 0
+
+def Fault_Legacy_0_Opcode_DF_CPUID
+    (ip : Bits 64) (context : Instruction_Context) (modrm : Bits 8) :
+    Runtime.SpecM Exception (State σ) Unit := do
+  -- #UD when CPUID reports no instruction set that owns the encoding, as Intel SDM pages state (LAHF: #UD If CPUID.80000001H:ECX.LAHF_SAHF_64[0] = 0; POPCNT: #UD If CPUID.01H:ECX.POPCNT[23] = 0); owners are XED records, their bits from XED's cpuid tables, from the manuals where those give none or too few, and, for a feature that a processor may execute without reporting it, the bits of such processors
+  -- the whole instruction is fetched before its decode fault: faults from fetching the next instruction precede faults from decoding it (Intel SDM 325462-093 Vol.3A 7.9, Table 7-2), and its length follows the opcode maps, not CPUID; the bytes after the opcode are those XED's instruction length decoder reads, or Intel's where they differ
+  if (modrm[7:6] != 0b11 and modrm[5:3] == 0b001 and (← In_64Bit_Mode)) then
+    Fetch_After_ModRM (← Std.Bits.Add_int (n := 64) ip 2) context modrm 0
+    if (not (← CPUID_Bit 0x00000001 0x00000000 0b10 0b00000)) then
+      liftM (Report_Invalid_Opcode)
 
 def Select_Legacy_0_Opcode_E0
     (_context : Instruction_Context) (_mode64 : Bool) (_modrm : Bits 8) :
@@ -5314,6 +5386,7 @@ def Decode_Legacy_0_Opcode_C6
     liftM (Report_Invalid_Opcode)
   if (modrm[7:6] != 0b11 and modrm[5:3] == 0b111 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
+  Fault_Legacy_0_Opcode_C6_CPUID ip context modrm
   Unimplemented_Feature "unselected instruction form" false true
 
 @[noinline, nospecialize]
@@ -5359,6 +5432,7 @@ def Decode_Legacy_0_Opcode_C7
     liftM (Report_Invalid_Opcode)
   if (modrm[7:6] != 0b11 and modrm[5:3] == 0b111 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
+  Fault_Legacy_0_Opcode_C7_CPUID ip context modrm
   Unimplemented_Feature "unselected instruction form" false true
 
 @[noinline, nospecialize]
@@ -6065,6 +6139,7 @@ def Decode_Legacy_0_Opcode_DB
     liftM (Report_Invalid_Opcode)
   if (modrm[7:6] != 0b11 and modrm[5:3] == 0b100 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
+  Fault_Legacy_0_Opcode_DB_CPUID ip context modrm
   Unimplemented_Feature "unselected instruction form" false true
 
 @[noinline, nospecialize]
@@ -6198,6 +6273,7 @@ def Decode_Legacy_0_Opcode_DD
   -- Intel SDM 325462-093, operand encoding PDF1106, invalid operand type #UD Vol.3A7-32 (PDF3382)
   if (modrm[7:6] != 0b11 and modrm[5:3] == 0b101 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
+  Fault_Legacy_0_Opcode_DD_CPUID ip context modrm
   Unimplemented_Feature "unselected instruction form" false true
 
 @[noinline, nospecialize]
@@ -6343,6 +6419,7 @@ def Decode_Legacy_0_Opcode_DF
     liftM (Report_Invalid_Opcode)
   if (modrm[7:6] == 0b11 and modrm[5:3] == 0b100 and modrm[2:0] == 0b111 and (← In_64Bit_Mode)) then
     liftM (Report_Invalid_Opcode)
+  Fault_Legacy_0_Opcode_DF_CPUID ip context modrm
   Unimplemented_Feature "unselected instruction form" false true
 
 @[noinline, nospecialize]
@@ -9608,6 +9685,19 @@ def Legacy_0_Form_Names
   | _ => do
     return ("", "")
 
+def Fault_Legacy_0_Unselected
+    (_ip : Bits 64) (_context : Instruction_Context) (opcode : Bits 8) :
+    Runtime.SpecM Exception (State σ) Unit := do
+  if (← In_64Bit_Mode) then
+    if (opcode == 0b10011110) then
+      -- #UD when CPUID reports no instruction set that owns the encoding, as Intel SDM pages state (LAHF: #UD If CPUID.80000001H:ECX.LAHF_SAHF_64[0] = 0; POPCNT: #UD If CPUID.01H:ECX.POPCNT[23] = 0); owners are XED records, their bits from XED's cpuid tables, from the manuals where those give none or too few, and, for a feature that a processor may execute without reporting it, the bits of such processors
+      if (not (← CPUID_Bit 0x80000001 0x00000000 0b10 0b00000)) then
+        liftM (Report_Invalid_Opcode)
+    if (opcode == 0b10011111) then
+      -- #UD when CPUID reports no instruction set that owns the encoding, as Intel SDM pages state (LAHF: #UD If CPUID.80000001H:ECX.LAHF_SAHF_64[0] = 0; POPCNT: #UD If CPUID.01H:ECX.POPCNT[23] = 0); owners are XED records, their bits from XED's cpuid tables, from the manuals where those give none or too few, and, for a feature that a processor may execute without reporting it, the bits of such processors
+      if (not (← CPUID_Bit 0x80000001 0x00000000 0b10 0b00000)) then
+        liftM (Report_Invalid_Opcode)
+
 @[noinline, nospecialize]
 def Decode_Legacy_0
     (ip : Bits 64) (context : Instruction_Context) :
@@ -10081,6 +10171,7 @@ def Decode_Legacy_0
     | 0b11111111 => do
       Runtime.liftTotal (Decode_Legacy_0_Opcode_FF ip context)
     | _ => do
+      Runtime.liftTotal (Fault_Legacy_0_Unselected ip context opcode)
       Runtime.liftTotal (Unimplemented_Feature "unselected legacy map 0 instruction" false true)
 
 end X86.Helpers

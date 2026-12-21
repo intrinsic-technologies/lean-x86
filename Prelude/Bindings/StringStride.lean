@@ -16,12 +16,17 @@ structure Input where
   count : Int
   deriving DecidableEq, Repr
 
-/-- REP MOVS/STOS pass a positive count from an at-most-64-bit count register.
-Each execution chunk is nonempty and bounded by the remaining REP count, without
-selecting a grouping size. This shared-hook
-convention covers unguarded transfers and the first SCAS comparison (SDM 093
-Vol. 1, 7.3.9.2; Vol. 2B, REP/REPE/REPNE). It is an execution interface
-restriction, not complete SDM conformance. -/
+/-- Repeated MOVS, STOS, LODS, INS, OUTS and SCAS pass a positive count from a
+register of at most 64 bits. By convention the caller chooses a stride from one
+to the remaining count. INS and OUTS check permission once per stride. SCAS can
+stop earlier on its flag condition. CMPS compares one pair per step without
+calling this binding.
+
+Fast MOVS and STOS can report a data breakpoint at the end of a stride. INS and
+OUTS report a breakpoint on the buffer after the element that hit it and a port
+breakpoint after the first element. A caller must end a step at such a trap and
+choose one for ordinary single-stepping (TF set, BTF clear). See SDM 093 Vol. 1
+§§7.3.9.2–3, Vol. 2B REP/REPE/REPNE and Vol. 3B §§20.3.1.2 and 20.3.1.4. -/
 def contract (σ : Type) :
     Contract (X86.State σ) Input Int :=
   Contract.mk

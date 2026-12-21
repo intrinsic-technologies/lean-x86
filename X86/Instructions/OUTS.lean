@@ -1,5 +1,4 @@
--- Generated from data/instruction/OUTS-OUTSB-OUTSW-OUTSD.xml; do not edit.
--- Description: data/sdm/OUTS-OUTSB-OUTSW-OUTSD.docbook
+-- Generated from data/instruction/OUTS-OUTSB-OUTSW-OUTSD.xml, with a local correction; do not edit.
 -- Copies data from the source operand (second operand) to the I/O port specified with the
 -- destination operand (first operand).
 -- [Intel SDM](https://intel.github.io/SDM/sdm.html?instr=OUTS%2FOUTSB%2FOUTSW%2FOUTSD)
@@ -54,6 +53,7 @@ variable
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+  [X86.Accelerate (X86.Helpers.Logical_Mem_Read.source (σ := σ))]
 
 def Instructions.Operations.OUT_STRING
     (operand_size : Int) (address_size : Int) (segment : Segment) :
@@ -98,10 +98,8 @@ def Instructions.REP_OUTSB_1
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -125,10 +123,8 @@ def Instructions.REP_OUTSB_0
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -152,10 +148,8 @@ def Instructions.REP_OUTSD_4
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -182,10 +176,8 @@ def Instructions.REP_OUTSD_5
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -215,10 +207,8 @@ def Instructions.REP_OUTSD_6
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -245,10 +235,8 @@ def Instructions.REP_OUTSD_7
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -275,10 +263,8 @@ def Instructions.REP_OUTSW_3
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -302,10 +288,8 @@ def Instructions.REP_OUTSW_4
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -332,10 +316,8 @@ def Instructions.REP_OUTSW_5
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -359,10 +341,8 @@ def Instructions.REP_OUTSD_0
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -389,10 +369,8 @@ def Instructions.REP_OUTSD_1
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -422,10 +400,8 @@ def Instructions.REP_OUTSD_2
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -452,10 +428,8 @@ def Instructions.REP_OUTSD_3
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -482,10 +456,8 @@ def Instructions.REP_OUTSW_0
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -509,10 +481,8 @@ def Instructions.REP_OUTSW_1
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)
@@ -539,10 +509,8 @@ def Instructions.REP_OUTSW_2
     modify ({ · with Repeat_String_Operation := false })
     Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
   else
-    let first_iteration : Bool := not (← get).Repeat_String_Operation
     let stride : Int ← Get_Repeat_String_Stride operand_size count
-    if first_iteration then
-      Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
+    Check_IO_Permissions (← Std.Bits.Zero_Extend (source_size := 16) (← DX) 32) (← Std.Integer.Positive_Divide operand_size 8)
     for _i in intRange (0 : Int) (stride - 1) do
       Instructions.Operations.OUT_STRING operand_size address_size segment
       Write_RCX (size := address_size) (← Std.Bits.Subtract_int (n := address_size) (← (do Runtime.assert (address_size ≤ 64); Runtime.assert (0 ≤ address_size); pure (Runtime.BitSlice.get (← RCX) 0 address_size))) 1)

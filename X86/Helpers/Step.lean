@@ -114,8 +114,11 @@ variable
   [X86.Config.Value.Feature_LAM_Moffs_Displacement]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
   [X86.Accelerate (X86.Helpers.Check_Debug_Traps.source (σ := σ))]
-  [X86.Accelerate (X86.Helpers.Handle_Asynchronous_Event.source (σ := σ))]
+  [X86.Accelerate (X86.Helpers.Logical_Mem_Read.source (σ := σ))]
+  [∀ {size : Int}, X86.Accelerate (X86.Helpers.Logical_Mem_Write.source (σ := σ) (size := size))]
   [X86.Accelerate (X86.Helpers.Mem_Fetch.source (σ := σ))]
+  [X86.Accelerate (X86.Helpers.Handle_Asynchronous_Event.source (σ := σ))]
+  [X86.Accelerate (X86.Helpers.Fetch_And_Execute.source (σ := σ))]
 
 @[noinline, nospecialize]
 def Step  : Runtime.PartialSpecM Exception (State σ) Unit := do

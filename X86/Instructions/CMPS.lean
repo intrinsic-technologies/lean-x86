@@ -43,6 +43,7 @@ variable
   [X86.Config.Value.Cache_Line_Size]
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+  [X86.Accelerate (X86.Helpers.Logical_Mem_Read.source (σ := σ))]
 
 -- Intel's executable XML omits CMPS. SDM Vol. 2, CMPS and REP/REPE/REPNE
 -- define these operations. Reuse Intel's comparison and memory/register helpers.

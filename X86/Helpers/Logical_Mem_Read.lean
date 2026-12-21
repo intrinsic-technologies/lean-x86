@@ -40,8 +40,8 @@ variable
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
 
-def Logical_Mem_Read
-    (segment : Segment) (offset : Bits 64) (size : Int) (access_type : Memory_Access_Type := Memory_Access_Type.Memory_Read) (alignment_type : Memory_Alignment_Type := Memory_Alignment_Type.Normal_Alignment) (acquire_lock : Bool := false) :
+def Logical_Mem_Read.source
+    (segment : Segment) (offset : Bits 64) (size : Int) (access_type : Memory_Access_Type) (alignment_type : Memory_Alignment_Type) (acquire_lock : Bool) :
     Runtime.SpecM Exception (State σ) (Bits size) := do
   Runtime.assert (0 ≤ size)
 
@@ -73,5 +73,10 @@ def Logical_Mem_Read
 
   let value : Bits size ← Physical_Mem_Read physical size
   return value
+
+def Logical_Mem_Read [X86.Accelerate (Logical_Mem_Read.source (σ := σ))]
+    (segment : Segment) (offset : Bits 64) (size : Int) (access_type : Memory_Access_Type := Memory_Access_Type.Memory_Read) (alignment_type : Memory_Alignment_Type := Memory_Alignment_Type.Normal_Alignment) (acquire_lock : Bool := false) :
+    Runtime.SpecM Exception (State σ) (Bits size) := do
+  accelerated Logical_Mem_Read.source segment offset size access_type alignment_type acquire_lock
 
 end X86.Helpers

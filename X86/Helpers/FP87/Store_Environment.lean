@@ -37,6 +37,7 @@ variable
   [X86.Config.Value.Feature_4G_Limit_Treated_As_Flat_Segment]
   [X86.Config.Value.Feature_Ingore_FCS_FDS_Deprecation]
   [X86.Accelerate (X86.Helpers.Is_64Bit_Code_Segment.source (σ := σ))]
+  [∀ {size : Int}, X86.Accelerate (X86.Helpers.Logical_Mem_Write.source (σ := σ) (size := size))]
 
 def FP87.Store_Environment
     (segment : Segment) (offset : Bits 64) (operand_size address_size : Int) :

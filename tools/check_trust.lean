@@ -64,8 +64,8 @@ it. -/
 def compiledAllowed : NameSet := {}
 
 /-- Namespaces of declarations that checks plant to show that they report them. The check does not
-start from these declarations, but reports what they lead to from other declarations. None
-remain in this repository. -/
+start from these declarations, but reports what they lead to from other declarations. This
+repository has none. -/
 def planted : List Name := []
 
 /-- The constants that `c` refers to, as `CollectAxioms` follows them. -/

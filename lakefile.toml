@@ -1,6 +1,6 @@
 # Lake package metadata. The Lean compiler version is pinned in lean-toolchain.
 name = "x86"
-version = "0.1.0"
+version = "0.0.5"
 
 # `lake build` checks the X86, Prelude and Elf libraries. It runs
 # elaboration-time assertions.

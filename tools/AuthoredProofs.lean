@@ -47,7 +47,7 @@ def isAuxiliary (env : Environment) (name : Name) : Bool :=
 
 /-- Whether Lean generated `name`: an auxiliary of another declaration, or the projection of a
 structure field (a field that is a proposition makes a theorem, such as `ExecutionReady.movss`).
-A theorem named under a projection (`NonDet.Admits.foo`) is not generated. -/
+A theorem named under a projection (`ExecutionReady.movss.foo`) is not generated. -/
 def isGenerated (env : Environment) (name : Name) : Bool :=
   env.isProjectionFn name || isAuxiliary env name
 

@@ -34,6 +34,7 @@ inductive Forms.Local where
   | NOP_GPRv_0F18r6 (reg0 : Registers.GPRv)
   | NOP_GPRv_0F18r7 (reg0 : Registers.GPRv)
   | NOP_GPRv_0F1F (reg0 : Registers.GPRv)
+  | NOP_GPRv_GPRv_0F0D (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
   | NOP_GPRv_GPRv_0F19 (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
   | NOP_GPRv_GPRv_0F1A (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
   | NOP_GPRv_GPRv_0F1B (reg0 : Registers.GPRv) (reg1 : Registers.GPRv)
@@ -58,6 +59,12 @@ inductive Forms.Local where
   | PAUSE
   | POPF
   | POPFQ
+  | PREFETCH_EXCLUSIVE_MEMmprefetch (mem0 : MemoryOperand)
+  | PREFETCH_RESERVED_0F0Dr2 (mem0 : MemoryOperand)
+  | PREFETCH_RESERVED_0F0Dr4 (mem0 : MemoryOperand)
+  | PREFETCH_RESERVED_0F0Dr5 (mem0 : MemoryOperand)
+  | PREFETCH_RESERVED_0F0Dr6 (mem0 : MemoryOperand)
+  | PREFETCH_RESERVED_0F0Dr7 (mem0 : MemoryOperand)
   | REPE_CMPSB
   | REPE_CMPSD
   | REPE_CMPSQ
@@ -101,6 +108,7 @@ def Forms.Local.xedForm : Forms.Local → XedForm
   | .NOP_GPRv_0F18r6 _ => .NOP_GPRv_0F18r6
   | .NOP_GPRv_0F18r7 _ => .NOP_GPRv_0F18r7
   | .NOP_GPRv_0F1F _ => .NOP_GPRv_0F1F
+  | .NOP_GPRv_GPRv_0F0D _ _ => .NOP_GPRv_GPRv_0F0D
   | .NOP_GPRv_GPRv_0F19 _ _ => .NOP_GPRv_GPRv_0F19
   | .NOP_GPRv_GPRv_0F1A _ _ => .NOP_GPRv_GPRv_0F1A
   | .NOP_GPRv_GPRv_0F1B _ _ => .NOP_GPRv_GPRv_0F1B
@@ -125,6 +133,12 @@ def Forms.Local.xedForm : Forms.Local → XedForm
   | .PAUSE => .PAUSE
   | .POPF => .POPF
   | .POPFQ => .POPFQ
+  | .PREFETCH_EXCLUSIVE_MEMmprefetch _ => .PREFETCH_EXCLUSIVE_MEMmprefetch
+  | .PREFETCH_RESERVED_0F0Dr2 _ => .PREFETCH_RESERVED_0F0Dr2
+  | .PREFETCH_RESERVED_0F0Dr4 _ => .PREFETCH_RESERVED_0F0Dr4
+  | .PREFETCH_RESERVED_0F0Dr5 _ => .PREFETCH_RESERVED_0F0Dr5
+  | .PREFETCH_RESERVED_0F0Dr6 _ => .PREFETCH_RESERVED_0F0Dr6
+  | .PREFETCH_RESERVED_0F0Dr7 _ => .PREFETCH_RESERVED_0F0Dr7
   | .REPE_CMPSB => .REPE_CMPSB
   | .REPE_CMPSD => .REPE_CMPSD
   | .REPE_CMPSQ => .REPE_CMPSQ
@@ -167,6 +181,7 @@ def Forms.Local.encodingFits : Forms.Local → Bool
   | .NOP_GPRv_0F18r6 _ => true
   | .NOP_GPRv_0F18r7 _ => true
   | .NOP_GPRv_0F1F _ => true
+  | .NOP_GPRv_GPRv_0F0D _ _ => true
   | .NOP_GPRv_GPRv_0F19 _ _ => true
   | .NOP_GPRv_GPRv_0F1A _ _ => true
   | .NOP_GPRv_GPRv_0F1B _ _ => true
@@ -191,6 +206,12 @@ def Forms.Local.encodingFits : Forms.Local → Bool
   | .PAUSE  => true
   | .POPF  => true
   | .POPFQ  => true
+  | .PREFETCH_EXCLUSIVE_MEMmprefetch mem0 => mem0.encodingFits
+  | .PREFETCH_RESERVED_0F0Dr2 mem0 => mem0.encodingFits
+  | .PREFETCH_RESERVED_0F0Dr4 mem0 => mem0.encodingFits
+  | .PREFETCH_RESERVED_0F0Dr5 mem0 => mem0.encodingFits
+  | .PREFETCH_RESERVED_0F0Dr6 mem0 => mem0.encodingFits
+  | .PREFETCH_RESERVED_0F0Dr7 mem0 => mem0.encodingFits
   | .REPE_CMPSB  => true
   | .REPE_CMPSD  => true
   | .REPE_CMPSQ  => true

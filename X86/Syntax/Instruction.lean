@@ -2615,6 +2615,8 @@ def Instruction.encodingFits : Instruction → Bool
   .group1 (.Local (.NOP_GPRv_0F18r7 reg0))
 @[match_pattern] def Instruction.NOP_GPRv_0F1F (reg0 : Registers.GPRv) : Instruction :=
   .group1 (.Local (.NOP_GPRv_0F1F reg0))
+@[match_pattern] def Instruction.NOP_GPRv_GPRv_0F0D (reg0 : Registers.GPRv) (reg1 : Registers.GPRv) : Instruction :=
+  .group1 (.Local (.NOP_GPRv_GPRv_0F0D reg0 reg1))
 @[match_pattern] def Instruction.NOP_GPRv_GPRv_0F19 (reg0 : Registers.GPRv) (reg1 : Registers.GPRv) : Instruction :=
   .group1 (.Local (.NOP_GPRv_GPRv_0F19 reg0 reg1))
 @[match_pattern] def Instruction.NOP_GPRv_GPRv_0F1A (reg0 : Registers.GPRv) (reg1 : Registers.GPRv) : Instruction :=
@@ -3017,6 +3019,18 @@ def Instruction.encodingFits : Instruction → Bool
   .group1 (.PREFETCHW (.PREFETCHW_0F0Dr1 mem0))
 @[match_pattern] def Instruction.PREFETCHW_0F0Dr3 (mem0 : MemoryOperand) : Instruction :=
   .group1 (.PREFETCHW (.PREFETCHW_0F0Dr3 mem0))
+@[match_pattern] def Instruction.PREFETCH_EXCLUSIVE_MEMmprefetch (mem0 : MemoryOperand) : Instruction :=
+  .group1 (.Local (.PREFETCH_EXCLUSIVE_MEMmprefetch mem0))
+@[match_pattern] def Instruction.PREFETCH_RESERVED_0F0Dr2 (mem0 : MemoryOperand) : Instruction :=
+  .group1 (.Local (.PREFETCH_RESERVED_0F0Dr2 mem0))
+@[match_pattern] def Instruction.PREFETCH_RESERVED_0F0Dr4 (mem0 : MemoryOperand) : Instruction :=
+  .group1 (.Local (.PREFETCH_RESERVED_0F0Dr4 mem0))
+@[match_pattern] def Instruction.PREFETCH_RESERVED_0F0Dr5 (mem0 : MemoryOperand) : Instruction :=
+  .group1 (.Local (.PREFETCH_RESERVED_0F0Dr5 mem0))
+@[match_pattern] def Instruction.PREFETCH_RESERVED_0F0Dr6 (mem0 : MemoryOperand) : Instruction :=
+  .group1 (.Local (.PREFETCH_RESERVED_0F0Dr6 mem0))
+@[match_pattern] def Instruction.PREFETCH_RESERVED_0F0Dr7 (mem0 : MemoryOperand) : Instruction :=
+  .group1 (.Local (.PREFETCH_RESERVED_0F0Dr7 mem0))
 @[match_pattern] def Instruction.PSADBW_MMXq_MEMq (reg0 : Registers.MMX) (mem0 : MemoryOperand) : Instruction :=
   .group1 (.PSADBW (.PSADBW_MMXq_MEMq reg0 mem0))
 @[match_pattern] def Instruction.PSADBW_MMXq_MMXq (reg0 : Registers.MMX) (reg1 : Registers.MMX) : Instruction :=

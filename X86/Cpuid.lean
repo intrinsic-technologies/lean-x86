@@ -128,14 +128,35 @@ def CPUID_Leaf_Available (leaf subleaf : Bits 32) : Runtime.SpecM Empty (State �
     let (last_subleaf, _, _, _) ← Get_CPUID_Value leaf 0x00000000
     return decide (Unsigned subleaf ≤ Unsigned last_subleaf)
   else
-    if (leaf == 0x00000014) then
-      let (_, features, _, _) ← Get_CPUID_Value 0x00000007 0x00000000
-      if (features[25 +: 1] == 0b0) then
-        return false
-      let (last_subleaf, _, _, _) ← Get_CPUID_Value leaf 0x00000000
-      return decide (Unsigned subleaf ≤ Unsigned last_subleaf)
+    if (leaf == 0x0000000D) then
+      let (_, _, xsave, _) ← Get_CPUID_Value 0x00000001 0x00000000
+      return xsave[26 +: 1] == 0b1
     else
-      return true
+      if (leaf == 0x00000014) then
+        let (_, features, _, _) ← Get_CPUID_Value 0x00000007 0x00000000
+        if (features[25 +: 1] == 0b0) then
+          return false
+        let (last_subleaf, _, _, _) ← Get_CPUID_Value leaf 0x00000000
+        return decide (Unsigned subleaf ≤ Unsigned last_subleaf)
+      else
+        if (leaf == 0x0000001E) then
+          let (_, _, _, amx) ← Get_CPUID_Value 0x00000007 0x00000000
+          if (amx[24 +: 1] == 0b0) then
+            return false
+          let (last_subleaf, _, _, _) ← Get_CPUID_Value leaf 0x00000000
+          return decide (Unsigned subleaf ≤ Unsigned last_subleaf)
+        else
+          if (leaf == 0x00000024) then
+            let (last_leaf7_subleaf, _, _, _) ← Get_CPUID_Value 0x00000007 0x00000000
+            if (decide (Unsigned last_leaf7_subleaf < 1)) then
+              return false
+            let (_, _, _, avx10) ← Get_CPUID_Value 0x00000007 0x00000001
+            if (avx10[19 +: 1] == 0b0) then
+              return false
+            let (last_subleaf, _, _, _) ← Get_CPUID_Value leaf 0x00000000
+            return decide (Unsigned subleaf ≤ Unsigned last_subleaf)
+          else
+            return true
 
 def Decode_CPUID_Feature
     (feature : CPUID_Feature) (eax ebx ecx edx : Bits 32) :
@@ -148,6 +169,11 @@ def Read_CPUID_Feature (feature : CPUID_Feature) : Runtime.SpecM Empty (State σ
     return false
   let (eax, ebx, ecx, edx) ← Get_CPUID_Value feature.leaf feature.subleaf
   return (← Decode_CPUID_Feature feature eax ebx ecx edx)
+
+def CPUID_Bit
+    (leaf subleaf : Bits 32) (register : Bits 2) (bit : Bits 5) :
+    Runtime.SpecM Exception (State σ) (Bool) := do
+  return (← Runtime.liftNoSourceException (Read_CPUID_Feature ({ leaf := leaf, subleaf := subleaf, register := register, bit := bit } : CPUID_Feature)))
 
 def CPUID_MTRR  : Runtime.SpecM Empty (State σ) (Bool) := do
   return (← Read_CPUID_Feature CPUID_MTRR_Encoding)
